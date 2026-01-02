@@ -25,6 +25,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
+import 'package:provider/provider.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:video_player/video_player.dart';
 import 'package:http/http.dart' as http;
@@ -35,6 +36,7 @@ import '../../model/evaluation_from_models/evaluation_model_format1.dart';
 import '../../model/evaluation_from_models/evaluation_model_format2.dart';
 import '../../model/evaluation_from_models/get_evaluation_model/child_get_evaluation_data_model.dart';
 import '../../model/new_user_model/about_program_model/about_program_model.dart';
+import '../../providers/dashboard_provider.dart';
 import '../../repository/api_service.dart';
 import '../../repository/evaluation_form_repository/evanluation_form_repo.dart';
 import '../../repository/new_user_repository/about_program_repository.dart';
@@ -80,10 +82,14 @@ class _EvaluationUploadReportState extends State<EvaluationUploadReport> {
 
   List showMedicalReport = [];
 
+  late DateTime _startTime;
+
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
+    // Start timer when entering screen
+    _startTime = DateTime.now();
     getVideoUrl();
     print(widget.showData);
     if (widget.showData) {
@@ -149,27 +155,27 @@ class _EvaluationUploadReportState extends State<EvaluationUploadReport> {
       child: SafeArea(
         child: Scaffold(
           backgroundColor: Colors.transparent,
-          floatingActionButton: FloatingActionButton(
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => TicketChatScreen(
-                    userName: "${_pref?.getString(AppConfig.User_Name)}",
-                    thumbNail: "${_pref?.getString(AppConfig.User_Profile)}",
-                    ticketId: _pref?.getString(AppConfig.User_ticket_id) ?? '',
-                    subject: '',
-                    email: "${_pref?.getString(AppConfig.User_Email)}",
-                    ticketStatus: 1 ?? -1,
-                  ),
-                ),
-              );
-            },
-            backgroundColor: gsecondaryColor.withOpacity(0.7),
-            child: const ImageIcon(
-              AssetImage("assets/images/noun-chat-5153452.png"),
-            ),
-          ),
+          // floatingActionButton: FloatingActionButton(
+          //   onPressed: () {
+          //     Navigator.push(
+          //       context,
+          //       MaterialPageRoute(
+          //         builder: (_) => TicketChatScreen(
+          //           userName: "${_pref?.getString(AppConfig.User_Name)}",
+          //           thumbNail: "${_pref?.getString(AppConfig.User_Profile)}",
+          //           ticketId: _pref?.getString(AppConfig.User_ticket_id) ?? '',
+          //           subject: '',
+          //           email: "${_pref?.getString(AppConfig.User_Email)}",
+          //           ticketStatus: 1 ?? -1,
+          //         ),
+          //       ),
+          //     );
+          //   },
+          //   backgroundColor: gsecondaryColor.withOpacity(0.7),
+          //   child: const ImageIcon(
+          //     AssetImage("assets/images/noun-chat-5153452.png"),
+          //   ),
+          // ),
           body: showUI(context),
         ),
       ),
@@ -1402,6 +1408,15 @@ class _EvaluationUploadReportState extends State<EvaluationUploadReport> {
     });
 
     print("medical report : $medicalReports");
+
+    final endTime = DateTime.now();
+    final durationSeconds = endTime.difference(_startTime).inSeconds;
+
+    print("⏱ Eval Viewed Duration: $durationSeconds seconds");
+
+    // call provider API
+    await Provider.of<DashboardProvider>(context, listen: false)
+        .submitGrr(context, "eval-3", durationSeconds.toString(),isEval: true);
 
     final res = await EvaluationFormService(repository: evalRepository)
         .submitEvaluationFormService(form, medicalRecords);

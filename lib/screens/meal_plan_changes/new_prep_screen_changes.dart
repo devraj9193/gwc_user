@@ -25,6 +25,7 @@ import '../../model/combined_meal_model/new_prep_model.dart';
 import '../../utils/app_config.dart';
 import '../../widgets/constants.dart';
 import '../combined_meal_plan/meal_plan_portrait_video.dart';
+import '../combined_meal_plan/tracker_widgets/new_tracker_screen.dart';
 import '../prepratory plan/new/meal_plan_recipe_details.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -447,7 +448,7 @@ class _NewPrepScreenChangesState extends State<NewPrepScreenChanges>
           Navigator.push(
             context,
             MaterialPageRoute(
-                builder: (context) => NewDayTracker(
+                builder: (context) => NewTrackerScreen(
                       phases: "1",
                       proceedProgramDayModel: SubmitMealPlanTrackerModel(
                         day: 1.toString(),
@@ -666,7 +667,10 @@ class _NewPrepScreenChangesState extends State<NewPrepScreenChanges>
                                     heading: meal?.mealTypeName == "null" ||
                                             meal?.mealTypeName == ""
                                         ? meal?.name ?? ''
-                                        : meal?.mealTypeName ?? '',
+                                        : meal?.mealTypeName ?? '', videoType: meal?.mealTypeName == "null" ||
+                                      meal?.mealTypeName == ""
+                                      ? meal?.name ?? ''
+                                      : meal?.mealTypeName ?? '',
                                   ),
                                 );
                               }
@@ -720,6 +724,10 @@ class _NewPrepScreenChangesState extends State<NewPrepScreenChanges>
                                         videoUrl: meal?.recipeVideoUrl ?? '',
                                         heading: meal?.mealTypeName == "null" ||
                                                 meal?.mealTypeName == ""
+                                            ? meal?.name ?? ''
+                                            : meal?.mealTypeName ?? '',
+                                        videoType: meal?.mealTypeName == "null" ||
+                                            meal?.mealTypeName == ""
                                             ? meal?.name ?? ''
                                             : meal?.mealTypeName ?? '',
                                       ),

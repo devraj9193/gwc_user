@@ -22,13 +22,43 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
   <meta name="apple-mobile-web-app-title" content="gwc_customer_web">
-  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+  <link rel="apple-touch-icon" href="logo.png">
 
   <!-- Favicon -->
   <link rel="icon" type="image/png" href="logo.png">
 
   <title>Gut Wellness Club WebApp</title>
   <link rel="manifest" href="manifest.json">
+
+<!--  Right Click disable in web-->
+<!--  <script>-->
+<!--  document.addEventListener('contextmenu', function(e) {-->
+<!--    e.preventDefault();-->
+<!--  });-->
+
+<!--  document.onkeydown = function(e) {-->
+<!--    // F12 key-->
+<!--    if(e.keyCode == 123) {-->
+<!--      return false;-->
+<!--    }-->
+<!--    // Ctrl+Shift+I-->
+<!--    if(e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)) {-->
+<!--      return false;-->
+<!--    }-->
+<!--    // Ctrl+Shift+C-->
+<!--    if(e.ctrlKey && e.shiftKey && e.keyCode == 'C'.charCodeAt(0)) {-->
+<!--      return false;-->
+<!--    }-->
+<!--    // Ctrl+Shift+J-->
+<!--    if(e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)) {-->
+<!--      return false;-->
+<!--    }-->
+<!--    // Ctrl+U-->
+<!--    if(e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) {-->
+<!--      return false;-->
+<!--    }-->
+<!--  }-->
+<!--  </script>-->
 
   <script>
     // The value below is injected by flutter build, do not touch.
@@ -50,6 +80,16 @@
   <script type="text/javascript">
    pdfjsLib.GlobalWorkerOptions.workerSrc = "//cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.worker.min.js";
   </script>
+
+  <!-- cropperjs -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
+
+  <script src="https://cdn.jsdelivr.net/npm/pica@9.0.1/dist/pica.min.js" ></script>
+
+  <!-- or -->
+
+  <script src="https://unpkg.com/pica/dist/pica.min.js" ></script>
   
     <!-- ... -->
     <script type="application/javascript" src="/assets/packages/flutter_inappwebview_web/assets/web/web_support.js" defer=""></script>
@@ -129,6 +169,42 @@
   <script type="text/javascript">
     window.flutterWebRenderer = "html";
   </script>
+
+  <script type="text/javascript" src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1"></script>
+
+  <script type="text/javascript">
+  window.initCastPlayer = function () {
+    const castButton = document.getElementById("cast-button");
+    const video = document.getElementById("video");
+
+    castButton?.addEventListener("click", async () => {
+      try {
+        const context = cast.framework.CastContext.getInstance();
+        context.setOptions({
+          receiverApplicationId: chrome.cast.media.DEFAULT_MEDIA_RECEIVER_APP_ID,
+          autoJoinPolicy: chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED,
+        });
+
+        const session = await context.requestSession();
+        const mediaInfo = new chrome.cast.media.MediaInfo(video.src, "video/mp4");
+        const request = new chrome.cast.media.LoadRequest(mediaInfo);
+        session.loadMedia(request);
+      } catch (e) {
+        console.error("Casting failed:", e);
+      }
+    });
+  };
+
+  window.addEventListener("load", () => {
+    const script = document.createElement("script");
+    script.src = "https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1";
+    script.onload = window.initCastPlayer;
+    document.head.appendChild(script);
+  });
+  </script>
+
+  <meta name="flutter-web-renderer" content="canvaskit">
+
 </head>
 
 
@@ -153,10 +229,43 @@
       });
     });
   </script>
-  <script src="//cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.min.js"></script>
   <script type="text/javascript">
-   pdfjsLib.GlobalWorkerOptions.workerSrc = "//cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.worker.min.js";
+    window['castToTV'] = function (url) {
+      console.log("Trying to cast: " + url);
+
+      const context = cast.framework.CastContext.getInstance();
+      context.setOptions({
+        receiverApplicationId: chrome.cast.media.DEFAULT_MEDIA_RECEIVER_APP_ID,
+        autoJoinPolicy: chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED
+      });
+
+      const mediaInfo = new chrome.cast.media.MediaInfo(url, 'video/mp4');
+      const request = new chrome.cast.media.LoadRequest(mediaInfo);
+
+      context.requestSession().then(() => {
+        const session = context.getCurrentSession();
+        session.loadMedia(request).then(
+          function () {
+            console.log("Cast started!");
+          },
+          function (error) {
+            console.error("Cast loadMedia error:", error);
+          }
+        );
+      }).catch(function (err) {
+        console.error("Cast session error:", err);
+      });
+    };
   </script>
 
+  <script type="module" async>
+    import * as pdfjsLib from 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.9.155/pdf.min.mjs';
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.9.155/pdf.worker.min.mjs";
+  </script>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.min.js"></script>
+  <script type="text/javascript">
+    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.worker.min.js";
+  </script>
 
 </body></html>

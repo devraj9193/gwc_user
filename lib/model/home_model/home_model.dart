@@ -23,7 +23,7 @@ class HomeScreenModel {
   HomeScreenModel.fromJson(Map<String, dynamic> json) {
     status = json['status'].toString();
     errorCode = json['errorCode'].toString();
-    key = json['key'];
+    key = json['key'].toString();
     if (json['Evaluation'] != null) {
       evaluation = <Evaluation>[];
       json['Evaluation'].forEach((v) {
@@ -104,12 +104,12 @@ class Evaluation {
         this.text});
 
   Evaluation.fromJson(Map<String, dynamic> json) {
-    evaluationStatus = json['evaluation_status'];
-    evaluationPercentage = json['evaluation_percentage'];
+    evaluationStatus = json['evaluation_status'].toString();
+    evaluationPercentage = json['evaluation_percentage'].toString();
     rewardPoints = json['reward_points'] != null
         ? new RewardPoints.fromJson(json['reward_points'])
         : null;
-    text = json['text'];
+    text = json['text'].toString();
   }
 
   Map<String, dynamic> toJson() {
@@ -142,11 +142,11 @@ class RewardPoints {
 
   RewardPoints.fromJson(Map<String, dynamic> json) {
     id = json['id'];
-    name = json['name'];
-    type = json['type'];
-    point = json['point'];
-    createdAt = json['created_at'];
-    updatedAt = json['updated_at'];
+    name = json['name'].toString();
+    type = json['type'].toString();
+    point = json['point'].toString();
+    createdAt = json['created_at'].toString();
+    updatedAt = json['updated_at'].toString();
   }
 
   Map<String, dynamic> toJson() {
@@ -179,13 +179,13 @@ class Consultation {
       });
 
   Consultation.fromJson(Map<String, dynamic> json) {
-    consultationStatus = json['consultation_status'];
-    consultationPercentage = json['consultation_percentage'];
+    consultationStatus = json['consultation_status'].toString();
+    consultationPercentage = json['consultation_percentage'].toString();
     rewardPoints = json['reward_points'] != null
         ? new RewardPoints.fromJson(json['reward_points'])
         : null;
-    text = json['text'];
-    mr_report = json['mr_report'];
+    text = json['text'].toString();
+    mr_report = json['mr_report'].toString();
     bookedStage = json['consultation_details'] != null
         ? new ConsultationDetails.fromJson(json['consultation_details'])
         : null;
@@ -220,10 +220,10 @@ class Tracker {
         this.text});
 
   Tracker.fromJson(Map<String, dynamic> json) {
-    trackerStatus = json['tracker_status'];
-    trackerPercentage = json['tracker_percentage'];
+    trackerStatus = json['tracker_status'].toString();
+    trackerPercentage = json['tracker_percentage'].toString();
     rewardPoints = json['reward_points'];
-    text = json['text'];
+    text = json['text'].toString();
   }
 
   Map<String, dynamic> toJson() {
@@ -249,10 +249,10 @@ class Program {
         this.text});
 
   Program.fromJson(Map<String, dynamic> json) {
-    programStatus = json['program_status'];
-    programPercentage = json['program_percentage'];
+    programStatus = json['program_status'].toString();
+    programPercentage = json['program_percentage'].toString();
     rewardPoints = json['reward_points'].toString();
-    text = json['text'];
+    text = json['text'].toString();
   }
 
   Map<String, dynamic> toJson() {
@@ -278,10 +278,10 @@ class PostConsultation {
         this.text});
 
   PostConsultation.fromJson(Map<String, dynamic> json) {
-    consultationStatus = json['consultation_status'];
-    consultationPercentage = json['consultation_percentage'];
+    consultationStatus = json['consultation_status'].toString();
+    consultationPercentage = json['consultation_percentage'].toString();
     rewardPoints = (json['reward_points'].runtimeType != int) ? PostRewardPoints.fromJson(json['reward_points']) : null;
-    text = json['text'];
+    text = json['text'].toString();
   }
 
   Map<String, dynamic> toJson() {
@@ -327,10 +327,10 @@ class ProtocolGuide {
         this.text});
 
   ProtocolGuide.fromJson(Map<String, dynamic> json) {
-    consultationStatus = json['consultation_status'];
-    consultationPercentage = json['consultation_percentage'];
+    consultationStatus = json['consultation_status'].toString();
+    consultationPercentage = json['consultation_percentage'].toString();
     rewardPoints = json['reward_points'];
-    text = json['text'];
+    text = json['text'].toString();
   }
 
   Map<String, dynamic> toJson() {
@@ -385,20 +385,20 @@ class ConsultationDetails {
   ConsultationDetails.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     teamPatientId = json['team_patient_id'].toString();
-    date = json['date'];
-    slotStartTime = json['slot_start_time'];
-    slotEndTime = json['slot_end_time'];
-    type = json['type'];
-    status = json['status'];
-    zoomJoinUrl = json['zoom_join_url'];
-    zoomStartUrl = json['zoom_start_url'];
-    zoomId = json['zoom_id'];
-    zoomPassword = json['zoom_password'];
-    kaleyraJoinurl = json['kaleyra_user_url'];
-    createdAt = json['created_at'];
-    updatedAt = json['updated_at'];
-    appointmentDate = json['appointment_date'];
-    appointmentStartTime = json['appointment_start_time'];
+    date = json['date'].toString();
+    slotStartTime = json['slot_start_time'].toString();
+    slotEndTime = json['slot_end_time'].toString();
+    type = json['type'].toString();
+    status = json['status'].toString();
+    zoomJoinUrl = json['zoom_join_url'].toString();
+    zoomStartUrl = json['zoom_start_url'].toString();
+    zoomId = json['zoom_id'].toString();
+    zoomPassword = json['zoom_password'].toString();
+    kaleyraJoinurl = json['kaleyra_user_url'].toString();
+    createdAt = json['created_at'].toString();
+    updatedAt = json['updated_at'].toString();
+    appointmentDate = json['appointment_date'].toString();
+    appointmentStartTime = json['appointment_start_time'].toString();
     teamPatients = json['team_patients'] != null
         ? new TeamPatients.fromJson(json['team_patients'])
         : null;
@@ -471,21 +471,21 @@ class TeamPatients {
 
   TeamPatients.fromJson(Map<String, dynamic> json) {
     id = json['id'];
-    teamId = json['team_id'];
-    patientId = json['patient_id'];
-    programId = json['program_id'];
-    assignedDate = json['assigned_date'];
-    uploadTime = json['upload_time'];
-    status = json['status'];
+    teamId = json['team_id'].toString();
+    patientId = json['patient_id'].toString();
+    programId = json['program_id'].toString();
+    assignedDate = json['assigned_date'].toString();
+    uploadTime = json['upload_time'].toString();
+    status = json['status'].toString();
     isArchieved = json['is_archieved'].toString();
-    createdAt = json['created_at'];
-    updatedAt = json['updated_at'];
-    appointmentDate = json['appointment_date'];
-    appointmentTime = json['appointment_time'];
-    updateDate = json['update_date'];
-    updateTime = json['update_time'];
-    manifestUrl = json['manifest_url'];
-    labelUrl = json['label_url'];
+    createdAt = json['created_at'].toString();
+    updatedAt = json['updated_at'].toString();
+    appointmentDate = json['appointment_date'].toString();
+    appointmentTime = json['appointment_time'].toString();
+    updateDate = json['update_date'].toString();
+    updateTime = json['update_time'].toString();
+    manifestUrl = json['manifest_url'].toString();
+    labelUrl = json['label_url'].toString();
     patient =
     json['patient'] != null ? new Patient.fromJson(json['patient']) : null;
     if (json['appointments'] != null) {
@@ -556,17 +556,17 @@ class Patient {
 
   Patient.fromJson(Map<String, dynamic> json) {
     id = json['id'];
-    userId = json['user_id'];
-    maritalStatus = json['marital_status'];
-    address2 = json['address2'];
-    city = json['city'];
-    state = json['state'];
-    country = json['country'];
-    weight = json['weight'];
-    status = json['status'];
+    userId = json['user_id'].toString();
+    maritalStatus = json['marital_status'].toString();
+    address2 = json['address2'].toString();
+    city = json['city'].toString();
+    state = json['state'].toString();
+    country = json['country'].toString();
+    weight = json['weight'].toString();
+    status = json['status'].toString();
     isArchieved = json['is_archieved'].toString();
-    createdAt = json['created_at'];
-    updatedAt = json['updated_at'];
+    createdAt = json['created_at'].toString();
+    updatedAt = json['updated_at'].toString();
     user = json['user'] != null ? new User.fromJson(json['user']) : null;
   }
 
@@ -648,29 +648,29 @@ class User {
   User.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     roleId = json['role_id'].toString();
-    name = json['name'];
-    fname = json['fname'];
-    lname = json['lname'];
-    email = json['email'];
-    emailVerifiedAt = json['email_verified_at'];
-    countryCode = json['country_code'];
-    phone = json['phone'];
-    gender = json['gender'];
-    profile = json['profile'];
-    address = json['address'];
-    otp = json['otp'];
-    deviceToken = json['device_token'];
-    deviceType = json['device_type'];
-    deviceId = json['device_id'];
-    age = json['age'];
-    chatId = json['chat_id'];
-    loginUsername = json['login_username'];
-    pincode = json['pincode'];
+    name = json['name'].toString();
+    fname = json['fname'].toString();
+    lname = json['lname'].toString();
+    email = json['email'].toString();
+    emailVerifiedAt = json['email_verified_at'].toString();
+    countryCode = json['country_code'].toString();
+    phone = json['phone'].toString();
+    gender = json['gender'].toString();
+    profile = json['profile'].toString();
+    address = json['address'].toString();
+    otp = json['otp'].toString();
+    deviceToken = json['device_token'].toString();
+    deviceType = json['device_type'].toString();
+    deviceId = json['device_id'].toString();
+    age = json['age'].toString();
+    chatId = json['chat_id'].toString();
+    loginUsername = json['login_username'].toString();
+    pincode = json['pincode'].toString();
     isActive = json['is_active'].toString();
-    addedBy = json['added_by'];
-    createdAt = json['created_at'];
-    updatedAt = json['updated_at'];
-    signupDate = json['signup_date'];
+    addedBy = json['added_by'].toString();
+    createdAt = json['created_at'].toString();
+    updatedAt = json['updated_at'].toString();
+    signupDate = json['signup_date'].toString();
   }
 
   Map<String, dynamic> toJson() {
@@ -742,21 +742,21 @@ class Appointments {
 
   Appointments.fromJson(Map<String, dynamic> json) {
     id = json['id'];
-    teamPatientId = json['team_patient_id'];
-    date = json['date'];
-    slotStartTime = json['slot_start_time'];
-    slotEndTime = json['slot_end_time'];
-    type = json['type'];
-    status = json['status'];
-    zoomJoinUrl = json['zoom_join_url'];
-    zoomStartUrl = json['zoom_start_url'];
-    zoomId = json['zoom_id'];
-    zoomPassword = json['zoom_password'];
-    kaleyraJoinurl = json['kaleyra_user_url'];
-    createdAt = json['created_at'];
-    updatedAt = json['updated_at'];
-    appointmentDate = json['appointment_date'];
-    appointmentStartTime = json['appointment_start_time'];
+    teamPatientId = json['team_patient_id'].toString();
+    date = json['date'].toString();
+    slotStartTime = json['slot_start_time'].toString();
+    slotEndTime = json['slot_end_time'].toString();
+    type = json['type'].toString();
+    status = json['status'].toString();
+    zoomJoinUrl = json['zoom_join_url'].toString();
+    zoomStartUrl = json['zoom_start_url'].toString();
+    zoomId = json['zoom_id'].toString();
+    zoomPassword = json['zoom_password'].toString();
+    kaleyraJoinurl = json['kaleyra_user_url'].toString();
+    createdAt = json['created_at'].toString();
+    updatedAt = json['updated_at'].toString();
+    appointmentDate = json['appointment_date'].toString();
+    appointmentStartTime = json['appointment_start_time'].toString();
   }
 
   Map<String, dynamic> toJson() {

@@ -12,16 +12,16 @@ class NewPrepModel {
     data = json['data'];
     totalDays = json['total_days'];
     mealNote = json['meal_note'].toString();
-    childPrepModel = json['value'] != null ? new ChildPrepModel.fromJson(json['value']) : null;
+    childPrepModel = json['value'] != null ? ChildPrepModel.fromJson(json['value']) : null;
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
+    final Map<String, dynamic> data = <String, dynamic>{};
     data['data'] = this.data;
-    data['total_days'] = this.totalDays;
-    data['meal_note'] = this.mealNote;
-    if (this.childPrepModel != null) {
-      data['value'] = this.childPrepModel!.toJson();
+    data['total_days'] = totalDays;
+    data['meal_note'] = mealNote;
+    if (childPrepModel != null) {
+      data['value'] = childPrepModel!.toJson();
     }
     return data;
   }
@@ -51,17 +51,17 @@ class ChildPrepModel {
       });
 
       details!.forEach((key, value) {
-        print("$key -- $value");
+        // print("$key -- $value");
       });
     }
 
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['is_prep_completed'] = this.isPrepCompleted;
-    data['current_day'] = this.currentDay;
-    data['do_dont'] = this.doDontPdfLink;
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['is_prep_completed'] = isPrepCompleted;
+    data['current_day'] = currentDay;
+    data['do_dont'] = doDontPdfLink;
 
     if (details != null) {
       data['details'] = details!;
@@ -79,7 +79,7 @@ class SubItems{
   });
 
   SubItems.fromJson(Map<String, dynamic> json) {
-    if(json != null && json.isNotEmpty){
+    if(json.isNotEmpty){
       subItems = {};
       json.forEach((key, value) {
         subItems!.putIfAbsent(key, () => List.from(value).map((element) => MealSlot.fromJson(element)).toList());

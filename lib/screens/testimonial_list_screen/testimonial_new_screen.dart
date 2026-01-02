@@ -49,7 +49,10 @@ class _TestimonialNewScreenState extends State<TestimonialNewScreen> {
       print("Ticket List");
       AboutProgramModel model = result as AboutProgramModel;
 
+      print("Feedback : ${model.data}");
+
       feedbackList = model.data?.feedbackList ?? [];
+      print("Feedback : ${feedbackList.first.addedBy?.name}");
     } else {
       ErrorModel model = result as ErrorModel;
       print("error: ${model.message}");

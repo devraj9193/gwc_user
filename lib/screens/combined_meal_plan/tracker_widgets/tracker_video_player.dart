@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:video_player/video_player.dart';
 import 'package:chewie/chewie.dart';
 
 class TrackerVideoPlayer extends StatefulWidget {
   final String url;
+
   const TrackerVideoPlayer({Key? key, required this.url}) : super(key: key);
 
   @override
@@ -11,55 +13,50 @@ class TrackerVideoPlayer extends StatefulWidget {
 }
 
 class _TrackerVideoPlayerState extends State<TrackerVideoPlayer> {
-  late VideoPlayerController _videoPlayerController;
-  late ChewieController _chewieController;
+  VideoPlayerController? _videoPlayerController;
+  ChewieController? _chewieController;
 
   @override
   void initState() {
     super.initState();
     _videoPlayerController = VideoPlayerController.network(
       widget.url,
-    )..initialize().then((_) {
-        setState(() {}); // Update UI when the video is ready
-      });
+    );
+
     _chewieController = ChewieController(
-      videoPlayerController: _videoPlayerController,
+      videoPlayerController: _videoPlayerController!,
+      aspectRatio: 16 / 9, // Adjust aspect ratio according to the video
       autoPlay: true,
-      looping: true,
+      looping: false,
+      allowFullScreen: true, // Enables fullscreen mode
+      fullScreenByDefault: false, // Fullscreen not enabled by default
+      deviceOrientationsAfterFullScreen: [
+        DeviceOrientation.portraitUp,
+      ],
+      deviceOrientationsOnEnterFullScreen: [
+        DeviceOrientation.landscapeRight,
+        DeviceOrientation.landscapeLeft,
+      ],
     );
   }
 
   @override
   void dispose() {
-    _videoPlayerController.dispose();
-    _chewieController.dispose();
+    _videoPlayerController?.dispose();
+    _chewieController?.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      alignment: Alignment.center,
-      children: [
-        Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            IconButton(
-              icon: const Icon(Icons.close, color: Colors.white, size: 30),
-              onPressed: () {
-                Navigator.of(context).pop(); // Close the dialog
-              },
-            ),
-            if (_videoPlayerController.value.isInitialized)
-              AspectRatio(
-                aspectRatio: _videoPlayerController.value.aspectRatio,
-                child: Chewie(controller: _chewieController),
-              )
-            else
-              const CircularProgressIndicator(), // Show loader while video initializes
-          ],
-        ),
-      ],
+    // if (!_videoPlayerController.value.isInitialized || _chewieController == null) {
+    //   return const Center(child: CircularProgressIndicator());
+    // }
+
+    return Center(
+      child: Chewie(
+        controller: _chewieController!,
+      ),
     );
   }
 }

@@ -12,13 +12,18 @@ import 'package:intl/intl.dart';
 
 import '../../gut_list_screens/new_stages_data.dart';
 
-class ConsultationHistoryScreen extends StatelessWidget {
+class ConsultationHistoryScreen extends StatefulWidget {
   final ConsultationHistory? consultationHistory;
   final StageType? stageType;
-  ConsultationHistoryScreen(
+  const ConsultationHistoryScreen(
       {Key? key, this.consultationHistory, this.stageType})
       : super(key: key);
 
+  @override
+  State<ConsultationHistoryScreen> createState() => _ConsultationHistoryScreenState();
+}
+
+class _ConsultationHistoryScreenState extends State<ConsultationHistoryScreen> {
   String? consultationDateAndTime;
 
   getTime(String time) {
@@ -26,21 +31,21 @@ class ConsultationHistoryScreen extends StatelessWidget {
     print("splited:$splited");
     String hour = splited[0];
     String minute = splited[1];
-    int second = int.parse(splited[2]);
+    // int second = int.parse(splited[2]);
     return '$hour:$minute';
   }
 
   @override
   Widget build(BuildContext context) {
-    print("consultationHistory: ${consultationHistory!.toJson()}");
-    final conDate = DateTime.parse(consultationHistory!.consultationDate!);
+    print("consultationHistory: ${widget.consultationHistory!.toJson()}");
+    final conDate = DateTime.parse(widget.consultationHistory!.consultationDate!);
     final date = DateFormat('dd').format(conDate);
     final month = DateFormat('MMM yy').format(conDate);
     String formattedDate = getDayOfMonthSuffix(int.parse(date));
     print("$date$formattedDate $month");
     final formatedDateString = "$date$formattedDate $month";
     consultationDateAndTime =
-        "$formatedDateString, ${getTime(consultationHistory!.consultationStartTime!)} - ${getTime(consultationHistory!.consultationEndTime!)}";
+        "$formatedDateString, ${getTime(widget.consultationHistory!.consultationStartTime!)} - ${getTime(widget.consultationHistory!.consultationEndTime!)}";
 
     return MediaQuery(
       data: MediaQuery.of(context).copyWith(textScaleFactor: 0.95),
@@ -62,10 +67,10 @@ class ConsultationHistoryScreen extends StatelessWidget {
   buildUserDetails(BuildContext context) {
     double height = MediaQuery.of(context).size.height;
     print(MediaQuery.of(context).size.height);
-    String? doctorName = consultationHistory!.appointDoctor!.name;
+    String? doctorName = "Dr.${widget.consultationHistory!.appointDoctor!.name}";
     String? designation =
-        consultationHistory!.appointDoctor!.doctor!.specialization!.name;
-    String? profilePic = consultationHistory!.appointDoctor!.profile;
+        widget.consultationHistory!.appointDoctor!.doctor!.specialization!.name;
+    // String? profilePic = consultationHistory!.appointDoctor!.profile;
 
     return LayoutBuilder(builder: (context, constraints) {
       return Stack(
@@ -128,8 +133,7 @@ class ConsultationHistoryScreen extends StatelessWidget {
                     SizedBox(height: 1.5.h),
                     Center(
                       child: Text(
-                        "${consultationHistory?.appointDoctor?.doctor?.desc}" ??
-                            '',
+                        "${widget.consultationHistory?.appointDoctor?.doctor?.desc}",
                         // "${consultationHistory?.appointDoctor?.doctor?.experience}Yrs of Experience\t""${consultationHistory?.appointDoctor?.doctor?.desc}" ?? '',
                         style: TextStyle(
                             color: gBlackColor,
@@ -141,7 +145,7 @@ class ConsultationHistoryScreen extends StatelessWidget {
                     ),
                     SizedBox(height: 3.h),
                     Text(
-                      (stageType != null && stageType == StageType.analysis)
+                      (widget.stageType != null && widget.stageType == StageType.analysis)
                           ? "Your Last Consultation Date & Time"
                           : "Consultation Date & Time",
                       style: TextStyle(
@@ -179,7 +183,7 @@ class ConsultationHistoryScreen extends StatelessWidget {
                             : SizedBox(height: 14.h),
                     Center(
                       child: Text(
-                        (stageType != null && stageType == StageType.analysis)
+                        (widget.stageType != null && widget.stageType == StageType.analysis)
                             ? consultationStage3SubText
                             : "Your doctor is analysing your case. Check back in a few hours for an update.",
                         style: TextStyle(
@@ -233,7 +237,7 @@ class ConsultationHistoryScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Text(
-                    doctorName ?? '',
+                    doctorName,
                     style: TextStyle(
                       color: gBlackColor,
                       fontFamily: kFontBold,

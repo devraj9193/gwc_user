@@ -12,10 +12,10 @@ class SuccessMessageModel {
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['status'] = this.status;
-    data['errorCode'] = this.errorCode;
-    data['errorMsg'] = this.errorMsg;
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['status'] = status;
+    data['errorCode'] = errorCode;
+    data['errorMsg'] = errorMsg;
     return data;
   }
 }

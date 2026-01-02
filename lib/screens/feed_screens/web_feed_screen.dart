@@ -456,7 +456,7 @@ class _WebFeedScreenState extends State<WebFeedScreen> {
                       curve: Curves.easeIn,
                       onPointer: true,
                       debugPrint: false,
-                      fullScreen: false,
+                      // fullScreen: false,
                       fitAndroidIos: BoxFit.fill,
                       fitWeb: BoxFitWeb.fill,
                       borderRadius: BorderRadius.circular(70),

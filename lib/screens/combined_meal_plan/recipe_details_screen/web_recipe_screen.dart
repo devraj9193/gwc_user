@@ -22,42 +22,7 @@ class WebRecipeScreen extends StatefulWidget {
 }
 
 class _WebRecipeScreenState extends State<WebRecipeScreen> {
-  String selectedDetails = "Ingredients";
-
-  List<UserModels> details = [
-    UserModels(
-      id: 1,
-      title: "Ingredients",
-    ),
-    UserModels(
-      id: 2,
-      title: "How to make it",
-    ),
-    UserModels(
-      id: 3,
-      title: "Variations",
-    ),
-    UserModels(
-      id: 4,
-      title: "How to Store",
-    ),
-    UserModels(
-      id: 5,
-      title: "FAQ",
-    ),
-  ];
-
-  @override
-  void initState() {
-    super.initState();
-
-    meals = widget.meal;
-    print("Recipe Details : ${widget.mealPlanRecipe?.itemImage}");
-    mealPlanRecipes = widget.mealPlanRecipe;
-
-    print("itemImage");
-    print(mealPlanRecipes?.itemImage);
-  }
+  String selectedDetails = '';
 
   List colors = [
     newDashboardGreenButtonColor.withOpacity(0.3),
@@ -65,37 +30,164 @@ class _WebRecipeScreenState extends State<WebRecipeScreen> {
     kNumberCirclePurple.withOpacity(0.3),
   ];
 
-  MealSlot? meals;
+  List<UserModels> getDetailsList() {
+    if (widget.isFromProgram) {
+      final recipe = widget.mealPlanRecipe;
+      if (recipe == null) return [];
 
-  ChildMealPlanDetailsModel1? mealPlanRecipes;
+      List<UserModels> list = [];
+
+      final hasIngredients = recipe.ingredient?.any(
+            (e) => (e.ingredientName?.trim().isNotEmpty ?? false),
+      ) ??
+          false;
+
+      final hasHowToPrepare = recipe.howToPrepare != null &&
+          recipe.howToPrepare!.trim().isNotEmpty &&
+          recipe.howToPrepare!.trim().toLowerCase() != "null";
+
+      final hasVariations = recipe.variation?.any(
+            (e) => (e.variationTitle?.trim().isNotEmpty ?? false),
+      ) ??
+          false;
+
+      final hasHowToStore = recipe.howToStore != null &&
+          recipe.howToStore!.trim().isNotEmpty &&
+          recipe.howToStore!.trim().toLowerCase() != "null";
+
+      final hasFAQ = recipe.faq?.any(
+            (e) => (e.faqQuestion?.trim().isNotEmpty ?? false),
+      ) ??
+          false;
+
+      if (hasIngredients) list.add(UserModels(id: 1, title: "Ingredients"));
+      if (hasHowToPrepare) list.add(UserModels(id: 2, title: "How to make it"));
+      if (hasVariations) list.add(UserModels(id: 3, title: "Variations"));
+      if (hasHowToStore) list.add(UserModels(id: 4, title: "How to Store"));
+      if (hasFAQ) list.add(UserModels(id: 5, title: "FAQ"));
+
+      return list;
+    } else {
+      final recipe = widget.meal;
+      if (recipe == null) return [];
+
+      List<UserModels> list = [];
+
+      final hasIngredients = recipe.ingredient?.any(
+            (e) => (e.ingredientName?.trim().isNotEmpty ?? false),
+      ) ??
+          false;
+
+      final hasHowToPrepare = recipe.howToPrepare?.trim().isNotEmpty ?? false;
+
+      final hasVariations = recipe.variation?.any(
+            (e) => (e.variationTitle?.trim().isNotEmpty ?? false),
+      ) ??
+          false;
+
+      final hasHowToStore = recipe.howToStore != null &&
+          recipe.howToStore!.trim().isNotEmpty &&
+          recipe.howToStore!.trim().toLowerCase() != "null";
+      
+      final hasFAQ = recipe.faq?.any(
+            (e) => (e.faqQuestion?.trim().isNotEmpty ?? false),
+      ) ??
+          false;
+
+      if (hasIngredients) list.add(UserModels(id: 1, title: "Ingredients"));
+      if (hasHowToPrepare) list.add(UserModels(id: 2, title: "How to make it"));
+      if (hasVariations) list.add(UserModels(id: 3, title: "Variations"));
+      if (hasHowToStore) list.add(UserModels(id: 4, title: "How to Store"));
+      if (hasFAQ) list.add(UserModels(id: 5, title: "FAQ"));
+
+      return list;
+    }
+  }
+
+  Widget buildRightContent() {
+    if (widget.isFromProgram) {
+      final data = widget.mealPlanRecipe;
+      if (data == null) return const SizedBox();
+
+      switch (selectedDetails) {
+        case 'Ingredients':
+          return buildIngredient(context,data.ingredient ?? []);
+        case 'How to make it':
+          return buildHowToMakeIt(data.howToPrepare ?? '');
+        case 'Variations':
+          return buildVariations(data.variation ?? []);
+        case 'How to Store':
+          return buildHowToStore(data.howToStore ?? '');
+        case 'FAQ':
+          return buildFAQ(data.faq ?? []);
+        default:
+          return const SizedBox();
+      }
+    } else {
+      final data = widget.meal;
+      if (data == null) return const SizedBox();
+
+      switch (selectedDetails) {
+        case 'Ingredients':
+          return buildIngredient(context,data.ingredient ?? []);
+        case 'How to make it':
+          return buildHowToMakeIt(data.howToPrepare ?? '');
+        case 'Variations':
+          return buildVariations(data.variation ?? []);
+        case 'How to Store':
+          return buildHowToStore(data.howToStore ?? '');
+        case 'FAQ':
+          return buildFAQ(data.faq ?? []);
+        default:
+          return const SizedBox();
+      }
+    }
+  }
+
+  @override
+  void initState() {
+    super.initState();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final available = getDetailsList();
+      if (available.isNotEmpty) {
+        setState(() {
+          selectedDetails = available.first.title;
+        });
+      }
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
+    final ChildMealPlanDetailsModel1? mealPlanRecipes = widget.mealPlanRecipe;
+    final MealSlot? meals = widget.meal;
+
     return Scaffold(
       backgroundColor: profileBackGroundColor,
       body: widget.isFromProgram
           ? buildScreen(
-              itemPhoto: mealPlanRecipes?.itemImage ?? '',
-              itemName: mealPlanRecipes?.name ?? '',
-              itemCookingTime:
-                  "${mealPlanRecipes?.cookingTime == 'null' ? '' : mealPlanRecipes?.cookingTime}",
-              ingredient: mealPlanRecipes!.ingredient,
-              howToPrepare: mealPlanRecipes?.howToPrepare,
-              variation: mealPlanRecipes?.variation,
-              howToStore: mealPlanRecipes?.howToStore,
-              faq: mealPlanRecipes?.faq,
-            )
+        itemPhoto: mealPlanRecipes?.itemImage ?? '',
+        itemName: mealPlanRecipes?.name ?? '',
+        itemCookingTime:
+        "${mealPlanRecipes?.cookingTime == 'null' ? '' : mealPlanRecipes?.cookingTime}",
+        ingredient: mealPlanRecipes!.ingredient,
+        howToPrepare: mealPlanRecipes.howToPrepare,
+        variation: mealPlanRecipes.variation,
+        howToStore: mealPlanRecipes.howToStore,
+        faq: mealPlanRecipes.faq,
+      )
           : buildScreen(
-              itemPhoto: meals?.itemPhoto ?? '',
-              itemName: meals?.name ?? '',
-              itemCookingTime:
-                  "${meals?.cookingTime == 'null' ? '' : meals?.cookingTime}",
-              ingredient: meals!.ingredient,
-              howToPrepare: meals?.howToPrepare,
-              variation: meals?.variation,
-              howToStore: meals?.howToStore,
-              faq: meals?.faq,
-            ),
+        itemPhoto: meals?.itemPhoto ?? '',
+        itemName: meals?.name ?? '',
+        itemCookingTime:
+        "${meals?.cookingTime == 'null' ? '' : meals?.cookingTime}",
+        ingredient: meals!.ingredient,
+        howToPrepare: meals.howToPrepare,
+        variation: meals.variation,
+        howToStore: meals.howToStore,
+        faq: meals.faq,
+      ),
     );
   }
 
@@ -109,7 +201,9 @@ class _WebRecipeScreenState extends State<WebRecipeScreen> {
     String? howToStore,
     List<Faq>? faq,
   }) {
-    print("Thumbnail : $itemPhoto");
+    debugPrint("Thumbnail : $itemPhoto");
+    final details = getDetailsList();
+
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -170,10 +264,9 @@ class _WebRecipeScreenState extends State<WebRecipeScreen> {
                       ),
                     ],
                   ),
-                  SizedBox(height: 2.h),
                   Center(
                     child: Container(
-                      margin: EdgeInsets.only(top: 2.h, bottom: 2.h),
+                      margin: EdgeInsets.only(top: 4.h, bottom: 2.h),
                       decoration: BoxDecoration(
                         color: gWhiteColor,
                         borderRadius: BorderRadius.circular(10),
@@ -187,21 +280,26 @@ class _WebRecipeScreenState extends State<WebRecipeScreen> {
                       ),
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(10),
-                        child: Image(
-                          image: NetworkImage(
-                            itemPhoto ?? '',
-                          ),
-                          fit: BoxFit.fill,
+                        child: Image.network(
+                          itemPhoto ?? '',
                           height: 20.h,
+                          errorBuilder: (context, error, stackTrace) =>
+                              Image(
+                                height: 20.h,
+                                fit: BoxFit.fill,
+                                image: const AssetImage(
+                                  'assets/images/meal_placeholder.png',
+                                ),
+                              ),
                         ),
                       ),
                     ),
                   ),
-                  Container(
+                 itemCookingTime == "0" ? SizedBox(height: 2.h) : Container(
                     padding:
-                        EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.h),
+                    EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.h),
                     margin:
-                        EdgeInsets.symmetric(horizontal: 3.w, vertical: 2.h),
+                    EdgeInsets.symmetric(horizontal: 3.w, vertical: 2.h),
                     decoration: BoxDecoration(
                       color: gWhiteColor,
                       boxShadow: const [
@@ -249,43 +347,37 @@ class _WebRecipeScreenState extends State<WebRecipeScreen> {
                       ],
                     ),
                   ),
-                  ListView.builder(
-                    itemCount: details.length,
-                    scrollDirection: Axis.vertical,
-                    shrinkWrap: true,
-                    physics: const ScrollPhysics(),
-                    itemBuilder: (context, index) {
-                      bool isSelected = selectedDetails == details[index].title;
-                      return GestureDetector(
-                        onTap: () {
-                          setState(() {
-                            selectedDetails = details[index].title;
-                          });
-                        },
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                              horizontal: 1.w, vertical: 1.5.h),
-                          margin: EdgeInsets.symmetric(
-                              vertical: 1.h, horizontal: 2.w),
-                          decoration: BoxDecoration(
-                              color: isSelected ? gsecondaryColor : gWhiteColor,
-                              borderRadius: BorderRadius.circular(10)),
-                          child: Text(
-                            details[index].title,
-                            style: TextStyle(
-                              color: selectedDetails == details[index].title
-                                  ? gWhiteColor
-                                  : kTextColor,
-                              fontFamily: selectedDetails == details[index].title
-                                  ? kFontMedium
-                                  : kFontBook,
-                              fontSize: 14.dp,
+                  ...details.map((item) {
+                    final isSelected = selectedDetails == item.title;
+                        return GestureDetector(
+                          onTap: () {
+                            setState(() {
+                              selectedDetails = item.title;
+                            });
+                          },
+                          child: Container(
+                            padding: EdgeInsets.symmetric(
+                                horizontal: 1.w, vertical: 1.5.h),
+                            margin: EdgeInsets.symmetric(
+                                vertical: 1.h, horizontal: 2.w),
+                            decoration: BoxDecoration(
+                                color: isSelected ? gsecondaryColor : gWhiteColor,
+                                borderRadius: BorderRadius.circular(10)),
+                            child: Text(
+                              item.title,
+                              style: TextStyle(
+                                color: selectedDetails == item.title
+                                    ? gWhiteColor
+                                    : kTextColor,
+                                fontFamily: selectedDetails == item.title
+                                    ? kFontMedium
+                                    : kFontBook,
+                                fontSize: 14.dp,
+                              ),
                             ),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
+                          ),);
+
+                  }).toList(),
                 ],
               ),
             ),
@@ -320,18 +412,8 @@ class _WebRecipeScreenState extends State<WebRecipeScreen> {
                     height: 2,
                   ),
                 ),
-                SizedBox(height: 2.h),
-                selectedDetails == 'Ingredients'
-                    ? buildIngredient(ingredient)
-                    : selectedDetails == 'How to make it'
-                        ? buildHowToMakeIt(howToPrepare ?? '')
-                        : selectedDetails == 'Variations'
-                            ? buildVariations(variation)
-                            : selectedDetails == 'How to Store'
-                                ? buildHowToStore(howToStore ?? '')
-                                : selectedDetails == 'FAQ'
-                                    ? buildFAQ(faq)
-                                    : const SizedBox(),
+                SizedBox(height: 1.h),
+                buildRightContent(),
               ],
             ),
           ),
@@ -340,157 +422,70 @@ class _WebRecipeScreenState extends State<WebRecipeScreen> {
     );
   }
 
-  buildIngredient(List<Ingredient>? ingredient) {
-    return Container(
-      padding: const EdgeInsets.all(10),
-      child: GridView.builder(
-        scrollDirection: Axis.vertical,
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: MediaQuery.of(context).size.shortestSide > 600
-              ? 5
-              : 3, // Two rows
-          childAspectRatio: 2, // Adjust height/width ratio
-          mainAxisSpacing: 10,
-          crossAxisSpacing: 10,
-          mainAxisExtent: 15.h,
+  bool isValidText(String? text) {
+    return text != null && text.trim().isNotEmpty && text.trim() != "null";
+  }
+
+  Widget sectionTitle(String title) {
+    return Padding(
+      padding: EdgeInsets.only(bottom: 1.h),
+      child: Text(
+        title,
+        style: TextStyle(
+          color: gBlackColor,
+          fontFamily: kFontBold,
+          fontSize: 16.dp,
         ),
-        physics: const ScrollPhysics(), // Disable internal scrolling
-        shrinkWrap: true, // Let parent handle size
-        itemCount: ingredient?.length, // Number of items in the list
-        itemBuilder: (context, index) {
-          return Container(
-            width: double.maxFinite,
-            padding: EdgeInsets.symmetric(horizontal: 1.w),
-            decoration: BoxDecoration(
-              color: ((colors.toList()..shuffle()).first),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Text(
-                  ingredient?[index].ingredientName ?? '',
-                  //   ingredientColor[index].title,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: gBlackColor,
-                    fontFamily: kFontBold,
-                    fontSize: 10.dp,
-                  ),
-                ),
-                SizedBox(height: 0.5.h),
-                Text(
-                  '${ingredient?[index].qty} ${ingredient?[index].unit}',
-                  // ingredientColor[index].subTitle,
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: gHintTextColor,
-                    // height: 1,
-                    fontFamily: kFontBook,
-                    fontSize: 10.dp,
-                  ),
-                ),
-              ],
-            ),
-          );
-        },
       ),
     );
   }
 
-  profileTile(String title, String subTitle, {bool isMultiline = false}) {
+  Widget profileTile(String title, String subTitle, {bool isMultiline = false}) {
     return Padding(
       padding: EdgeInsets.symmetric(vertical: 1.h),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
-        // mainAxisSize: MainAxisSize.min,
         children: [
-          Visibility(
-            visible: title.isNotEmpty,
-            child: title == "Nil" || title == "null"
-                ? const Text("")
-                : Text(
-                    title,
-                    style: TextStyle(
-                      color: gBlackColor,
-                      fontFamily: kFontBold,
-                      fontSize: 15.dp,
-                    ),
-                  ),
+          if (isValidText(title)) Text(title, style: TextStyle(color: gBlackColor, fontFamily: kFontBold, fontSize: 15.dp)),
+          if (isValidText(title)) SizedBox(height: 1.h),
+          Text(
+            isMultiline ? subTitle.replaceAll('*', '\n') : subTitle,
+            style: TextStyle(color: gHintTextColor, height: 1.3, fontFamily: kFontBook, fontSize: 13.dp),
           ),
-          SizedBox(height: 1.h),
-          title == "Nil" || title == "null"
-              ? const Text("")
-              : (!isMultiline)
-                  ? Text(
-                      subTitle,
-                      style: TextStyle(
-                        color: gHintTextColor,
-                        height: 1.3,
-                        fontFamily: kFontBook,
-                        fontSize: 13.dp,
-                      ),
-                    )
-                  : Text(
-                      subTitle.replaceAll('*', '\n'),
-                      style: TextStyle(
-                        color: gHintTextColor,
-                        height: 1.3,
-                        fontFamily: kFontBook,
-                        fontSize: 13.dp,
-                      ),
-                    ),
         ],
       ),
     );
   }
 
-  buildIngredients(List<Ingredient>? ingredient) {
-    return SizedBox(
-      height: 12.h,
-      child: ListView.builder(
+  Widget buildIngredient(BuildContext context, List<Ingredient>? ingredient) {
+    if (ingredient == null || ingredient.isEmpty) return const SizedBox();
+    return Container(
+      padding: const EdgeInsets.all(10),
+      child: GridView.builder(
+        physics: const NeverScrollableScrollPhysics(),
         shrinkWrap: true,
-        scrollDirection: Axis.horizontal,
-        physics: const ScrollPhysics(),
-        itemCount: ingredient?.length ?? 0,
-        itemBuilder: (context, index) {
-          return Padding(
-            padding: EdgeInsets.symmetric(horizontal: 1.w, vertical: 0.h),
-            child: Container(
-              height: 8.h,
-              width:
-                  MediaQuery.of(context).size.shortestSide < 600 ? 100.w : 30.w,
-              padding: EdgeInsets.symmetric(horizontal: 1.w, vertical: 0.h),
-              decoration: BoxDecoration(
-                color: ((colors.toList()..shuffle()).first),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Center(
-                child: Column(
-                  children: [
-                    Text(
-                      ingredient?[index].ingredientName ?? '',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: gBlackColor,
-                        fontFamily: kFontMedium,
-                        fontSize: 13.dp,
-                      ),
-                    ),
-                    SizedBox(height: 0.5.h),
-                    Text(
-                      '${ingredient?[index].qty} ${ingredient?[index].unit}',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: gHintTextColor,
-                        fontFamily: kFontBook,
-                        fontSize: 11.dp,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
+        itemCount: ingredient.length,
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: MediaQuery.of(context).size.shortestSide > 600 ? 5 : 3,
+          childAspectRatio: 3 / 2,
+          mainAxisSpacing: 10,
+          crossAxisSpacing: 10,
+        ),
+        itemBuilder: (_, index) {
+          final item = ingredient[index];
+          return Container(
+            padding: EdgeInsets.symmetric(horizontal: 1.w),
+            decoration: BoxDecoration(
+              color: (colors.toList()..shuffle()).first,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Text(item.ingredientName ?? '', textAlign: TextAlign.center, style: TextStyle(color: gBlackColor, fontFamily: kFontBold, fontSize: 10.dp)),
+                SizedBox(height: 0.5.h),
+                Text('${item.qty} ${item.unit}', textAlign: TextAlign.center, style: TextStyle(color: gHintTextColor, fontFamily: kFontBook, fontSize: 10.dp)),
+              ],
             ),
           );
         },
@@ -498,101 +493,320 @@ class _WebRecipeScreenState extends State<WebRecipeScreen> {
     );
   }
 
-  buildHowToMakeIt(String howToPrepare) {
-    return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            height: 1,
-            color: kLineColor.withOpacity(0.3),
-            width: double.maxFinite,
-          ),
-          SizedBox(height: 2.h),
-          howToPrepare != "null"
-              ? profileTile("Instruction", howToPrepare)
-              : const SizedBox(),
-
-          // profileTile("Instruction:",
-          //     '1. In a pot, bring the water to a boil.\n2. Add barley mix and salt to the pot and stir to continue.\n3. Reduce the heat to low, cover the pot with a lid, and simmer for 5 to 10 minutes, or until the porridge is well cooked.\n4. Once cooked, remove the pot from the heat.\n5. Serve the barley porridge hot and enjoy!'),
-          //
-        ],
-      ),
+  Widget buildHowToMakeIt(String howToPrepare) {
+    if (!isValidText(howToPrepare)) return const SizedBox();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Divider(color: kLineColor.withOpacity(0.3)),
+        SizedBox( height: 2.h),
+        sectionTitle("Instructions"),
+        profileTile("", howToPrepare),
+      ],
     );
   }
 
-  buildVariations(List<Variation>? variation) {
-    return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            height: 1,
-            color: kLineColor.withOpacity(0.3),
-            width: double.maxFinite,
-          ),
-          SizedBox(height: 2.h),
-          if (variation != null)
-            ...variation
-                .map(
-                  (e) => profileTile(
-                      e.variationTitle ?? '', e.variationDescription ?? ''),
-                )
-                .toList()
-        ],
-      ),
+  Widget buildVariations(List<Variation>? variation) {
+    if (variation == null || variation.isEmpty) return const SizedBox();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Divider(color: kLineColor.withOpacity(0.3), height: 2.h),
+        sectionTitle("Variations"),
+        ...variation.map((e) => profileTile(e.variationTitle ?? '', e.variationDescription ?? '')).toList(),
+      ],
     );
   }
 
-  buildHowToStore(String howToStore) {
-    return SingleChildScrollView(
-      child: howToStore != "null"
-          ? Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Container(
-                  height: 1,
-                  color: kLineColor.withOpacity(0.3),
-                  width: double.maxFinite,
-                ),
-                SizedBox(height: 2.h),
+  Widget buildHowToStore(String howToStore) {
+    if (!isValidText(howToStore)) return const SizedBox();
+    final hasBulletPoints = howToStore.contains("*");
 
-                if (!howToStore.contains("*"))
-                  profileTile("", howToStore)
-                else
-                  ...howToStore.split('*').map((e) {
-                    print(e);
-                    return profileTile(e.split(":").first, e.split(":").last);
-                  }).toList(),
-
-                // profileTile("How to store and carry?",
-                //     "1. Use a glass container: If you need to carry the porridge with you, consider using a glass container instead of plastic. Glass is non-toxic and won't leach any harmful chemicals into the food, which can potentially disrupt gut health."),
-                //
-              ],
-            )
-          : const SizedBox(),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Divider(color: kLineColor.withOpacity(0.3), height: 2.h),
+        sectionTitle("How to Store"),
+        if (!hasBulletPoints)
+          profileTile("", howToStore)
+        else
+          ...howToStore.split('*').map((e) {
+            final parts = e.split(":");
+            final title = parts.length > 1 ? parts[0] : "";
+            final subtitle = parts.length > 1 ? parts.sublist(1).join(":") : parts[0];
+            return profileTile(title, subtitle);
+          }).toList(),
+      ],
     );
   }
 
-  buildFAQ(List<Faq>? faq) {
-    return SingleChildScrollView(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Container(
-            height: 1,
-            color: kLineColor.withOpacity(0.3),
-            width: double.maxFinite,
-          ),
-          SizedBox(height: 2.h),
-          if (faq != null)
-            ...faq
-                .map(
-                  (e) => profileTile(e.faqQuestion ?? '', e.faqAnswer ?? ''),
-                )
-                .toList()
-        ],
-      ),
+  Widget buildFAQ(List<Faq>? faq) {
+    if (faq == null || faq.isEmpty) return const SizedBox();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Divider(color: kLineColor.withOpacity(0.3), height: 2.h),
+        sectionTitle("FAQ"),
+        ...faq.map((e) => profileTile(e.faqQuestion ?? '', e.faqAnswer ?? '')).toList(),
+      ],
     );
   }
+
+
+  // buildIngredient(List<Ingredient>? ingredient) {
+  //   return Container(
+  //     padding: const EdgeInsets.all(10),
+  //     child: GridView.builder(
+  //       scrollDirection: Axis.vertical,
+  //       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+  //         crossAxisCount: MediaQuery.of(context).size.shortestSide > 600
+  //             ? 5
+  //             : 3, // Two rows
+  //         childAspectRatio: 2, // Adjust height/width ratio
+  //         mainAxisSpacing: 10,
+  //         crossAxisSpacing: 10,
+  //         mainAxisExtent: 15.h,
+  //       ),
+  //       physics: const ScrollPhysics(), // Disable internal scrolling
+  //       shrinkWrap: true, // Let parent handle size
+  //       itemCount: ingredient?.length, // Number of items in the list
+  //       itemBuilder: (context, index) {
+  //         return Container(
+  //           width: double.maxFinite,
+  //           padding: EdgeInsets.symmetric(horizontal: 1.w),
+  //           decoration: BoxDecoration(
+  //             color: ((colors.toList()..shuffle()).first),
+  //             borderRadius: BorderRadius.circular(10),
+  //           ),
+  //           child: Column(
+  //             mainAxisAlignment: MainAxisAlignment.center,
+  //             crossAxisAlignment: CrossAxisAlignment.center,
+  //             children: [
+  //               Text(
+  //                 ingredient?[index].ingredientName ?? '',
+  //                 //   ingredientColor[index].title,
+  //                 textAlign: TextAlign.center,
+  //                 style: TextStyle(
+  //                   color: gBlackColor,
+  //                   fontFamily: kFontBold,
+  //                   fontSize: 10.dp,
+  //                 ),
+  //               ),
+  //               SizedBox(height: 0.5.h),
+  //               Text(
+  //                 '${ingredient?[index].qty} ${ingredient?[index].unit}',
+  //                 // ingredientColor[index].subTitle,
+  //                 textAlign: TextAlign.center,
+  //                 style: TextStyle(
+  //                   color: gHintTextColor,
+  //                   // height: 1,
+  //                   fontFamily: kFontBook,
+  //                   fontSize: 10.dp,
+  //                 ),
+  //               ),
+  //             ],
+  //           ),
+  //         );
+  //       },
+  //     ),
+  //   );
+  // }
+  //
+  // profileTile(String title, String subTitle, {bool isMultiline = false}) {
+  //   return Padding(
+  //     padding: EdgeInsets.symmetric(vertical: 1.h),
+  //     child: Column(
+  //       crossAxisAlignment: CrossAxisAlignment.start,
+  //       // mainAxisSize: MainAxisSize.min,
+  //       children: [
+  //         Visibility(
+  //           visible: title.isNotEmpty,
+  //           child: title == "Nil" || title == "null"
+  //               ? const Text("")
+  //               : Text(
+  //                   title,
+  //                   style: TextStyle(
+  //                     color: gBlackColor,
+  //                     fontFamily: kFontBold,
+  //                     fontSize: 15.dp,
+  //                   ),
+  //                 ),
+  //         ),
+  //         SizedBox(height: 1.h),
+  //         title == "Nil" || title == "null"
+  //             ? const Text("")
+  //             : (!isMultiline)
+  //                 ? Text(
+  //                     subTitle,
+  //                     style: TextStyle(
+  //                       color: gHintTextColor,
+  //                       height: 1.3,
+  //                       fontFamily: kFontBook,
+  //                       fontSize: 13.dp,
+  //                     ),
+  //                   )
+  //                 : Text(
+  //                     subTitle.replaceAll('*', '\n'),
+  //                     style: TextStyle(
+  //                       color: gHintTextColor,
+  //                       height: 1.3,
+  //                       fontFamily: kFontBook,
+  //                       fontSize: 13.dp,
+  //                     ),
+  //                   ),
+  //       ],
+  //     ),
+  //   );
+  // }
+  //
+  // buildHowToMakeIt(String howToPrepare) {
+  //   return SingleChildScrollView(
+  //     child: Column(
+  //       crossAxisAlignment: CrossAxisAlignment.start,
+  //       children: [
+  //         Container(
+  //           height: 1,
+  //           color: kLineColor.withOpacity(0.3),
+  //           width: double.maxFinite,
+  //         ),
+  //         SizedBox(height: 2.h),
+  //         howToPrepare != "null"
+  //             ? profileTile("Instruction", howToPrepare)
+  //             : const SizedBox(),
+  //
+  //         // profileTile("Instruction:",
+  //         //     '1. In a pot, bring the water to a boil.\n2. Add barley mix and salt to the pot and stir to continue.\n3. Reduce the heat to low, cover the pot with a lid, and simmer for 5 to 10 minutes, or until the porridge is well cooked.\n4. Once cooked, remove the pot from the heat.\n5. Serve the barley porridge hot and enjoy!'),
+  //         //
+  //       ],
+  //     ),
+  //   );
+  // }
+  //
+  // buildVariations(List<Variation>? variation) {
+  //   return SingleChildScrollView(
+  //     child: Column(
+  //       crossAxisAlignment: CrossAxisAlignment.start,
+  //       children: [
+  //         Container(
+  //           height: 1,
+  //           color: kLineColor.withOpacity(0.3),
+  //           width: double.maxFinite,
+  //         ),
+  //         SizedBox(height: 2.h),
+  //         if (variation != null)
+  //           ...variation
+  //               .map(
+  //                 (e) => profileTile(
+  //                     e.variationTitle ?? '', e.variationDescription ?? ''),
+  //               )
+  //               .toList()
+  //       ],
+  //     ),
+  //   );
+  // }
+  //
+  // buildHowToStore(String howToStore) {
+  //   return SingleChildScrollView(
+  //     child: howToStore != "null"
+  //         ? Column(
+  //             crossAxisAlignment: CrossAxisAlignment.start,
+  //             children: [
+  //               Container(
+  //                 height: 1,
+  //                 color: kLineColor.withOpacity(0.3),
+  //                 width: double.maxFinite,
+  //               ),
+  //               SizedBox(height: 2.h),
+  //
+  //               if (!howToStore.contains("*"))
+  //                 profileTile("", howToStore)
+  //               else
+  //                 ...howToStore.split('*').map((e) {
+  //                   print(e);
+  //                   return profileTile(e.split(":").first, e.split(":").last);
+  //                 }).toList(),
+  //
+  //               // profileTile("How to store and carry?",
+  //               //     "1. Use a glass container: If you need to carry the porridge with you, consider using a glass container instead of plastic. Glass is non-toxic and won't leach any harmful chemicals into the food, which can potentially disrupt gut health."),
+  //               //
+  //             ],
+  //           )
+  //         : const SizedBox(),
+  //   );
+  // }
+  //
+  // buildFAQ(List<Faq>? faq) {
+  //   return SingleChildScrollView(
+  //     child: Column(
+  //       crossAxisAlignment: CrossAxisAlignment.start,
+  //       children: [
+  //         Container(
+  //           height: 1,
+  //           color: kLineColor.withOpacity(0.3),
+  //           width: double.maxFinite,
+  //         ),
+  //         SizedBox(height: 2.h),
+  //         if (faq != null)
+  //           ...faq
+  //               .map(
+  //                 (e) => profileTile(e.faqQuestion ?? '', e.faqAnswer ?? ''),
+  //               )
+  //               .toList()
+  //       ],
+  //     ),
+  //   );
+  // }
+
+// buildIngredients(List<Ingredient>? ingredient) {
+//   return SizedBox(
+//     height: 12.h,
+//     child: ListView.builder(
+//       shrinkWrap: true,
+//       scrollDirection: Axis.horizontal,
+//       physics: const ScrollPhysics(),
+//       itemCount: ingredient?.length ?? 0,
+//       itemBuilder: (context, index) {
+//         return Padding(
+//           padding: EdgeInsets.symmetric(horizontal: 1.w, vertical: 0.h),
+//           child: Container(
+//             height: 8.h,
+//             width:
+//                 MediaQuery.of(context).size.shortestSide < 600 ? 100.w : 30.w,
+//             padding: EdgeInsets.symmetric(horizontal: 1.w, vertical: 0.h),
+//             decoration: BoxDecoration(
+//               color: ((colors.toList()..shuffle()).first),
+//               borderRadius: BorderRadius.circular(10),
+//             ),
+//             child: Center(
+//               child: Column(
+//                 children: [
+//                   Text(
+//                     ingredient?[index].ingredientName ?? '',
+//                     textAlign: TextAlign.center,
+//                     style: TextStyle(
+//                       color: gBlackColor,
+//                       fontFamily: kFontMedium,
+//                       fontSize: 13.dp,
+//                     ),
+//                   ),
+//                   SizedBox(height: 0.5.h),
+//                   Text(
+//                     '${ingredient?[index].qty} ${ingredient?[index].unit}',
+//                     textAlign: TextAlign.center,
+//                     style: TextStyle(
+//                       color: gHintTextColor,
+//                       fontFamily: kFontBook,
+//                       fontSize: 11.dp,
+//                     ),
+//                   ),
+//                 ],
+//               ),
+//             ),
+//           ),
+//         );
+//       },
+//     ),
+//   );
+// }
+
 }

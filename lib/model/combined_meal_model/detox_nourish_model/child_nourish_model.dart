@@ -1,6 +1,5 @@
-import 'package:gwc_customer_web/model/prepratory_meal_model/prep_meal_model.dart';
-
 import '../meal_slot_model.dart';
+import '../new_prep_model.dart';
 
 class ChildNourishModel {
   String? note;
@@ -49,22 +48,22 @@ class ChildNourishModel {
       });
 
       data!.forEach((key, value) {
-        print("$key -- $value");
+        // print("$key -- $value");
       });
     }
 
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data =  Map<String, dynamic>();
-    data['note'] = this.note;
-    data['days'] = this.totalDays;
-    data['current_day'] = this.currentDay;
-    data['previous_day_status'] = this.previousDayStatus;
-    data['current_day_status'] = this.currentDayStatus;
-    data['do_dont'] = this.dosDontPdfLink;
-    data['is_nourish_completed'] = this.isNourishCompleted;
-    data['is_post_program_started'] = this.isPostProgramStarted;
+    final Map<String, dynamic> data =  <String, dynamic>{};
+    data['note'] = note;
+    data['days'] = totalDays;
+    data['current_day'] = currentDay;
+    data['previous_day_status'] = previousDayStatus;
+    data['current_day_status'] = currentDayStatus;
+    data['do_dont'] = dosDontPdfLink;
+    data['is_nourish_completed'] = isNourishCompleted;
+    data['is_post_program_started'] = isPostProgramStarted;
 
     if (this.data != null) {
       data['details'] = this.data!;
@@ -82,7 +81,7 @@ class TransSubItems{
   });
 
   TransSubItems.fromJson(Map<String, dynamic> json) {
-    if(json != null && json.isNotEmpty){
+    if(json.isNotEmpty){
       subItems = {};
       json.forEach((key, value) {
         subItems!.putIfAbsent(key, () => List.from(value).map((element) => MealSlot.fromJson(element)).toList());

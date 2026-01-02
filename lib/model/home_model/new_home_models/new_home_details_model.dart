@@ -1,4 +1,4 @@
-import 'package:gwc_customer/model/home_model/new_home_models/feeds_model.dart';
+import 'package:gwc_customer_web/model/home_model/new_home_models/feeds_model.dart';
 import '../../user_slot_for_schedule_model/user_slot_days_schedule_model.dart';
 import 'feedback_model.dart';
 

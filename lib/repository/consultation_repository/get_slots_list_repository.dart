@@ -15,8 +15,8 @@ class ConsultationRepository{
     return await apiClient.getPpcAppointmentSlotListApi(selectedDate,doctorId);
   }
 
-  Future bookAppointmentSlotListRepo(String date, String slotTime, String doctorId,{String? appointmentId, bool isPostprogram = false}) async{
-    return await apiClient.bookAppointmentApi(date, slotTime, doctorId,appointmentId: appointmentId, isPostprogram: isPostprogram);
+  Future bookAppointmentSlotListRepo(String date, String slotTime, String doctorId,String language,{String? appointmentId, bool isPostprogram = false}) async{
+    return await apiClient.bookAppointmentApi(date, slotTime, doctorId,language,appointmentId: appointmentId, isPostprogram: isPostprogram);
   }
 
   Future getAccessTokenRepo(String kaleyraUID) async{

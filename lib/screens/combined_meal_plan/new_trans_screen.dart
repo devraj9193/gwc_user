@@ -33,17 +33,17 @@ import 'package:flutter/material.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:get/get.dart';
 import 'package:gwc_customer_web/model/combined_meal_model/detox_nourish_model/child_nourish_model.dart';
-import 'package:gwc_customer_web/screens/combined_meal_plan/video_player/yoga_video_screen.dart';
+import 'package:gwc_customer_web/screens/combined_meal_plan/tracker_widgets/new_tracker_screen.dart';
 import 'package:lottie/lottie.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
-import '../../model/combined_meal_model/combined_meal_model.dart';
 import '../../model/combined_meal_model/detox_nourish_model/child_detox_model.dart';
 import '../../model/combined_meal_model/detox_nourish_model/detox_healing_common_model/detox_healing_model.dart';
 import '../../model/combined_meal_model/meal_plan_tracker_modl/send_meal_plan_tracker_model.dart';
 import '../../model/combined_meal_model/meal_slot_model.dart';
 import '../../model/combined_meal_model/new_healing_model.dart';
+import '../../model/combined_meal_model/new_prep_model.dart';
+import '../../model/dashboard_model/get_program_model.dart';
 import '../../model/error_model.dart';
-import '../../model/prepratory_meal_model/prep_meal_model.dart';
 import '../../model/program_model/proceed_model/send_proceed_program_model.dart';
 import '../../model/program_model/program_days_model/child_program_day.dart';
 import '../../model/program_model/start_post_program_model.dart';
@@ -51,10 +51,10 @@ import '../../repository/api_service.dart';
 import '../../repository/post_program_repo/post_program_repository.dart';
 import '../../repository/program_repository/program_repository.dart';
 import '../../services/post_program_service/post_program_service.dart';
-import '../../services/program_service/program_service.dart';
 import '../../utils/app_config.dart';
 import '../../widgets/constants.dart';
 import 'package:http/http.dart' as http;
+import '../../widgets/pdf_view.dart';
 import '../dashboard_screen.dart';
 import '../prepratory plan/new/meal_plan_recipe_details.dart';
 import '../program_plans/day_tracker_ui/day_tracker.dart';
@@ -62,9 +62,7 @@ import '../program_plans/meal_pdf.dart';
 import '../program_plans/program_start_screen.dart';
 import 'combined_meal_screen.dart';
 import 'meal_plan_portrait_video.dart';
-import 'package:url_launcher/url_launcher.dart';
-
-import 'tracker_widgets/new-day_tracker.dart';
+import 'widgets/perp_thumbnail_widget.dart';
 
 class NourishPlanScreen extends StatefulWidget {
   /// getting this details from combinedmealplanscreen
@@ -83,6 +81,7 @@ class NourishPlanScreen extends StatefulWidget {
   /// if there is a value than clap sheet not showing
   final String? postProgramStage;
   final NewHealingModel? healingModel;
+  final GetProgramModel? getProgramModel;
 
   const NourishPlanScreen({
     Key? key,
@@ -94,6 +93,7 @@ class NourishPlanScreen extends StatefulWidget {
     this.viewDay1Details = false,
     this.healingModel,
     required this.mealNote,
+    this.getProgramModel,
   }) : super(key: key);
 
   @override
@@ -143,127 +143,6 @@ class _NourishPlanScreenState extends State<NourishPlanScreen>
   ChildDetoxModel? _chkDetoxPlan;
   List<ChildProgramDayModel> listDetoxDay = [];
   bool? isDayCompleted;
-
-  chkHealingPlans() async {
-    final result =
-        await ProgramService(repository: repository).getCombinedMealService();
-    print("result: $result");
-
-    if (result.runtimeType == CombinedMealModel) {
-      print("Detox Plan Checking");
-      CombinedMealModel model = result as CombinedMealModel;
-
-      if (model.healing != null) {
-        _chkDetoxPlan = model.healing!.value!;
-      }
-
-      var healingPresentDay = int.tryParse(_chkDetoxPlan!.currentDay!) ?? 1;
-      var healingNextDay = healingPresentDay + 1;
-      var healingSelectedDay = healingPresentDay;
-
-      print("healingPresentDay: $healingPresentDay");
-      print("healingNextDay: $healingNextDay");
-
-      _chkDetoxPlan!.details!.forEach((key, value) {
-        DetoxHealingModel _model = value as DetoxHealingModel;
-        print(_model.isDayCompleted);
-        listDetoxDay.add(ChildProgramDayModel(
-            dayNumber: _model.programDay,
-            isCompleted: (_model.isDayCompleted != "")
-                ? int.parse(_model.isDayCompleted!)
-                : 0));
-      });
-
-      for (var element in listDetoxDay) {
-        if (int.parse(element.dayNumber!) == healingPresentDay) {
-          isDayCompleted = element.isCompleted == 1 ? true : false;
-        }
-      }
-
-      if (_chkDetoxPlan?.isHealingCompleted == "1") {
-        for (int i = 0; i < healingPresentDay; i++) {
-          print("healing present days : ${listDetoxDay[i].isCompleted}");
-          if (listDetoxDay[i].isCompleted == 0 && i + 1 == healingSelectedDay) {
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              print("Healing Pop Up");
-              showPendingHealingPlan(listDetoxDay[i].dayNumber);
-            });
-            break;
-          }
-        }
-      }
-    }
-  }
-
-  showPendingHealingPlan(String? dayNumber, {bool? previousDay = false}) {
-    return AppConfig().showSheet(
-      context,
-      Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(8.0),
-            child: Center(
-              child: Column(
-                children: [
-                  Text(
-                    "It is key to complete your Healing day tracker before moving on to the Nourish.",
-                    style: TextStyle(
-                        fontSize: subHeadingFont,
-                        fontFamily: kFontBook,
-                        height: 1.4),
-                    textAlign: TextAlign.justify,
-                  ),
-                  SizedBox(
-                    height: 1.h,
-                  ),
-                  GestureDetector(
-                    onTap: () {
-                      setState(() {
-                        Navigator.of(context).push(
-                          MaterialPageRoute(
-                            builder: (context) => CombinedPrepMealTransScreen(
-                              stage: 2,
-                            ),
-                          ),
-                        );
-                      });
-                      // Get.to(() => CombinedPrepMealTransScreen(
-                      //       stage: 2,
-                      //     ));
-                    },
-                    child: Center(
-                      child: Container(
-                        padding: EdgeInsets.symmetric(
-                            vertical: 1.h, horizontal: 10.w),
-                        decoration: BoxDecoration(
-                          color: gsecondaryColor,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: gMainColor, width: 1),
-                        ),
-                        child: Text(
-                          'Fill Healing Day $dayNumber',
-                          style: TextStyle(
-                            fontFamily: kFontMedium,
-                            color: gWhiteColor,
-                            fontSize: 13.dp,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          SizedBox(height: 1.h)
-        ],
-      ),
-      bottomSheetHeight: 40.h,
-      circleIcon: bsHeadPinIcon,
-    );
-  }
 
   final ProgramRepository repository = ProgramRepository(
     apiClient: ApiClient(
@@ -316,7 +195,7 @@ class _NourishPlanScreenState extends State<NourishPlanScreen>
 
     if (_chkDetoxPlan.isHealingCompleted == "1") {
       for (int i = 0; i < healingPresentDay; i++) {
-        print("healing present days : ${listDetoxDay[i].isTrackerSubmitted}");
+        // print("healing present days : ${listDetoxDay[i].isTrackerSubmitted}");
         if (listDetoxDay[i].isTrackerSubmitted == 0 &&
             i + 1 == healingSelectedDay) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -345,6 +224,8 @@ class _NourishPlanScreenState extends State<NourishPlanScreen>
 
       print("previousDayStatus: $previousDayStatus");
       print("currentDayStatus: $currentDayStatus");
+      print(
+          "Nourish started : ${widget.getProgramModel?.value?.nourishProgram}");
 
       print("meal note : $mealNote");
 
@@ -392,7 +273,7 @@ class _NourishPlanScreenState extends State<NourishPlanScreen>
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (ctx) => NewDayTracker(
+                    builder: (ctx) => NewTrackerScreen(
                       phases: "4",
                       proceedProgramDayModel: SubmitMealPlanTrackerModel(
                         day: (presentDay! - 1).toString(),
@@ -416,6 +297,171 @@ class _NourishPlanScreenState extends State<NourishPlanScreen>
         // }
       }
     }
+
+    print("Nourish Started : ${widget.getProgramModel?.value?.nourishProgram}");
+
+    if (widget.getProgramModel?.value?.nourishProgram == "1") {
+      if (_childPrepModel != null) {
+        if (_childPrepModel?.currentDay != "1") {
+          if (_childPrepModel?.previousDayStatus != "1") {
+            WidgetsBinding.instance.addPostFrameCallback((_) {
+              print("Nourish Pop Up");
+              setState(() {
+                showPendingNourishPopUp(
+                  (presentDay! - 1).toString(),
+                );
+              });
+            });
+          }
+        }
+      }
+    }
+  }
+
+  showPendingNourishPopUp(String? dayNumber, {bool? previousDay = false}) {
+    return AppConfig().showSheet(
+      context,
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: 10.w),
+            child: Center(
+              child: Column(
+                children: [
+                  Text(
+                    "It is key to complete your Nourish day tracker before moving on to the Post Program.",
+                    style: TextStyle(
+                        fontSize: subHeadingFont,
+                        fontFamily: kFontBook,
+                        height: 1.4),
+                    textAlign: TextAlign.center,
+                  ),
+                  SizedBox(
+                    height: 5.h,
+                  ),
+                  GestureDetector(
+                    onTap: () {
+                      Future.delayed(const Duration(seconds: 0)).then((value) {
+                        if (!symptomTrackerSheet) {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (ctx) => NewTrackerScreen(
+                                phases: "4",
+                                proceedProgramDayModel:
+                                    SubmitMealPlanTrackerModel(
+                                  day: dayNumber,
+                                ),
+                                trackerVideoLink: widget.trackerVideoLink,
+                              ),
+                            ),
+                          );
+                        }
+                      });
+                    },
+                    child: Center(
+                      child: Container(
+                        padding: EdgeInsets.symmetric(
+                            vertical: 1.h, horizontal: 10.w),
+                        decoration: BoxDecoration(
+                          color: gsecondaryColor,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: gMainColor, width: 1),
+                        ),
+                        child: Text(
+                          'Fill Nourish Day $dayNumber',
+                          style: TextStyle(
+                            fontFamily: kFontMedium,
+                            color: gWhiteColor,
+                            fontSize: 13.dp,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SizedBox(height: 1.h)
+        ],
+      ),
+      bottomSheetHeight: 40.h,
+      circleIcon: bsHeadPinIcon,
+    );
+  }
+
+  showPendingHealingPlan(String? dayNumber, {bool? previousDay = false}) {
+    return AppConfig().showSheet(
+      context,
+      Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(8.0),
+            child: Center(
+              child: Column(
+                children: [
+                  Text(
+                    "It is key to complete your Healing day tracker before moving on to the Nourish.",
+                    style: TextStyle(
+                        fontSize: subHeadingFont,
+                        fontFamily: kFontBook,
+                        height: 1.4),
+                    textAlign: TextAlign.center,
+                  ),
+                  SizedBox(
+                    height: 1.h,
+                  ),
+                  GestureDetector(
+                    onTap: () {
+                      setState(() {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (context) =>
+                                const CombinedPrepMealTransScreen(
+                              stage: 2,
+                            ),
+                          ),
+                        );
+                      });
+                      // Get.to(() => CombinedPrepMealTransScreen(
+                      //       stage: 2,
+                      //     ));
+                    },
+                    child: Center(
+                      child: Container(
+                        padding: EdgeInsets.symmetric(
+                            vertical: 1.h, horizontal: 10.w),
+                        decoration: BoxDecoration(
+                          color: gsecondaryColor,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: gMainColor, width: 1),
+                        ),
+                        child: Text(
+                          'Fill Healing Day $dayNumber',
+                          style: TextStyle(
+                            fontFamily: kFontMedium,
+                            color: gWhiteColor,
+                            fontSize: 13.dp,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+          SizedBox(height: 1.h)
+        ],
+      ),
+      bottomSheetHeight: 40.h,
+      circleIcon: bsHeadPinIcon,
+    );
   }
 
   // void getPrepItemsAndStore(ChildNourishModel childPrepModel) {
@@ -668,52 +714,8 @@ class _NourishPlanScreenState extends State<NourishPlanScreen>
                               ),
                             ),
                       SizedBox(width: 2.w),
-                      (currentDayStatus == "0" && !widget.viewDay1Details)
-                          ? GestureDetector(
-                              onTap: () {
-                                print(
-                                    "(presentDay).toString(): ${(presentDay).toString()}");
-                                Navigator.push(
-                                  context,
-                                  MaterialPageRoute(
-                                    builder: (ctx) => NewDayTracker(
-                                      phases: "4",
-                                      proceedProgramDayModel:
-                                          SubmitMealPlanTrackerModel(
-                                        day: (presentDay == 0 ? 1 : presentDay)
-                                            .toString(),
-                                      ),
-                                      trackerVideoLink: widget.trackerVideoLink,
-                                    ),
-                                    // TrackerUI(
-                                    //   from: ProgramMealType.transition.name,
-                                    //   proceedProgramDayModel: ProceedProgramDayModel(
-                                    //       day: (presentDay == 0 ? 1 : presentDay).toString()),
-                                    //   trackerVideoLink: widget.trackerVideoLink,
-                                    // ),
-                                  ),
-                                );
-                              },
-                              child: Container(
-                                padding: EdgeInsets.symmetric(
-                                    vertical: 1.h, horizontal: 3.w),
-                                decoration: BoxDecoration(
-                                  color: gsecondaryColor,
-                                  borderRadius: BorderRadius.circular(8),
-                                  border:
-                                      Border.all(color: gMainColor, width: 1),
-                                ),
-                                child: Text(
-                                  'Tracker',
-                                  style: TextStyle(
-                                    fontFamily: kFontMedium,
-                                    color: gWhiteColor,
-                                    fontSize: 13.dp,
-                                  ),
-                                ),
-                              ),
-                            )
-                          : (currentDayStatus == "1")
+                      widget.getProgramModel?.value?.nourishProgram == "1"
+                          ? currentDayStatus == "1"
                               ? IntrinsicWidth(
                                   child: Container(
                                     padding: EdgeInsets.all(8),
@@ -752,7 +754,54 @@ class _NourishPlanScreenState extends State<NourishPlanScreen>
                                     ),
                                   ),
                                 )
-                              : const SizedBox(),
+                              : GestureDetector(
+                                  onTap: () {
+                                    print(
+                                        "(presentDay).toString(): ${(presentDay).toString()}");
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (ctx) => NewTrackerScreen(
+                                          phases: "4",
+                                          proceedProgramDayModel:
+                                              SubmitMealPlanTrackerModel(
+                                            day: (presentDay == 0
+                                                    ? 1
+                                                    : presentDay)
+                                                .toString(),
+                                          ),
+                                          trackerVideoLink:
+                                              widget.trackerVideoLink,
+                                        ),
+                                        // TrackerUI(
+                                        //   from: ProgramMealType.transition.name,
+                                        //   proceedProgramDayModel: ProceedProgramDayModel(
+                                        //       day: (presentDay == 0 ? 1 : presentDay).toString()),
+                                        //   trackerVideoLink: widget.trackerVideoLink,
+                                        // ),
+                                      ),
+                                    );
+                                  },
+                                  child: Container(
+                                    padding: EdgeInsets.symmetric(
+                                        vertical: 1.h, horizontal: 3.w),
+                                    decoration: BoxDecoration(
+                                      color: gsecondaryColor,
+                                      borderRadius: BorderRadius.circular(8),
+                                      border: Border.all(
+                                          color: gMainColor, width: 1),
+                                    ),
+                                    child: Text(
+                                      'Tracker',
+                                      style: TextStyle(
+                                        fontFamily: kFontMedium,
+                                        color: gWhiteColor,
+                                        fontSize: 13.dp,
+                                      ),
+                                    ),
+                                  ),
+                                )
+                          : const SizedBox(),
                     ],
                   ),
                 ],
@@ -979,7 +1028,7 @@ class _NourishPlanScreenState extends State<NourishPlanScreen>
                               //   )
                               // ],
                             ),
-                            child: buildReceipeDetails(meals[index]),
+                            child: buildRecipeDetails(meals[index]),
                           ),
                           meals[index].mealTypeName == "yoga"
                               ? const SizedBox()
@@ -1176,346 +1225,207 @@ class _NourishPlanScreenState extends State<NourishPlanScreen>
   //   );
   // }
 
-  buildReceipeDetails(MealSlot? meal) {
-    print("mealPlanRecipes Image : ${meal!.recipeVideoUrl}");
+  Widget buildRecipeDetails(MealSlot meal) {
+    final String? recipeUrl = meal.recipeVideoUrl;
+    final String? yogaUrl = meal.yogaVideoUrl;
+    final String videoFormat = recipeUrl?.split('.').last ?? '';
+    final String yogaFormat = yogaUrl?.split('.').last ?? '';
 
-    final a = meal.recipeVideoUrl;
-
-    final file = a?.split(".").last;
-
-    String format = file.toString();
-
-    print("video : $a");
-
-    String? ben = (meal.benefits != null || meal.benefits != "")
+    final String benefits = (meal.benefits != "null" && meal.benefits!.isNotEmpty)
         ? meal.benefits!.replaceAll(RegExp(r'[^\w\s]+'), '')
         : '';
 
-    print("benefits : ${meal.name} ${ben.length}");
+    String getMealTitle() {
+      if (meal.flavours != null && meal.flavours!.isNotEmpty) {
+        return meal.flavours!.first.finalMealName ?? '';
+      } else if (meal.mealTypeName == "null" ||
+          meal.mealTypeName == "" ||
+          meal.mealTypeName?.toLowerCase() == "yoga") {
+        return meal.name ?? '';
+      } else {
+        return meal.mealTypeName ?? '';
+      }
+    }
 
-    print("prep yoga video : ${meal.yogaVideoUrl}");
+    Widget buildButton(String label, String url, String format) {
+      return GestureDetector(
+        onTap: () {
+          if (format == "mp4" || format == "mp3") {
+            Get.to(() => MealPlanPortraitVideo(
+                  videoUrl: url,
+                  heading: getMealTitle(),
+                  videoType: getMealTitle(),
+                ));
+          } else if (format == "pdf"){
+            Get.to(() =>
+                ReportsPdfViewScreen(
+                  pdfUrl: label == "Recipe" ? meal.recipeVideoUrl ?? '' : meal.yogaVideoUrl ?? '',
+                  title: meal.name ?? '',
+                  videoType: "${meal.name}_pdf",
+                ),
 
-    final yogaVideo = meal.yogaVideoUrl?.split(".").last;
-
-    String yogaVideoFormat = yogaVideo.toString();
+            );
+          } else {
+            Get.to(() => MealPlanRecipeDetails(meal: meal));
+          }
+        },
+        child: Center(
+          child: Container(
+            margin: EdgeInsets.symmetric(vertical: 5.h),
+            padding: EdgeInsets.symmetric(vertical: 1.5.h, horizontal: 3.w),
+            decoration: const BoxDecoration(
+              color: newDashboardGreenButtonColor,
+              borderRadius: BorderRadius.only(
+                topRight: Radius.circular(15),
+                bottomLeft: Radius.circular(15),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: kLineColor,
+                  offset: Offset(2, 3),
+                  blurRadius: 5,
+                ),
+              ],
+            ),
+            child: Text(
+              label,
+              style: TextStyle(
+                color: gWhiteColor,
+                fontFamily: kFontBook,
+                fontSize: 14.dp,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
 
     return Stack(
       fit: StackFit.expand,
       children: [
+        // Main container
         Positioned(
           bottom: 0,
           left: 2.w,
           right: 0,
           top: 6.h,
           child: Container(
-            padding: EdgeInsets.only(left: 3.w, right: 1.w),
-            margin: EdgeInsets.symmetric(horizontal: 0.w),
+            padding: EdgeInsets.symmetric(horizontal: 3.w),
             decoration: BoxDecoration(
               color: gBackgroundColor,
               borderRadius: BorderRadius.circular(40),
               border:
                   Border.all(color: kLineColor.withOpacity(0.2), width: 0.9),
-              // boxShadow: [
-              //   BoxShadow(
-              //     color: gBlackColor.withOpacity(0.1),
-              //     offset: Offset(2, 3),
-              //     blurRadius: 5,
-              //   )
-              // ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(
-                  height: 13.h,
+                SizedBox(height: 13.h),
+
+                // Meal / Flavour Name
+                Text(
+                  getMealTitle(),
+                  style: TextStyle(
+                    fontSize: MealPlanConstants().mealNameFontSize,
+                    fontFamily: MealPlanConstants().mealNameFont,
+                    color: gHintTextColor,
+                  ),
                 ),
-                meal.mealTypeName == "null" ||
-                        meal.mealTypeName == "" ||
-                        meal.mealTypeName == "yoga"
-                    ? Text(
-                        meal.name ?? '',
-                        style: TextStyle(
-                            fontSize: MealPlanConstants().mealNameFontSize,
-                            fontFamily: MealPlanConstants().mealNameFont,
-                            color: gHintTextColor),
-                      )
-                    : Text(
-                        meal.mealTypeName ?? '',
-                        style: TextStyle(
-                            fontSize: MealPlanConstants().mealNameFontSize,
-                            fontFamily: MealPlanConstants().mealNameFont,
-                            color: gHintTextColor),
-                      ),
-                // Text(
-                //   meal?.name ?? '',
-                //   style: TextStyle(
-                //       fontFamily: eUser().mainHeadingFont,
-                //       color: eUser().mainHeadingColor,
-                //       fontSize: eUser().mainHeadingFontSize),
-                // ),
+
                 SizedBox(height: 2.h),
 
-                Expanded(
-                  child: (meal?.benefits == null || meal?.benefits == "")
-                      ? const SizedBox()
-                      : RichText(
-                          textAlign: TextAlign.start,
-                          text: TextSpan(
-                            children: [
-                              TextSpan(
-                                text: ben.substring(
-                                        0,
-                                        int.parse(
-                                            "${(ben.length * 0.258).toInt()}")) +
-                                    "...",
-                                style: TextStyle(
-                                    height: 1.6,
-                                    fontFamily: kFontBook,
-                                    color: eUser().mainHeadingColor,
-                                    fontSize: bottomSheetSubHeadingSFontSize),
-                              ),
-                              WidgetSpan(
-                                child: InkWell(
-                                  mouseCursor: SystemMouseCursors.click,
-                                  onTap: () {
-                                    showMoreBenefitsTextSheet(
-                                        meal?.benefits ?? '');
-                                  },
-                                  child: Text(
-                                    "read more",
-                                    style: TextStyle(
-                                        height: 1.6,
-                                        fontFamily: kFontBook,
-                                        color: gsecondaryColor,
-                                        fontSize:
-                                            bottomSheetSubHeadingSFontSize),
-                                  ),
-                                ),
-                              )
-                            ],
-                          ),
-                          textScaler: TextScaler.linear(0.85),
-                        ),
-                ),
-                // (meal.benefits != null)
-                //     ? Column(
-                //         mainAxisSize: MainAxisSize.min,
+                // Benefits text
+                // if (benefits.isNotEmpty)
+                //   Expanded(
+                //     child: RichText(
+                //       textAlign: TextAlign.start,
+                //       text: TextSpan(
                 //         children: [
-                //           ...meal.benefits!.split('* ').map((element) {
-                //             if (element.isNotEmpty) {
-                //               return Row(
-                //                 crossAxisAlignment: CrossAxisAlignment.start,
-                //                 children: [
-                //                   Padding(
-                //                     padding: EdgeInsets.only(top: 0.3.h),
-                //                     child: Icon(
-                //                       Icons.circle_sharp,
-                //                       color: gGreyColor,
-                //                       size: 1.5.h,
-                //                     ),
-                //                   ),
-                //                   SizedBox(width: 1.w),
-                //                   Expanded(
-                //                     child: Text(
-                //                       element ?? '',
-                //                       style: TextStyle(
-                //                           fontFamily:
-                //                               eUser().userTextFieldFont,
-                //                           height: 1.2,
-                //                           color: eUser().userTextFieldColor,
-                //                           fontSize: eUser()
-                //                               .userTextFieldHintFontSize),
-                //                     ),
-                //                   ),
-                //                 ],
-                //               );
-                //             } else
-                //               return SizedBox();
-                //           })
+                //           TextSpan(
+                //             text: (() {
+                //               final safeLength = benefits.isNotEmpty
+                //                   ? (benefits.length * 0.208).toInt().clamp(1, benefits.length)
+                //                   : 0;
+                //
+                //               return benefits.isNotEmpty
+                //                   ? benefits.substring(0, safeLength) + "..."
+                //                   : "";
+                //             })(),
+                //             style: TextStyle(
+                //               height: 1.6,
+                //               fontFamily: kFontBook,
+                //               color: eUser().mainHeadingColor,
+                //               fontSize: bottomSheetSubHeadingSFontSize,
+                //             ),
+                //           ),
+                //           WidgetSpan(
+                //             child: InkWell(
+                //               mouseCursor: SystemMouseCursors.click,
+                //               onTap: () {
+                //                 showMoreBenefitsTextSheet(meal.benefits ?? '');
+                //               },
+                //               child: Text(
+                //                 "read more",
+                //                 style: TextStyle(
+                //                   height: 1.6,
+                //                   fontFamily: kFontBook,
+                //                   color: gsecondaryColor,
+                //                   fontSize: bottomSheetSubHeadingSFontSize,
+                //                 ),
+                //               ),
+                //             ),
+                //           ),
                 //         ],
-                //       )
-                //     : SizedBox(),
-                // (widget.viewDay1Details)
-                //     ? const SizedBox()
-                //     :
-                (meal.mealTypeName == "yoga")
-                    ? GestureDetector(
-                        onTap: yogaVideoFormat == "mp4"
-                            ? () {
-                                print("/// Recipe Details ///");
+                //       ),
+                //       textScaler: const TextScaler.linear(0.85),
+                //     )
+                //
+                //   ),
 
-                                Get.to(
-                                  () => YogaVideoPlayer(
-                                    videoUrl: meal.yogaVideoUrl ?? '',
-                                    heading: meal.mealTypeName == "null" ||
-                                            meal.mealTypeName == ""
-                                        ? meal.name ?? ''
-                                        : meal.mealTypeName ?? '',
-                                  ),
-                                );
-                              }
-                            : () async {
-                                if (await canLaunchUrl(
-                                    Uri.parse(meal.yogaVideoUrl ?? ''))) {
-                                  launch(meal.yogaVideoUrl ?? '');
-                                } else {
-                                  // can't launch url, there is some error
-                                  throw "Could not launch ${meal.yogaVideoUrl}";
-                                }
-                              },
-                        child: Center(
-                          child: Container(
-                            margin: EdgeInsets.symmetric(vertical: 5.h),
-                            padding: EdgeInsets.symmetric(
-                                vertical: 1.5.h, horizontal: 3.w),
-                            decoration: const BoxDecoration(
-                              color: newDashboardGreenButtonColor,
-                              borderRadius: BorderRadius.only(
-                                topRight: Radius.circular(15),
-                                bottomLeft: Radius.circular(15),
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: kLineColor,
-                                  offset: Offset(2, 3),
-                                  blurRadius: 5,
-                                )
-                              ],
-                            ),
-                            child: Text(
-                              "Play Yoga",
-                              style: TextStyle(
-                                color: gWhiteColor,
-                                fontFamily: kFontBook,
-                                fontSize: 14.dp,
-                              ),
-                            ),
-                          ),
-                        ),
-                      )
-                    : (meal.howToPrepare != null || format == "mp4")
-                        ? Center(
-                            child: GestureDetector(
-                              onTap: () {
-                                format == "mp4"
-                                    ? Get.to(
-                                        () => MealPlanPortraitVideo(
-                                          videoUrl: meal.recipeVideoUrl ?? '',
-                                          heading:
-                                              meal.mealTypeName == "null" ||
-                                                      meal.mealTypeName == ""
-                                                  ? meal.name ?? ''
-                                                  : meal.mealTypeName ?? '',
-                                        ),
-                                      )
-                                    : Get.to(
-                                        () => MealPlanRecipeDetails(
-                                          meal: meal,
-                                        ),
-                                      );
-                              },
-                              child: Container(
-                                margin: EdgeInsets.symmetric(vertical: 5.h),
-                                padding: EdgeInsets.symmetric(
-                                    vertical: 1.5.h, horizontal: 3.w),
-                                decoration: BoxDecoration(
-                                  color: newDashboardGreenButtonColor,
-                                  borderRadius: const BorderRadius.only(
-                                    topRight: Radius.circular(15),
-                                    bottomLeft: Radius.circular(15),
-                                  ),
-                                  boxShadow: const [
-                                    BoxShadow(
-                                      color: kLineColor,
-                                      offset: Offset(2, 3),
-                                      blurRadius: 5,
-                                    )
-                                  ],
-                                  // border: Border.all(
-                                  //   width: 1,
-                                  //   color: kLineColor,
-                                  // ),
-                                ),
-                                child: Text(
-                                  "Recipe",
-                                  style: TextStyle(
-                                    color: gWhiteColor,
-                                    fontFamily: kFontBook,
-                                    fontSize: 14.dp,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          )
-                        : const SizedBox(),
+                // Recipe / Yoga Button
+                if (meal.mealTypeName?.toLowerCase() == "yoga")
+                  buildButton("Play Yoga", yogaUrl ?? '', yogaFormat)
+                else if (meal.howToPrepare != null ||
+                    videoFormat == "mp4" ||
+                    videoFormat == "mp3")
+                  buildButton("Recipe", recipeUrl ?? '', videoFormat),
               ],
             ),
           ),
         ),
-        Positioned(
-          top: 0.h,
-          left: 0,
-          // right: 0,
-          child: Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: newDashboardGreenButtonColor,
-              boxShadow: [
-                BoxShadow(
-                  color: gBlackColor.withOpacity(0.1),
-                  offset: Offset(2, 3),
-                  blurRadius: 5,
-                )
-              ],
-            ),
-            child: Center(
-              child: (meal.itemPhoto != null && meal!.itemPhoto!.isNotEmpty)
-                  ? CircleAvatar(
-                      radius: 7.h,
-                      backgroundImage: NetworkImage("${meal.itemPhoto}"),
-                      //AssetImage("assets/images/Group 3252.png"),
-                    )
-                  : CircleAvatar(
-                      radius: 7.h,
-                      backgroundImage: const AssetImage(
-                          "assets/images/meal_placeholder.png"),
-                    ),
-            ),
-          ),
-        ),
-        Positioned(
-          top: 4.7.h,
-          right: MediaQuery.of(context).size.shortestSide < 600 ? 8.w : 3.w,
-          child: meal.mealTypeName == "null" ||
-                  meal.mealTypeName == "" ||
-                  meal.mealTypeName == "yoga"
-              ? const SizedBox()
-              : Container(
-                  height: 10.h,
-                  width: MediaQuery.of(context).size.shortestSide < 600
-                      ? 12.w
-                      : 6.w,
-                  decoration: const BoxDecoration(
-                    image: DecorationImage(
-                      image:
-                          // AssetImage("assets/images/Lable Green .png"),
-                          AssetImage("assets/images/Lable.png"),
-                      fit: BoxFit.fill,
-                    ),
-                  ),
-                  child: Center(
-                    child: Text(
-                      "Product",
-                      style: TextStyle(
-                        fontFamily: eUser().userFieldLabelFont,
-                        color: eUser().threeBounceIndicatorColor,
-                        fontSize: 10.dp,
-                      ),
-                    ),
+
+        // Image Widget
+        MealImageWidget(meal: meal, radius: 7),
+
+        // Product label
+        if (!(meal.mealTypeName == "null" ||
+            meal.mealTypeName == "" ||
+            meal.mealTypeName?.toLowerCase() == "yoga"))
+          Positioned(
+            top: 4.7.h,
+            right: MediaQuery.of(context).size.shortestSide < 600 ? 8.w : 3.w,
+            child: Container(
+              height: 10.h,
+              width:
+                  MediaQuery.of(context).size.shortestSide < 600 ? 12.w : 6.w,
+              decoration: const BoxDecoration(
+                image: DecorationImage(
+                  image: AssetImage("assets/images/Lable.png"),
+                  fit: BoxFit.fill,
+                ),
+              ),
+              child: Center(
+                child: Text(
+                  "Product",
+                  style: TextStyle(
+                    fontFamily: eUser().userFieldLabelFont,
+                    color: eUser().threeBounceIndicatorColor,
+                    fontSize: 10.dp,
                   ),
                 ),
-        ),
+              ),
+            ),
+          ),
       ],
     );
   }
@@ -1643,7 +1553,7 @@ class _NourishPlanScreenState extends State<NourishPlanScreen>
               context,
               MaterialPageRoute(
                 builder: (ctx) =>
-                    //     NewDayTracker(
+                    //     NewTrackerScreen(
                     //   phases: "4",
                     //   proceedProgramDayModel: SubmitMealPlanTrackerModel(
                     //     day: (presentDay == 0 ? 1 : presentDay).toString(),

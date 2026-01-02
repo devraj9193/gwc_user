@@ -174,7 +174,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                             Padding(
                               padding: EdgeInsets.symmetric(horizontal: 5.w),
                               child: EmojiFeedback(
-                                rating: ratings,
+                                // rating: ratings,
                                 enableFeedback: true,
                                 elementSize: 70, spaceBetweenItems: 0,
                                 inactiveElementBlendColor: Colors.transparent,
@@ -182,7 +182,7 @@ class _FeedbackScreenState extends State<FeedbackScreen> {
                                 emojiPreset: handDrawnEmojiPreset,
                                 labelTextStyle: TextStyle(
                                   fontSize: 10.dp,
-                                  fontFamily: kFontBook,
+                                  // fontFamily: kFontBook,
                                   color: gBlackColor,
                                 ),
                                 onChanged: (value) {

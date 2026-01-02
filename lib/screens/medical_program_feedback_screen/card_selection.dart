@@ -9,19 +9,15 @@ var submitProgramFeedbackFormUrl = "${AppConfig().BASE_URL}/api/submitForm/progr
  */
 
 import 'dart:io';
-import 'package:flutter_emoji_feedback/flutter_emoji_feedback.dart';
 import 'package:gwc_customer_web/screens/medical_program_feedback_screen/post_gut_type_diagnosis.dart';
 import 'package:http/http.dart';
 import 'package:async/async.dart';
-
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
 import 'package:reviews_slider/reviews_slider.dart';
 import 'package:tcard/tcard.dart';
-import 'package:flutter_rating_bar/flutter_rating_bar.dart';
 import 'package:http/http.dart' as http;
-
 import '../../model/error_model.dart';
 import '../../model/new_user_model/register/register_model.dart';
 import '../../repository/api_service.dart';
@@ -36,7 +32,8 @@ import '../evalution_form/check_box_settings.dart';
 class TCardPage extends StatefulWidget {
   final int programContinuesdStatus;
   final bool isFromWeb;
-  const TCardPage({Key? key, required this.programContinuesdStatus,this.isFromWeb = false})
+  const TCardPage(
+      {Key? key, required this.programContinuesdStatus, this.isFromWeb = false})
       : super(key: key);
 
   @override
@@ -154,21 +151,6 @@ class _TCardPageState extends State<TCardPage> {
 
   List<Widget> cards = [];
 
-//
-// List<String> images = [
-//   'https://gank.io/images/5ba77f3415b44f6c843af5e149443f94',
-//   'https://gank.io/images/02eb8ca3297f4931ab64b7ebd7b5b89c',
-//   'https://gank.io/images/31f92f7845f34f05bc10779a468c3c13',
-//   'https://gank.io/images/b0f73f9527694f44b523ff059d8a8841',
-//   'https://gank.io/images/1af9d69bc60242d7aa2e53125a4586ad',
-// ];
-
-  String programStatus = "";
-  Map m = {
-    0: [{}, {}],
-    1: {}
-  };
-
   MedicalFeedbackService? medicalFeedbackService;
 
   @override
@@ -253,151 +235,124 @@ class _TCardPageState extends State<TCardPage> {
             ]));
   }
 
-  void changedIndex(String index) {
-    setState(() {
-      selectedProgramStatus = index;
-      print(selectedProgramStatus);
-    });
-  }
-
-  buildButtonText(String title, int status) {
-    return GestureDetector(
-      onTap: () {
-        setState(() {
-          changedIndex(title);
-          if (title == list[0]) {
-            programContinuesdStatus = 1;
-          } else {
-            programContinuesdStatus = 0;
-          }
-        });
-        submittedIndex = status;
-        print("submittedIndex : $submittedIndex");
-        _controller.forward();
-        print("programContinuesdStatus == $programContinuesdStatus");
-      },
-      child: Container(
-        width: double.maxFinite,
-        height: 7.h,
-        margin: EdgeInsets.symmetric(vertical: 1.h),
-        padding: EdgeInsets.symmetric(horizontal: 2.w),
-        decoration: BoxDecoration(
-          color:
-              (selectedProgramStatus == title) ? gsecondaryColor : gWhiteColor,
-          borderRadius: BorderRadius.circular(10),
-          boxShadow: [
-            BoxShadow(
-              color: kLineColor.withOpacity(0.3),
-              offset: Offset(2, 3),
-              blurRadius: 5,
-            ),
-          ],
-        ),
-        child: Center(
-          child: Text(
-            title,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color:
-                  (selectedProgramStatus == title) ? gWhiteColor : gBlackColor,
-              height: 1.3,
-              fontFamily:
-                  (selectedProgramStatus == title) ? kFontMedium : kFontBook,
-              fontSize: subHeadingFont,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
+  // void changedIndex(String index) {
+  //   setState(() {
+  //     selectedProgramStatus = index;
+  //     print(selectedProgramStatus);
+  //   });
+  // }
+  //
+  // buildButtonText(String title, int status) {
+  //   return GestureDetector(
+  //     onTap: () {
+  //       setState(() {
+  //         changedIndex(title);
+  //         if (title == list[0]) {
+  //           programContinuesdStatus = 1;
+  //         } else {
+  //           programContinuesdStatus = 0;
+  //         }
+  //       });
+  //       submittedIndex = status;
+  //       print("submittedIndex : $submittedIndex");
+  //       _controller.forward();
+  //       print("programContinuesdStatus == $programContinuesdStatus");
+  //     },
+  //     child: Container(
+  //       width: double.maxFinite,
+  //       height: 7.h,
+  //       margin: EdgeInsets.symmetric(vertical: 1.h),
+  //       padding: EdgeInsets.symmetric(horizontal: 2.w),
+  //       decoration: BoxDecoration(
+  //         color:
+  //             (selectedProgramStatus == title) ? gsecondaryColor : gWhiteColor,
+  //         borderRadius: BorderRadius.circular(10),
+  //         boxShadow: [
+  //           BoxShadow(
+  //             color: kLineColor.withOpacity(0.3),
+  //             offset: Offset(2, 3),
+  //             blurRadius: 5,
+  //           ),
+  //         ],
+  //       ),
+  //       child: Center(
+  //         child: Text(
+  //           title,
+  //           textAlign: TextAlign.center,
+  //           style: TextStyle(
+  //             color:
+  //                 (selectedProgramStatus == title) ? gWhiteColor : gBlackColor,
+  //             height: 1.3,
+  //             fontFamily:
+  //                 (selectedProgramStatus == title) ? kFontMedium : kFontBook,
+  //             fontSize: subHeadingFont,
+  //           ),
+  //         ),
+  //       ),
+  //     ),
+  //   );
+  // }
 
   @override
   Widget build(BuildContext context) {
-    return widget.isFromWeb ? buildMainView() : SafeArea(
-      child: Scaffold(
-        body: Padding(
-          padding: EdgeInsets.only(left: 3.w, right: 3.w, top: 1.h),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              buildAppBar(() {
-                Navigator.pop(context);
-              }),
-              SizedBox(
-                height: 1.h,
-              ),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Text(
-                    "Gut Wellness Club Program Feedback ",
-                    textAlign: TextAlign.start,
-                    style: TextStyle(
-                        fontFamily: kFontBold,
-                        color: gBlackColor,
-                        height: 1.5,
-                        fontSize: headingFont),
-                  ),
-                  SizedBox(
-                    width: 2.w,
-                  ),
-                  Expanded(
-                    child: Container(
-                      height: 1,
-                      color: kLineColor,
+    return widget.isFromWeb
+        ? buildMainView()
+        : SafeArea(
+            child: Scaffold(
+              body: Padding(
+                padding: EdgeInsets.only(left: 3.w, right: 3.w, top: 1.h),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    buildAppBar(() {
+                      Navigator.pop(context);
+                    }),
+                    SizedBox(
+                      height: 1.h,
                     ),
-                  ),
-                ],
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Text(
+                          "Gut Wellness Club Program Feedback ",
+                          textAlign: TextAlign.start,
+                          style: TextStyle(
+                              fontFamily: kFontBold,
+                              color: gBlackColor,
+                              height: 1.5,
+                              fontSize: headingFont),
+                        ),
+                        SizedBox(
+                          width: 2.w,
+                        ),
+                        Expanded(
+                          child: Container(
+                            height: 1,
+                            color: kLineColor,
+                          ),
+                        ),
+                      ],
+                    ),
+                    Text(
+                      "We'd Love To Know How We Made You Feel",
+                      textAlign: TextAlign.start,
+                      style: TextStyle(
+                          fontFamily: kFontMedium,
+                          color: gHintTextColor,
+                          height: 1.3,
+                          fontSize: subHeadingFont),
+                    ),
+                    SizedBox(
+                      height: 1.h,
+                    ),
+                    Expanded(
+                      child: buildMainView(),
+                    ),
+                  ],
+                ),
               ),
-              Text(
-                "We'd Love To Know How We Made You Feel",
-                textAlign: TextAlign.start,
-                style: TextStyle(
-                    fontFamily: kFontMedium,
-                    color: gHintTextColor,
-                    height: 1.3,
-                    fontSize: subHeadingFont),
-              ),
-              SizedBox(
-                height: 1.h,
-              ),
-              // (programContinuesdStatus == null) ?  Container(
-              //   height: 60.h,
-              //   width: double.maxFinite,
-              //   padding: EdgeInsets.symmetric(vertical: 2.h, horizontal: 3.w),
-              //   decoration: BoxDecoration(
-              //     color: colors[0].withOpacity(1),
-              //     borderRadius: BorderRadius.circular(16.0),
-              //     boxShadow: [
-              //       BoxShadow(
-              //         offset: const Offset(0, 17),
-              //         blurRadius: 10.0,
-              //         color: gWhiteColor.withOpacity(0.3),
-              //       )
-              //     ],
-              //   ),
-              //   child: Center(
-              //     child: Column(
-              //       crossAxisAlignment: CrossAxisAlignment.center,
-              //       mainAxisAlignment: MainAxisAlignment.center,
-              //       children: [
-              //         buildLabelTextField('Tell us about your program status ',
-              //             fontSize: headingFont),
-              //         SizedBox(height: 3.h),
-              //         buildButtonText(list[0], 0),
-              //         buildButtonText(list[1], 0),
-              //         SizedBox(height: 2.h),
-              //       ],
-              //     ),
-              //   ),
-              // ):
-              Expanded(child:
-              buildMainView(),),
-            ],
-          ),
-        ),
-      ),
-    );
+            ),
+          );
   }
 
   buildMainView() {
@@ -480,7 +435,7 @@ class _TCardPageState extends State<TCardPage> {
                   child: Icon(
                     Icons.arrow_forward_ios,
                     color: (submittedIndex == _index &&
-                        _index != colors.length - 1)
+                            _index != colors.length - 1)
                         ? gBlackColor
                         : gGreyColor,
                   ),
@@ -614,8 +569,8 @@ class _TCardPageState extends State<TCardPage> {
         isLoading: false,
         textColor: (selectedProgramStatus == title) ? gWhiteColor : gBlackColor,
         radius: 10,
-        buttonWidth: MediaQuery.of(context).size.shortestSide > 600
-            ? 10.w  : 23.w,
+        buttonWidth:
+            MediaQuery.of(context).size.shortestSide > 600 ? 10.w : 23.w,
         color: color,
         font: (selectedProgramStatus == title) ? kFontMedium : kFontBook,
       ),
@@ -2516,7 +2471,7 @@ class _TCardPageState extends State<TCardPage> {
   buildRating1() {
     return StatefulBuilder(builder: (_, setstate) {
       return Padding(
-        padding: EdgeInsets.only(top: 1.h, left: 5.w,right: 5.w),
+        padding: EdgeInsets.only(top: 1.h, left: 5.w, right: 5.w),
         child: Transform.scale(
           scale: 0.8,
           child: ReviewSlider(
@@ -2544,7 +2499,7 @@ class _TCardPageState extends State<TCardPage> {
 
   buildRating2() {
     return Padding(
-      padding: EdgeInsets.only(top: 1.h, left: 5.w,right: 5.w),
+      padding: EdgeInsets.only(top: 1.h, left: 5.w, right: 5.w),
       child: Transform.scale(
         scale: 0.8,
         child: ReviewSlider(
@@ -2571,7 +2526,7 @@ class _TCardPageState extends State<TCardPage> {
 
   buildRating3() {
     return Padding(
-      padding: EdgeInsets.only(top: 1.h, left: 5.w,right: 5.w),
+      padding: EdgeInsets.only(top: 1.h, left: 5.w, right: 5.w),
       child: Transform.scale(
         scale: 0.8,
         child: ReviewSlider(
@@ -2601,89 +2556,90 @@ class _TCardPageState extends State<TCardPage> {
     return StatefulBuilder(builder: (_, setState) {
       return Center(
         child: Padding(
-          padding: EdgeInsets.symmetric(vertical: 1.h,horizontal: 3.w),
-          child: ButtonWidget(text: kitItems.title.toString(),
+          padding: EdgeInsets.symmetric(vertical: 1.h, horizontal: 3.w),
+          child: ButtonWidget(
+            text: kitItems.title.toString(),
             onPressed: () {
-            setState(() {
-              if (from == 'influsions') {
-                setState(() {
-                  if (!selectedItems.contains(kitItems.title)) {
-                    selectedItems.add(kitItems.title!);
-                    kitItems.value = influsionsValue;
-                  } else {
-                    setState(() {
-                      if (selectedItems.contains(kitItems.title)) {
-                        selectedItems.remove(kitItems.title!);
-                        kitItems.value = influsionsValue;
-                      }
-                    });
-                  }
-                });
-              } else if (from == 'soups') {
-                setState(() {
-                  if (!selectedItems.contains(kitItems.title)) {
-                    selectedItems.add(kitItems.title!);
-                    kitItems.value = influsionsValue;
-                  } else {
-                    setState(() {
-                      if (selectedItems.contains(kitItems.title)) {
-                        selectedItems.remove(kitItems.title!);
-                        kitItems.value = influsionsValue;
-                      }
-                    });
-                  }
-                });
-              } else if (from == 'porridges') {
-                setState(() {
-                  if (!selectedItems.contains(kitItems.title)) {
-                    selectedItems.add(kitItems.title!);
-                    kitItems.value = influsionsValue;
-                  } else {
-                    setState(() {
-                      if (selectedItems.contains(kitItems.title)) {
-                        selectedItems.remove(kitItems.title!);
-                        kitItems.value = influsionsValue;
-                      }
-                    });
-                  }
-                });
-              } else if (from == 'podi') {
-                setState(() {
-                  if (!selectedItems.contains(kitItems.title)) {
-                    selectedItems.add(kitItems.title!);
-                    kitItems.value = influsionsValue;
-                  } else {
-                    setState(() {
-                      if (selectedItems.contains(kitItems.title)) {
-                        selectedItems.remove(kitItems.title!);
-                        kitItems.value = influsionsValue;
-                      }
-                    });
-                  }
-                });
-              } else if (from == 'kheer') {
-                setState(() {
-                  if (!selectedItems.contains(kitItems.title)) {
-                    selectedItems.add(kitItems.title!);
-                    kitItems.value = influsionsValue;
-                  } else {
-                    setState(() {
-                      if (selectedItems.contains(kitItems.title)) {
-                        selectedItems.remove(kitItems.title!);
-                        kitItems.value = influsionsValue;
-                      }
-                    });
-                  }
-                });
-              }
-              print(selectedItems);
-            });
-          },
+              setState(() {
+                if (from == 'influsions') {
+                  setState(() {
+                    if (!selectedItems.contains(kitItems.title)) {
+                      selectedItems.add(kitItems.title!);
+                      kitItems.value = influsionsValue;
+                    } else {
+                      setState(() {
+                        if (selectedItems.contains(kitItems.title)) {
+                          selectedItems.remove(kitItems.title!);
+                          kitItems.value = influsionsValue;
+                        }
+                      });
+                    }
+                  });
+                } else if (from == 'soups') {
+                  setState(() {
+                    if (!selectedItems.contains(kitItems.title)) {
+                      selectedItems.add(kitItems.title!);
+                      kitItems.value = influsionsValue;
+                    } else {
+                      setState(() {
+                        if (selectedItems.contains(kitItems.title)) {
+                          selectedItems.remove(kitItems.title!);
+                          kitItems.value = influsionsValue;
+                        }
+                      });
+                    }
+                  });
+                } else if (from == 'porridges') {
+                  setState(() {
+                    if (!selectedItems.contains(kitItems.title)) {
+                      selectedItems.add(kitItems.title!);
+                      kitItems.value = influsionsValue;
+                    } else {
+                      setState(() {
+                        if (selectedItems.contains(kitItems.title)) {
+                          selectedItems.remove(kitItems.title!);
+                          kitItems.value = influsionsValue;
+                        }
+                      });
+                    }
+                  });
+                } else if (from == 'podi') {
+                  setState(() {
+                    if (!selectedItems.contains(kitItems.title)) {
+                      selectedItems.add(kitItems.title!);
+                      kitItems.value = influsionsValue;
+                    } else {
+                      setState(() {
+                        if (selectedItems.contains(kitItems.title)) {
+                          selectedItems.remove(kitItems.title!);
+                          kitItems.value = influsionsValue;
+                        }
+                      });
+                    }
+                  });
+                } else if (from == 'kheer') {
+                  setState(() {
+                    if (!selectedItems.contains(kitItems.title)) {
+                      selectedItems.add(kitItems.title!);
+                      kitItems.value = influsionsValue;
+                    } else {
+                      setState(() {
+                        if (selectedItems.contains(kitItems.title)) {
+                          selectedItems.remove(kitItems.title!);
+                          kitItems.value = influsionsValue;
+                        }
+                      });
+                    }
+                  });
+                }
+                print(selectedItems);
+              });
+            },
             isLoading: false,
             color: selectedItems.contains(kitItems.title)
                 ? gsecondaryColor
                 : gWhiteColor,
-            textColor:  selectedItems.contains(kitItems.title)
+            textColor: selectedItems.contains(kitItems.title)
                 ? gWhiteColor
                 : gBlackColor,
             buttonWidth: double.maxFinite,
@@ -2859,6 +2815,37 @@ class _TCardPageState extends State<TCardPage> {
     ),
   );
 
+  Map<String, dynamic> buildFinalFeedbackPayload() {
+    return {
+      'program_status': widget.programContinuesdStatus.toString(),
+      'changes_after_program': selectedAfterTheProgram.toString(),
+      'other_changes_after_program': afterTheProgramController.text.toString(),
+      'did_program_heal': selectedPercentage.toString(),
+      'stick_to_plan': selectedBreathing.toString(),
+      'meal_plan_easy_to_follow': mealyesno.toString(),
+      'yoga_plan_easy_to_follow': yogayesno.toString(),
+      'comments_on_meal_yoga_plans': mealHighLightController.text.toString(),
+      'program_positive_heighlights': positiveController.text.toString(),
+      'program_negative_heighlights': negativeController.text.toString(),
+      'infusions': selectedInfusions.toString(),
+      'soups': selectedSoups.toString(),
+      'porridges': selectedPorridges.toString(),
+      'podi': selectedPodi.toString(),
+      'kheer': selectedKheer.toString(),
+      'kit_items_improve_suggestions': kitItemsController.text.toString(),
+      'support_from_doctors': rating1.toString(),
+      'support_in_whatsapp_group': rating2.toString(),
+      'home_remedies_during_program': rating3.toString(),
+      'improvement_and_suggestions': improvedHealthController.text.toString(),
+      'program_improve_health_anotherway':
+          suggestionsController.text.toString(),
+      'brief_testimonial': testimonialController.text.toString(),
+      'refer_program': referenceController.text.toString(),
+      'membership': supportPlans.toString(),
+      'reason_of_program_discontinue': "0",
+    };
+  }
+
   submitProgramFeedbackForm(
     Function setstate,
     int programStatus,
@@ -2890,33 +2877,10 @@ class _TCardPageState extends State<TCardPage> {
     setstate(() {
       isLoading = true;
     });
+    final payload = buildFinalFeedbackPayload();
     final res = await medicalFeedbackService?.submitProgramFeedbackService(
-      programStatus: programStatus,
-      changesAfterProgram: changesAfterProgram,
-      otherChangesAfterProgram: otherChangesAfterProgram,
-      didProgramHeal: didProgramHeal,
-      stickToPlan: stickToPlan,
-      mealPlanEasyToFollow: mealPlanEasyToFollow,
-      yogaPlanEasyToFollow: yogaPlanEasyToFollow,
-      commentsOnMealYogaPlans: commentsOnMealYogaPlans,
-      programPositiveHighlights: programPositiveHighlights,
-      programNegativeHighlights: programNegativeHighlights,
-      infusions: infusions,
-      soups: soups,
-      porridges: porridges,
-      podi: podi,
-      kheer: kheer,
-      kitItemsImproveSuggestions: kitItemsImproveSuggestions,
-      supportFromDoctors: supportFromDoctors,
-      supportInWhatsappGroup: supportInWhatsappGroup,
-      homeRemediesDuringProgram: homeRemediesDuringProgram,
-      improvementAndSuggestions: improvementAndSuggestions,
-      programImproveHealthAnotherWay: programImproveHealthAnotherWay,
-      briefTestimonial: briefTestimonial,
-      referProgram: referProgram,
-      membership: membership,
       faceToFeedback: medicalRecords,
-      reasonOfProgramDiscontinue: reasonOfProgramDiscontinue,
+      formDetails: payload,
     );
 
     print("medicalFeedbackForm:$res");

@@ -5,6 +5,7 @@ import 'package:flutter_sizer/flutter_sizer.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:get/get.dart';
 import 'package:gwc_customer_web/widgets/dart_extensions.dart';
+import 'package:gwc_customer_web/widgets/logout_widget.dart';
 import 'package:http/http.dart' as http;
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -147,11 +148,12 @@ class _WebProfileDetailsScreenState extends State<WebProfileDetailsScreen> {
                               fontSize: 6.dp),
                         ),
                         TextSpan(
-                          text: "13.2",
+                          text: "22.3  ",
                           style: TextStyle(
-                              fontFamily: kFontBook,
-                              color: gBlackColor,
-                              fontSize: 6.dp),
+                            fontFamily: kFontBook,
+                            color: gBlackColor,
+                            fontSize: 6.dp,
+                          ),
                         ),
                       ],
                     ),
@@ -238,7 +240,7 @@ class _WebProfileDetailsScreenState extends State<WebProfileDetailsScreen> {
                 onTap: () {
                   AppConfig().showSheet(
                     context,
-                    logoutWidget(),
+                    const LogoutWidget(),
                     bottomSheetHeight: 45.h,
                     isDismissible: true,
                   );
@@ -253,8 +255,11 @@ class _WebProfileDetailsScreenState extends State<WebProfileDetailsScreen> {
           ),
         ),
         (isLoading)
-            ? Padding(padding: EdgeInsets.symmetric(vertical: 30.h),
-                child: Center(child: buildCircularIndicator(),),
+            ? Padding(
+                padding: EdgeInsets.symmetric(vertical: 30.h),
+                child: Center(
+                  child: buildCircularIndicator(),
+                ),
               )
             : Expanded(
                 child: SingleChildScrollView(
@@ -338,12 +343,14 @@ class _WebProfileDetailsScreenState extends State<WebProfileDetailsScreen> {
                           Row(
                             children: [
                               Expanded(
-                                child:
-                                    profileTile("Email: ", subData?.email ?? '',controller: emailController),
+                                child: profileTile(
+                                    "Email: ", subData?.email ?? '',
+                                    controller: emailController),
                               ),
                               Expanded(
                                 child: profileTile(
-                                    "Mobile Number: ", subData?.phone ?? '',controller: mobileController),
+                                    "Mobile Number: ", subData?.phone ?? '',
+                                    controller: mobileController),
                               ),
                             ],
                           ),
@@ -415,46 +422,45 @@ class _WebProfileDetailsScreenState extends State<WebProfileDetailsScreen> {
           SizedBox(height: 1.h),
           (isEdit && controller != null)
               ? TextField(
-            controller: controller,
-            readOnly: !isEdit,
-            decoration: InputDecoration(
-                contentPadding: EdgeInsets.all(0.0),
-                isDense: true,
-                counterText: ""
-              // border: InputBorde,
-            ),
-            minLines: 1,
-            maxLines: 1,
-            maxLength: maxLength,
-            // onSaved: (String value) {
-            //   // This optional block of code can be used to run
-            //   // code when the user saves the form.
-            // },
-            // validator: (value) {
-            //   if(value!.isEmpty){
-            //     return 'Name filed can\'t be empty';
-            //   }
-            // },
-          )
-              :
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                subTitle,
-                style: TextStyle(
-                  color: gBlackColor,
-                  fontFamily: kFontBold,
-                  fontSize: 14.dp,
+                  controller: controller,
+                  readOnly: !isEdit,
+                  decoration: InputDecoration(
+                      contentPadding: EdgeInsets.all(0.0),
+                      isDense: true,
+                      counterText: ""
+                      // border: InputBorde,
+                      ),
+                  minLines: 1,
+                  maxLines: 1,
+                  maxLength: maxLength,
+                  // onSaved: (String value) {
+                  //   // This optional block of code can be used to run
+                  //   // code when the user saves the form.
+                  // },
+                  // validator: (value) {
+                  //   if(value!.isEmpty){
+                  //     return 'Name filed can\'t be empty';
+                  //   }
+                  // },
+                )
+              : Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      subTitle,
+                      style: TextStyle(
+                        color: gBlackColor,
+                        fontFamily: kFontBold,
+                        fontSize: 14.dp,
+                      ),
+                    ),
+                    Container(
+                      height: 1,
+                      margin: EdgeInsets.only(top: 1.h, right: 5.w),
+                      color: Colors.grey.withOpacity(0.5),
+                    ),
+                  ],
                 ),
-              ),
-              Container(
-                height: 1,
-                margin: EdgeInsets.only(top: 1.h, right: 5.w),
-                color: Colors.grey.withOpacity(0.5),
-              ),
-            ],
-          ),
         ],
       ),
     );
@@ -854,10 +860,10 @@ class _WebProfileDetailsScreenState extends State<WebProfileDetailsScreen> {
     //     await LoginWithOtpService(repository: logoutRepository).logoutService();
     //
     // if (res.runtimeType == LogoutModel) {
-      clearAllUserDetails();
-      Navigator.of(context).pushReplacement(MaterialPageRoute(
-        builder: (context) => const ExistingUser(),
-      ));
+    clearAllUserDetails();
+    Navigator.of(context).pushReplacement(MaterialPageRoute(
+      builder: (context) => const ExistingUser(),
+    ));
     // } else {
     //   ErrorModel model = res as ErrorModel;
     //   Get.snackbar(

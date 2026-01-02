@@ -889,7 +889,7 @@ class _AboutTheProgramState extends State<AboutTheProgram> {
       curve: Curves.easeIn,
       onPointer: true,
       debugPrint: false,
-      fullScreen: false,
+      // fullScreen: false,
       fitAndroidIos: BoxFit.cover,
       fitWeb: BoxFitWeb.contain,
       borderRadius: BorderRadius.circular(10),

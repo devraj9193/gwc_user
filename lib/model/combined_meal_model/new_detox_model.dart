@@ -16,22 +16,22 @@ class NewDetoxModel {
     data = json['data'];
     totalDays = json['total_days'];
     mealNote = json['meal_note'].toString();
-    value = json['value'] != null ? new ChildDetoxModel.fromJson(json['value']) : null;
+    value = json['value'] != null ? ChildDetoxModel.fromJson(json['value']) : null;
     isHealingStarted = json['is_healing_started'] != null  ? json['is_healing_started'].toString() == "1" ? true : false : false;
     // isNourishStarted = json['is_nourish_started'] != null  ? json['is_nourish_started'].toString() == "1" ? true : false : false;
 
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
+    final Map<String, dynamic> data = <String, dynamic>{};
     data['data'] = this.data;
-    data['meal_note'] = this.mealNote;
-    data['total_days'] = this.totalDays;
+    data['meal_note'] = mealNote;
+    data['total_days'] = totalDays;
 
-    if (this.value != null) {
-      data['value'] = this.value!.toJson();
+    if (value != null) {
+      data['value'] = value!.toJson();
     }
-    data['is_healing_started'] = this.isHealingStarted;
+    data['is_healing_started'] = isHealingStarted;
     // data['is_nourish_started'] = this.isNourishStarted;
     return data;
   }

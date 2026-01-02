@@ -2,12 +2,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:convex_bottom_bar/convex_bottom_bar.dart';
 import 'package:gwc_customer_web/screens/medical_program_feedback_screen/card_selection.dart';
+import 'package:gwc_customer_web/screens/previous_program/previous_program.dart';
 import 'package:gwc_customer_web/screens/profile_screens/settings_screen.dart';
 import 'package:gwc_customer_web/screens/program_plans/program_start_screen.dart';
+import 'package:gwc_customer_web/screens/scratch_card/scratch_card_screen.dart';
 import 'package:gwc_customer_web/screens/testimonial_list_screen/testimonial_new_screen.dart';
 import 'package:gwc_customer_web/screens/uvdesk/ticket_details_screen.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
 import 'package:gwc_customer_web/widgets/pdf_view.dart';
+import '../example.dart';
 import '../model/combined_meal_model/meal_plan_tracker_modl/send_meal_plan_tracker_model.dart';
 import '../model/error_model.dart';
 import '../model/uvdesk_model/new_ticket_details_model.dart';
@@ -21,32 +24,45 @@ import 'appointment_screens/consultation_screens/upload_files.dart';
 import 'appointment_screens/doctor_calender_time_screen.dart';
 import 'appointment_screens/new_screens/new_appointment_screen.dart';
 import 'combined_meal_plan/combined_meal_screen.dart';
+import 'combined_meal_plan/meal_plan_portrait_video.dart';
+import 'combined_meal_plan/present_time_meals/present_time_meal.dart';
+import 'combined_meal_plan/tracker_widgets/chief_question_page.dart';
 import 'combined_meal_plan/tracker_widgets/new-day_tracker.dart';
+import 'combined_meal_plan/tracker_widgets/new_tracker_screen.dart';
+import 'combined_meal_plan/tracker_widgets/phases_tracker.dart';
 import 'cook_kit_shipping_screens/meal_plan_completed_stage_screen.dart';
 import 'cook_kit_shipping_screens/new_shipment_approved_screen.dart';
 import 'cook_kit_shipping_screens/new_shopping_list_screen.dart';
 import 'cook_kit_shipping_screens/shopping_list_screen.dart';
 import 'cook_kit_shipping_screens/web_screens/tracking_web_screens.dart';
+import 'eval_screens/eval_start_screen.dart';
 import 'evalution_form/evaluation_form_page1.dart';
+import 'evalution_form/evaluation_form_page2.dart';
+import 'evalution_form/evaluation_form_screen.dart';
 import 'evalution_form/evaluation_upload_report.dart';
 import 'evalution_form/web_eval_screens/web_eval_screen.dart';
 import 'feed_screens/feeds_list.dart';
 import 'feed_screens/web_feed_screen.dart';
 import 'follow_up_Call_screens/follow_up_call_date_screen.dart';
-import 'follow_up_Call_screens/sample.dart';
+import '../sample.dart';
 import 'follow_up_Call_screens/web_follow_up_call.dart';
 import 'gut_list_screens/new_list_stages_screen.dart';
 import 'gwc_products/gwc_product_screen.dart';
 import 'home_screens/gut_health_tracker_screens/gut_health_tracker.dart';
+import 'home_screens/home_screen.dart';
 import 'home_screens/level_status.dart';
 import 'package:http/http.dart' as http;
 import 'package:badges/badges.dart' as badges;
+import 'meal_plan/meal_plan_screen.dart';
 import 'medical_program_feedback_screen/medical_feedback_form.dart';
 import 'medical_program_feedback_screen/post_gut_type_diagnosis.dart';
+import 'medical_program_feedback_screen/program_feedback_form.dart';
 import 'medical_program_feedback_screen/web_feedback_forms_screen.dart';
 import 'new_profile_screens/feedback_screen/feedback_screen.dart';
+import 'new_profile_screens/gut_reset_reflection_screens/gut_reset_reflection_screen.dart';
 import 'new_profile_screens/new_profile_screen.dart';
 import 'new_profile_screens/web_screens/profile_web_screen.dart';
+import 'new_home_screens/new_home_screens.dart';
 
 class DashboardScreen extends StatefulWidget {
   final int index;
@@ -106,47 +122,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
     print(result);
   }
 
-  // void _onItemTapped(int index) {
-  //   if (index != 3) {
-  //     setState(() {
-  //       _bottomNavIndex = index;
-  //     });
-  //   } else {
-  //     Navigator.of(context).push(
-  //       MaterialPageRoute(builder: (context) => const ProfileScreen()),
-  //     );
-  //   }
-  //   if (index != 2) {
-  //     setState(() {
-  //       _bottomNavIndex = index;
-  //     });
-  //   } else {
-  //     Navigator.of(context).push(
-  //       MaterialPageRoute(builder: (context) => const QuriesScreen()),
-  //     );
-  //   }
-  //   if (index != 1) {
-  //     setState(() {
-  //       _bottomNavIndex = index;
-  //     });
-  //   } else {
-  //     Navigator.of(context).push(
-  //       MaterialPageRoute(builder: (context) => const CustomerStatusScreen()),
-  //     );
-  //   }
-  // }
-
   pageCaller(int index) {
     switch (index) {
       case 0:
         {
           return kDebugMode
-              ? const PdfView(pdfUrl: "https://gutandhealth.com/storage/uploads/users/meal_protocol/file_888_20241113_120607.pdf")
+              ? const NewAppointmentScreen()
               : const LevelStatus();
         }
       case 1:
         {
-          return const WebFeedScreen();
+          return kDebugMode ? const PdfViewScreen() : const WebFeedScreen();
         }
       case 2:
         {
@@ -155,7 +141,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       case 3:
         {
           return kDebugMode
-              ? const NewShipmentApprovedScreen(isForeign: '',)
+              ? const CombinedPrepMealTransScreen(stage: 4,)
               : const TestimonialNewScreen();
         }
       case 4:
@@ -178,89 +164,89 @@ class _DashboardScreenState extends State<DashboardScreen> {
       onWillPop: _onWillPop,
       child: Scaffold(
         body: pageCaller(_bottomNavIndex),
-        floatingActionButton: showFab
-            ? isReplied
-                ? badges.Badge(
-                    badgeAnimation: const badges.BadgeAnimation.rotation(
-                      animationDuration: Duration(seconds: 1),
-                      colorChangeAnimationDuration: Duration(seconds: 1),
-                      loopAnimation: false,
-                      curve: Curves.fastOutSlowIn,
-                      colorChangeAnimationCurve: Curves.easeInCubic,
-                    ),
-                    badgeStyle: badges.BadgeStyle(
-                      shape: badges.BadgeShape.circle,
-                      badgeColor: gWhiteColor,
-                      // padding: EdgeInsets.all(5),
-                      // borderRadius: BorderRadius.circular(4),
-                      borderSide: BorderSide(
-                          color: gsecondaryColor.withOpacity(0.7), width: 3),
-                      // borderGradient: badges.BadgeGradient.linear(
-                      //     colors: [Colors.red, Colors.black]),
-                      // badgeGradient: badges.BadgeGradient.linear(
-                      //   colors: [Colors.blue, Colors.yellow],
-                      //   begin: Alignment.topCenter,
-                      //   end: Alignment.bottomCenter,
-                      // ),
-                      elevation: 0,
-                    ),
-                    badgeContent: const Padding(
-                      padding: EdgeInsets.all(5.0),
-                      child: Text(
-                        '1',
-                        style: TextStyle(color: gBlackColor),
-                      ),
-                    ),
-                    child: FloatingActionButton(
-                      onPressed: () {
-                        Navigator.push(
-                          context,
-                          MaterialPageRoute(
-                            builder: (_) => TicketChatScreen(
-                              userName:
-                                  "${_pref.getString(AppConfig.User_Name)}",
-                              thumbNail:
-                                  "${_pref.getString(AppConfig.User_Profile)}",
-                              ticketId:
-                                  _pref?.getString(AppConfig.User_ticket_id) ??
-                                      '',
-                              subject: '',
-                              email: "${_pref.getString(AppConfig.User_Email)}",
-                              ticketStatus: 1,
-                            ),
-                          ),
-                        );
-                      },
-                      backgroundColor: gsecondaryColor.withOpacity(0.7),
-                      child: const ImageIcon(
-                        AssetImage("assets/images/noun-chat-5153452.png"),
-                      ),
-                    ),
-                  )
-                : FloatingActionButton(
-                    onPressed: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => TicketChatScreen(
-                            userName: "${_pref.getString(AppConfig.User_Name)}",
-                            thumbNail:
-                                "${_pref.getString(AppConfig.User_Profile)}",
-                            ticketId:
-                                _pref.getString(AppConfig.User_ticket_id) ?? '',
-                            subject: '',
-                            email: "${_pref.getString(AppConfig.User_Email)}",
-                            ticketStatus: 1,
-                          ),
-                        ),
-                      );
-                    },
-                    backgroundColor: gsecondaryColor.withOpacity(0.7),
-                    child: const ImageIcon(
-                      AssetImage("assets/images/noun-chat-5153452.png"),
-                    ),
-                  )
-            : null,
+        // floatingActionButton: showFab
+        //     ? isReplied
+        //         ? badges.Badge(
+        //             badgeAnimation: const badges.BadgeAnimation.rotation(
+        //               animationDuration: Duration(seconds: 1),
+        //               colorChangeAnimationDuration: Duration(seconds: 1),
+        //               loopAnimation: false,
+        //               curve: Curves.fastOutSlowIn,
+        //               colorChangeAnimationCurve: Curves.easeInCubic,
+        //             ),
+        //             badgeStyle: badges.BadgeStyle(
+        //               shape: badges.BadgeShape.circle,
+        //               badgeColor: gWhiteColor,
+        //               // padding: EdgeInsets.all(5),
+        //               // borderRadius: BorderRadius.circular(4),
+        //               borderSide: BorderSide(
+        //                   color: gsecondaryColor.withOpacity(0.7), width: 3),
+        //               // borderGradient: badges.BadgeGradient.linear(
+        //               //     colors: [Colors.red, Colors.black]),
+        //               // badgeGradient: badges.BadgeGradient.linear(
+        //               //   colors: [Colors.blue, Colors.yellow],
+        //               //   begin: Alignment.topCenter,
+        //               //   end: Alignment.bottomCenter,
+        //               // ),
+        //               elevation: 0,
+        //             ),
+        //             badgeContent: const Padding(
+        //               padding: EdgeInsets.all(5.0),
+        //               child: Text(
+        //                 '1',
+        //                 style: TextStyle(color: gBlackColor),
+        //               ),
+        //             ),
+        //             child: FloatingActionButton(
+        //               onPressed: () {
+        //                 Navigator.push(
+        //                   context,
+        //                   MaterialPageRoute(
+        //                     builder: (_) => TicketChatScreen(
+        //                       userName:
+        //                           "${_pref.getString(AppConfig.User_Name)}",
+        //                       thumbNail:
+        //                           "${_pref.getString(AppConfig.User_Profile)}",
+        //                       ticketId:
+        //                           _pref.getString(AppConfig.User_ticket_id) ??
+        //                               '',
+        //                       subject: '',
+        //                       email: "${_pref.getString(AppConfig.User_Email)}",
+        //                       ticketStatus: 1,
+        //                     ),
+        //                   ),
+        //                 );
+        //               },
+        //               backgroundColor: gsecondaryColor.withOpacity(0.7),
+        //               child: const ImageIcon(
+        //                 AssetImage("assets/images/noun-chat-5153452.png"),
+        //               ),
+        //             ),
+        //           )
+        //         : FloatingActionButton(
+        //             onPressed: () {
+        //               Navigator.push(
+        //                 context,
+        //                 MaterialPageRoute(
+        //                   builder: (_) => TicketChatScreen(
+        //                     userName: "${_pref.getString(AppConfig.User_Name)}",
+        //                     thumbNail:
+        //                         "${_pref.getString(AppConfig.User_Profile)}",
+        //                     ticketId:
+        //                         _pref.getString(AppConfig.User_ticket_id) ?? '',
+        //                     subject: '',
+        //                     email: "${_pref.getString(AppConfig.User_Email)}",
+        //                     ticketStatus: 1,
+        //                   ),
+        //                 ),
+        //               );
+        //             },
+        //             backgroundColor: gsecondaryColor.withOpacity(0.7),
+        //             child: const ImageIcon(
+        //               AssetImage("assets/images/noun-chat-5153452.png"),
+        //             ),
+        //           )
+        //     : null,
         // floatingActionButton: showFab
         //     ? FloatingActionButton(
         //         onPressed: () {

@@ -3,10 +3,11 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
+  bonsoir_windows
   connectivity_plus
-  emoji_picker_flutter
   file_selector_windows
   firebase_core
+  flutter_inappwebview_windows
   permission_handler_windows
   platform_device_id_windows
   stories_for_flutter

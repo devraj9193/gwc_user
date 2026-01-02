@@ -1,43 +1,77 @@
-import 'package:chewie/chewie.dart';
+import 'dart:html' as html;
+import 'dart:math';
+import 'dart:ui_web' as ui; // for platformViewRegistry
 import 'package:flutter/material.dart';
-import 'package:flutter_sizer/flutter_sizer.dart';
-import 'package:video_player/video_player.dart';
+import 'package:provider/provider.dart';
 
+import '../../providers/dashboard_provider.dart';
 import '../../widgets/constants.dart';
 import '../../widgets/widgets.dart';
 
 class MealPlanPortraitVideo extends StatefulWidget {
   final String videoUrl;
   final String heading;
-  const MealPlanPortraitVideo(
-      {Key? key, required this.videoUrl, required this.heading})
-      : super(key: key);
+  final String videoType; // 👈 pass from previous screen
+  const MealPlanPortraitVideo({
+    Key? key,
+    required this.videoUrl,
+    required this.heading,
+    required this.videoType,
+  }) : super(key: key);
 
   @override
   State<MealPlanPortraitVideo> createState() => _MealPlanPortraitVideoState();
 }
 
 class _MealPlanPortraitVideoState extends State<MealPlanPortraitVideo> {
-  VideoPlayerController? videoPlayerController;
-  ChewieController? chewieController;
+  late html.VideoElement _videoElement;
+  late String _viewType;
 
   @override
   void initState() {
     super.initState();
-    videoPlayerController = VideoPlayerController.network(widget.videoUrl);
-    chewieController = ChewieController(
-      videoPlayerController: videoPlayerController!,
-      aspectRatio: 9 / 16, // Aspect ratio for vertical video
-      autoPlay: true,
-      looping: true,
+
+    _viewType =
+    'videoElement-${DateTime.now().millisecondsSinceEpoch}-${Random().nextInt(99999)}';
+
+    _videoElement = html.VideoElement()
+      ..src = widget.videoUrl
+      ..controls = true
+      ..autoplay = true
+      ..style.border = 'none'
+      ..style.width = '100%'
+      ..style.height = '100%'
+      ..setAttribute('controlsList', 'nodownload nopictureinpicture')
+      ..setAttribute('disablePictureInPicture', 'true');
+
+    ui.platformViewRegistry.registerViewFactory(
+      _viewType,
+          (int viewId) => _videoElement,
     );
   }
 
   @override
   void dispose() {
-    videoPlayerController?.dispose();
-    chewieController?.dispose();
+    _videoElement.pause();
+    _videoElement.src = '';
+    _videoElement.load();
     super.dispose();
+  }
+
+  /// 🔹 Back button pressed
+  Future<void> _onBackPressed(BuildContext context) async {
+    // pause + cleanup
+    _videoElement.pause();
+
+    // get duration played
+    final playedSeconds = _videoElement.currentTime; // in seconds ⏱
+    final duration = playedSeconds.toStringAsFixed(0);
+
+    // call provider API
+    await Provider.of<DashboardProvider>(context, listen: false)
+        .submitGrr(context, widget.videoType, duration);
+
+    // Navigator.pop(context);
   }
 
   @override
@@ -46,131 +80,165 @@ class _MealPlanPortraitVideoState extends State<MealPlanPortraitVideo> {
       appBar: AppBar(
         automaticallyImplyLeading: false,
         title: buildAppBar(
-          () {
-            Navigator.pop(context);
-          },
+              () => _onBackPressed(context),
           showLogo: false,
           showChild: true,
           child: Text(
             widget.heading,
             style: TextStyle(
-                fontFamily: eUser().mainHeadingFont,
-                color: eUser().mainHeadingColor,
-                fontSize: eUser().mainHeadingFontSize),
+              fontFamily: eUser().mainHeadingFont,
+              color: eUser().mainHeadingColor,
+              fontSize: eUser().mainHeadingFontSize,
+            ),
           ),
         ),
       ),
       body: Center(
-        child: Chewie(
-          controller: chewieController!,
-        ),
+        child: HtmlElementView(viewType: _viewType),
       ),
     );
   }
 }
 
-//   VideoPlayerController? videoPlayerController;
-//   ChewieController? chewieController;
+
+
+// class _MealPlanPortraitVideoState extends State<MealPlanPortraitVideo> {
+//   late html.VideoElement _videoElement;
+//   late String _viewType;
 //
 //   @override
 //   void initState() {
 //     super.initState();
 //
-//     print("video url : ${widget.videoUrl}");
+//     // Generate unique viewType every time
+//     _viewType =
+//         'videoElement-${DateTime.now().millisecondsSinceEpoch}-${Random().nextInt(99999)}';
 //
-//     videoPlayerController =
-//         VideoPlayerController.networkUrl(Uri.parse(widget.videoUrl));
+//     _videoElement = html.VideoElement()
+//       ..src = widget.videoUrl
+//       ..controls = true
+//       ..autoplay = true
+//       ..style.border = 'none'
+//       ..style.width = '100%'
+//       ..style.height = '100%'
+//       ..setAttribute('controlsList', 'nodownload nopictureinpicture')
+//       ..setAttribute('disablePictureInPicture', 'true');
 //
-//     chewieController = ChewieController(
-//       videoPlayerController: videoPlayerController!,
-//       autoInitialize: true,
-//       autoPlay: true,
-//       showOptions: true,
-//       showControls: true,
-//       placeholder: Align(
-//         alignment: Alignment.topLeft,
-//         child: Padding(
-//           padding: EdgeInsets.only(top: 2.h, left: 3.w),
-//           child: Row(
-//             children: [
-//               GestureDetector(
-//                 onTap: () {
-//                   print("video");
-//                   setState(() {
-//                     videoPlayerController?.pause();
-//                     videoPlayerController?.dispose();
-//
-//                     Navigator.pop(context);
-//                   });
-//                 },
-//                 child: Icon(
-//                   Icons.arrow_back_ios,
-//                   size: 3.5.h,
-//                   color: gBlackColor,
-//                 ),
-//               ),
-//               Text(
-//                 widget.heading,
-//                 style: TextStyle(
-//                     fontFamily: eUser().mainHeadingFont,
-//                     color: eUser().mainHeadingColor,
-//                     fontSize: eUser().mainHeadingFontSize),
-//               ),
-//             ],
-//           ),
-//         ),
-//       ),
-//       // placeholder: Align(
-//       //   alignment: Alignment.topLeft,
-//       //   child: Icon(
-//       //     Icons.arrow_back_ios,
-//       //     size: 2.5.h,
-//       //     color: gWhiteColor,
-//       //   ),
-//       // ),
-//       // customControls: Align(
-//       //   alignment: Alignment.topLeft,
-//       //   child: Icon(
-//       //     Icons.arrow_back_ios,
-//       //     size: 2.5.h,
-//       //     color: gWhiteColor,
-//       //   ),
-//       // ),
+//     ui.platformViewRegistry.registerViewFactory(
+//       _viewType,
+//       (int viewId) => _videoElement,
 //     );
 //   }
 //
 //   @override
 //   void dispose() {
-//     videoPlayerController!.dispose();
-//     chewieController!.dispose();
+//     _videoElement.pause();
+//     _videoElement.src = '';
+//     _videoElement.load();
 //     super.dispose();
 //   }
 //
 //   @override
 //   Widget build(BuildContext context) {
-//     return WillPopScope(
-//       onWillPop: _onWillPop,
-//       child: Scaffold(
-//         body: SafeArea(
-//           child: SizedBox(
-//             width: double.maxFinite,
-//             height: double.maxFinite,
-//             child: Chewie(
-//               controller: chewieController!,
-//             ),
+//     return Scaffold(
+//       appBar: AppBar(
+//         automaticallyImplyLeading: false,
+//         title: buildAppBar(
+//           () {
+//             _videoElement.pause();
+//             _videoElement.src = '';
+//             _videoElement.load();
+//             Navigator.pop(context);
+//           },
+//           showLogo: false,
+//           showChild: true,
+//           child: Text(
+//             widget.heading,
+//             style: TextStyle(
+//                 fontFamily: eUser().mainHeadingFont,
+//                 color: eUser().mainHeadingColor,
+//                 fontSize: eUser().mainHeadingFontSize),
 //           ),
 //         ),
 //       ),
+//       body: Center(
+//         child: HtmlElementView(viewType: _viewType),
+//       ),
+//     );
+//   }
+// }
+
+// class MealPlanPortraitVideo extends StatefulWidget {
+//   final String videoUrl;
+//   final String heading;
+//   const MealPlanPortraitVideo({
+//     Key? key,
+//     required this.videoUrl,
+//     required this.heading,
+//   }) : super(key: key);
+//
+//   @override
+//   State<MealPlanPortraitVideo> createState() => _MealPlanPortraitVideoState();
+// }
+//
+// class _MealPlanPortraitVideoState extends State<MealPlanPortraitVideo> {
+//   late html.VideoElement _videoElement;
+//
+//   @override
+//   void initState() {
+//     super.initState();
+//
+//     _videoElement = html.VideoElement()
+//       ..src = widget.videoUrl
+//       ..controls = true
+//       ..autoplay = true
+//       ..style.border = 'none'
+//       ..style.width = '100%'
+//       ..style.height = '100%'
+//       ..setAttribute('controlsList', 'nodownload nopictureinpicture')
+//       ..setAttribute('disablePictureInPicture', 'true');
+//
+//     // ignore: undefined_prefixed_name
+//     ui.platformViewRegistry.registerViewFactory(
+//       'videoElement-${widget.videoUrl}', // unique viewType for each video
+//       (int viewId) => _videoElement,
 //     );
 //   }
 //
-//   Future<bool> _onWillPop() async {
-//     print('back pressed splash');
+//   @override
+//   void dispose() {
+//     _videoElement.pause();
+//     _videoElement.src = '';
+//     _videoElement.load();
+//     super.dispose();
+//   }
 //
-//     videoPlayerController?.pause();
-//     videoPlayerController?.dispose();
-//
-//     Navigator.pop(context);
-//     return Future.value(false);
+//   @override
+//   Widget build(BuildContext context) {
+//     return Scaffold(
+//       appBar: AppBar(
+//         automaticallyImplyLeading: false,
+//         title: buildAppBar(
+//           () {
+//             _videoElement.pause();
+//             _videoElement.src = '';
+//             _videoElement.load();
+//             Navigator.pop(context);
+//           },
+//           showLogo: false,
+//           showChild: true,
+//           child: Text(
+//             widget.heading,
+//             style: TextStyle(
+//                 fontFamily: eUser().mainHeadingFont,
+//                 color: eUser().mainHeadingColor,
+//                 fontSize: eUser().mainHeadingFontSize),
+//           ),
+//         ),
+//       ),
+//       body: Center(
+//         child: HtmlElementView(viewType: 'videoElement-${widget.videoUrl}'),
+//       ),
+//     );
 //   }
 // }

@@ -4,7 +4,9 @@ now r showing coming soon ui
 
 import 'package:flutter/material.dart';
 import 'package:simple_circular_progress_bar/simple_circular_progress_bar.dart';
-import 'package:flutter_sizer/flutter_sizer.dart';import '../../model/home_model/home_model.dart';
+import 'package:flutter_sizer/flutter_sizer.dart';
+import '../../model/error_model.dart';
+import '../../model/home_model/home_model.dart';
 import '../../repository/api_service.dart';
 import '../../repository/home_repo/home_repository.dart';
 import '../../services/home_service/home_service.dart';
@@ -41,23 +43,55 @@ class _LevelStatusState extends State<LevelStatus> {
     10.00,
   ];
 
-  List dailyProgress = [
-    1,2,3,4,5,6,7,8,9,10
-  ];
+  List dailyProgress = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
   List status = [1, 2, 3, 4, 5, 6, 7];
 
   Future? levelFuture;
 
+  bool isLoading = false;
+  HomeScreenModel? mdl;
 
   @override
   void initState() {
     // TODO: implement initState
     super.initState();
-    // getHomeData();
+    getHomeData();
   }
 
-  getHomeData() async{
+  // getHomeData() async {
+  //   setState(() {
+  //     isLoading = true;
+  //   });
+  //   final result = await HomeService(repository: repository)
+  //       .getHomeDetailsService()
+  //       .then((value) {
+  //     print("result: $value");
+  //
+  //     if (value.runtimeType == HomeScreenModel) {
+  //       setState(() {
+  //         isLoading = false;
+  //       });
+  //
+  //       print("Ticket List");
+  //       HomeScreenModel model = value as HomeScreenModel;
+  //       setState(() {
+  //         addData(model);
+  //         mdl = model;
+  //       });
+  //     } else {
+  //       ErrorModel model = value as ErrorModel;
+  //       setState(() {
+  //         isLoading = false;
+  //       });
+  //       print("error: ${model.message}");
+  //     }
+  //
+  //     print(value);
+  //   });
+  // }
+
+  getHomeData() async {
     levelFuture = HomeService(repository: repository).getHomeDetailsService();
   }
 
@@ -65,35 +99,39 @@ class _LevelStatusState extends State<LevelStatus> {
   Widget build(BuildContext context) {
     return SafeArea(
       child: Scaffold(
-          body: FutureBuilder(
-            future: levelFuture,
-            builder: (_, snapshot){
-              return Center(
-                child: ComingSoonWidget(imagePath: "assets/images/new_ds/coming_soon.json"),
-              );
-              // if(snapshot.connectionState == ConnectionState.done){
-              //   if(snapshot.hasData){
-              //     if(snapshot.data is ErrorModel){
-              //       final model = snapshot.data as ErrorModel;
-              //       print(model.message);
-              //     }
-              //     else{
-              //       final model = snapshot.data as HomeScreenModel;
-              //       addData(model);
-              //       return showUI(model);
-              //     }
-              //   }
-              //   else if(snapshot.hasError){
-              //     final model = snapshot.data as ErrorModel;
-              //     print(model.message);
-              //   }
-              //   else{
-              //     return SizedBox();
-              //   }
-              // }
-              // return buildCircularIndicator();
-            },
-          )
+        body:
+            // (isLoading)
+            //     ? Padding(
+            //         padding: EdgeInsets.symmetric(vertical: 25.h),
+            //         child: buildCircularIndicator(),
+            //       )
+            //     : showUI(mdl!),
+            FutureBuilder(
+          future: levelFuture,
+          builder: (_, snapshot) {
+             return const Center(
+              child: ComingSoonWidget(imagePath: "assets/images/new_ds/coming_soon.json"),
+            );
+            // if (snapshot.connectionState == ConnectionState.done) {
+            //   if (snapshot.hasData) {
+            //     if (snapshot.data is ErrorModel) {
+            //       final model = snapshot.data as ErrorModel;
+            //       print(model.message);
+            //     } else {
+            //       final model = snapshot.data as HomeScreenModel;
+            //       addData(model);
+            //       return showUI(model);
+            //     }
+            //   } else if (snapshot.hasError) {
+            //     final model = snapshot.data as ErrorModel;
+            //     print(model.message);
+            //   } else {
+            //     return const SizedBox();
+            //   }
+            // }
+            // return buildCircularIndicator();
+          },
+        ),
       ),
     );
   }
@@ -102,7 +140,7 @@ class _LevelStatusState extends State<LevelStatus> {
 
   String selectedStage = '';
 
-  showUI(HomeScreenModel model){
+  showUI(HomeScreenModel model) {
     return Container(
       color: gPrimaryColor,
       child: Column(
@@ -111,13 +149,11 @@ class _LevelStatusState extends State<LevelStatus> {
           Expanded(
             child: Container(
               width: double.maxFinite,
-              padding: EdgeInsets.only(
-                  right: 3.w, top: 3.h, left: 3.w),
+              padding: EdgeInsets.only(right: 3.w, top: 3.h, left: 3.w),
               decoration: BoxDecoration(
                 color: Colors.white,
                 boxShadow: [
-                  BoxShadow(
-                      blurRadius: 2, color: Colors.grey.withOpacity(0.5))
+                  BoxShadow(blurRadius: 2, color: Colors.grey.withOpacity(0.5))
                 ],
                 borderRadius: const BorderRadius.only(
                   topLeft: Radius.circular(30),
@@ -127,14 +163,48 @@ class _LevelStatusState extends State<LevelStatus> {
               child: SingleChildScrollView(
                 child: Column(
                   children: [
-                    (l[selectedIndex] is Evaluation) ? buildEvaluationDone(l[selectedIndex] as Evaluation) :
-                    (l[selectedIndex] is Consultation && (l[selectedIndex] as Consultation).consultationStatus == 'Consultation Booked') ? buildConsultationBooked(l[selectedIndex] as Consultation) :
-                    (l[selectedIndex] is Consultation && (l[selectedIndex] as Consultation).consultationStatus == 'Consultation Done') ? buildConsultationDone(l[selectedIndex] as Consultation) :
-                    (l[selectedIndex] is Tracker && (l[selectedIndex] as Tracker).trackerStatus == 'Shipment Delivered') ? buildTracker(l[selectedIndex] as Tracker) :
-                    (l[selectedIndex] is Tracker && (l[selectedIndex] as Tracker).trackerStatus == 'Shipment Approved') ? buildTracker(l[selectedIndex] as Tracker) :
-                    (l[selectedIndex] is Program && (l[selectedIndex] as Program).programStatus == 'Start Program') ? buildMealPlan(l[selectedIndex] as Program) :
-                    (l[selectedIndex] is PostConsultation && (l[selectedIndex] as PostConsultation).consultationStatus == '') ? buildPPBooked(l[selectedIndex] as PostConsultation) :
-                    (l[selectedIndex] is ProtocolGuide && (l[selectedIndex] as ProtocolGuide).consultationStatus == 'Protocol Guide') ? buildPPConsultation(l[selectedIndex] as ProtocolGuide) : SizedBox(child: Text(showName() ?? ''),)
+                    (l[selectedIndex] is Evaluation)
+                        ? buildEvaluationDone(l[selectedIndex] as Evaluation)
+                        : (l[selectedIndex] is Consultation &&
+                                (l[selectedIndex] as Consultation)
+                                        .consultationStatus ==
+                                    'Consultation Booked')
+                            ? buildConsultationBooked(
+                                l[selectedIndex] as Consultation)
+                            : (l[selectedIndex] is Consultation &&
+                                    (l[selectedIndex] as Consultation)
+                                            .consultationStatus ==
+                                        'Consultation Done')
+                                ? buildConsultationDone(
+                                    l[selectedIndex] as Consultation)
+                                : (l[selectedIndex] is Tracker &&
+                                        (l[selectedIndex] as Tracker).trackerStatus ==
+                                            'Shipment Delivered')
+                                    ? buildTracker(l[selectedIndex] as Tracker)
+                                    : (l[selectedIndex] is Tracker &&
+                                            (l[selectedIndex] as Tracker)
+                                                    .trackerStatus ==
+                                                'Shipment Approved')
+                                        ? buildTracker(
+                                            l[selectedIndex] as Tracker)
+                                        : (l[selectedIndex] is Program &&
+                                                (l[selectedIndex] as Program)
+                                                        .programStatus ==
+                                                    'Start Program')
+                                            ? buildMealPlan(
+                                                l[selectedIndex] as Program)
+                                            : (l[selectedIndex] is PostConsultation &&
+                                                    (l[selectedIndex]
+                                                                as PostConsultation)
+                                                            .consultationStatus ==
+                                                        '')
+                                                ? buildPPBooked(l[selectedIndex] as PostConsultation)
+                                                : (l[selectedIndex] is ProtocolGuide && (l[selectedIndex] as ProtocolGuide).consultationStatus == 'Protocol Guide')
+                                                    ? buildPPConsultation(l[selectedIndex] as ProtocolGuide)
+                                                    : SizedBox(
+                                                        child: Text(
+                                                            showName() ?? ''),
+                                                      )
                   ],
                 ),
               ),
@@ -164,38 +234,38 @@ class _LevelStatusState extends State<LevelStatus> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               GestureDetector(
-                onTap: (selectedIndex == 0) ? null : () {
-                  String stage = '';
-                  if(selectedIndex != 0){
-                    selectedIndex--;
-                    if(l[selectedIndex] is Evaluation){
-                      Evaluation e = l[selectedIndex];
-                      stage = e.evaluationStatus!;
-                    }
-                    else if(l[selectedIndex] is Consultation){
-                      Consultation c = l[selectedIndex];
-                      stage = c.consultationStatus!;
-                    }
-                    else if(l[selectedIndex] is Tracker){
-                      Tracker t = l[selectedIndex];
-                      stage = t.trackerStatus!;
-                    }
-                    else if(l[selectedIndex] is PostConsultation){
-                      PostConsultation pp = l[selectedIndex];
-                      stage = pp.consultationStatus!;
-                    }
-                    else if(l[selectedIndex] is ProtocolGuide){
-                      ProtocolGuide pg = l[selectedIndex];
-                      stage = pg.consultationStatus!;
-                    }
-                  }
-                  setState(() {
-                    selectedStage = stage;
-                  });
-                },
+                onTap: (selectedIndex == 0)
+                    ? null
+                    : () {
+                        String stage = '';
+                        if (selectedIndex != 0) {
+                          selectedIndex--;
+                          if (l[selectedIndex] is Evaluation) {
+                            Evaluation e = l[selectedIndex];
+                            stage = e.evaluationStatus!;
+                          } else if (l[selectedIndex] is Consultation) {
+                            Consultation c = l[selectedIndex];
+                            stage = c.consultationStatus!;
+                          } else if (l[selectedIndex] is Tracker) {
+                            Tracker t = l[selectedIndex];
+                            stage = t.trackerStatus!;
+                          } else if (l[selectedIndex] is PostConsultation) {
+                            PostConsultation pp = l[selectedIndex];
+                            stage = pp.consultationStatus!;
+                          } else if (l[selectedIndex] is ProtocolGuide) {
+                            ProtocolGuide pg = l[selectedIndex];
+                            stage = pg.consultationStatus!;
+                          }
+                        }
+                        setState(() {
+                          selectedStage = stage;
+                        });
+                      },
                 child: Icon(
                   Icons.arrow_back_ios_new_outlined,
-                  color: (selectedIndex == 0) ? gHintTextColor : gWhiteColor.withOpacity(0.7),
+                  color: (selectedIndex == 0)
+                      ? gHintTextColor
+                      : gWhiteColor.withOpacity(0.7),
                 ),
               ),
               Container(
@@ -215,13 +285,15 @@ class _LevelStatusState extends State<LevelStatus> {
                     size: 100,
                     startAngle: 100,
                     progressStrokeWidth: 3,
-                    valueNotifier: ValueNotifier(double.parse(showCompletedPercent()!.replaceAll('%', '').replaceAll('Complete', ''))),
+                    valueNotifier: ValueNotifier(double.parse(
+                        showCompletedPercent()!
+                            .replaceAll('%', '')
+                            .replaceAll('Complete', ''))),
                     backColor: gPrimaryColor.withOpacity(0.1),
                     progressColors: const [gPrimaryColor, gPrimaryColor],
                     onGetText: (double value) {
                       return Text(
-                        showCompletedPercent() ??
-                            "",
+                        showCompletedPercent() ?? "",
                         textAlign: TextAlign.center,
                         style: TextStyle(
                           height: 1,
@@ -233,38 +305,38 @@ class _LevelStatusState extends State<LevelStatus> {
                     }),
               ),
               GestureDetector(
-                onTap: (selectedIndex == l.length-1) ? null : () {
-                  print(double.parse(showCompletedPercent()!.replaceAll('%', '').replaceAll('Complete', '')));
-                  print('$selectedIndex  ${l.length-1}');
-                  if(selectedIndex != l.length-1){
-                    selectedIndex++;
-                    print(l[selectedIndex] is Consultation);
-                    if(l[selectedIndex] is Consultation){
-                      Consultation c = l[selectedIndex];
-                      selectedStage = c.consultationStatus!;
-                    }
-                    else if(l[selectedIndex] is Tracker){
-                      Tracker t = l[selectedIndex];
-                      selectedStage = t.trackerStatus!;
-                    }
-                    else if(l[selectedIndex] is PostConsultation){
-                      PostConsultation pp = l[selectedIndex];
-                      selectedStage = pp.consultationStatus!;
-                    }
-                    else if(l[selectedIndex] is ProtocolGuide){
-                      ProtocolGuide pg = l[selectedIndex];
-                      selectedStage = pg.consultationStatus!;
-                    }
-                  }
-                  print(selectedStage);
-                  setState(() {
-
-                  });
-
-                },
+                onTap: (selectedIndex == l.length - 1)
+                    ? null
+                    : () {
+                        print(double.parse(showCompletedPercent()!
+                            .replaceAll('%', '')
+                            .replaceAll('Complete', '')));
+                        print('$selectedIndex  ${l.length - 1}');
+                        if (selectedIndex != l.length - 1) {
+                          selectedIndex++;
+                          print(l[selectedIndex] is Consultation);
+                          if (l[selectedIndex] is Consultation) {
+                            Consultation c = l[selectedIndex];
+                            selectedStage = c.consultationStatus!;
+                          } else if (l[selectedIndex] is Tracker) {
+                            Tracker t = l[selectedIndex];
+                            selectedStage = t.trackerStatus!;
+                          } else if (l[selectedIndex] is PostConsultation) {
+                            PostConsultation pp = l[selectedIndex];
+                            selectedStage = pp.consultationStatus!;
+                          } else if (l[selectedIndex] is ProtocolGuide) {
+                            ProtocolGuide pg = l[selectedIndex];
+                            selectedStage = pg.consultationStatus!;
+                          }
+                        }
+                        print(selectedStage);
+                        setState(() {});
+                      },
                 child: Icon(
                   Icons.arrow_forward_ios_outlined,
-                  color: (selectedIndex == l.length-1) ? gHintTextColor : gWhiteColor.withOpacity(0.7),
+                  color: (selectedIndex == l.length - 1)
+                      ? gHintTextColor
+                      : gWhiteColor.withOpacity(0.7),
                 ),
               ),
             ],
@@ -305,7 +377,7 @@ class _LevelStatusState extends State<LevelStatus> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               GestureDetector(
-                onTap: (){
+                onTap: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (context) => const EvaluationGetDetails(),
@@ -325,13 +397,11 @@ class _LevelStatusState extends State<LevelStatus> {
                         style: TextStyle(
                             fontFamily: "GothamBook",
                             color: gBlackColor,
-                            fontSize: 9.sp
-                        ),
+                            fontSize: 9.sp),
                       ),
                     ),
                     GestureDetector(
-                      onTap: () {
-                      },
+                      onTap: () {},
                       child: const Icon(
                         Icons.arrow_forward_ios_rounded,
                         color: gMainColor,
@@ -347,10 +417,12 @@ class _LevelStatusState extends State<LevelStatus> {
                 color: gHintTextColor,
               ),
               GestureDetector(
-                onTap: (){
+                onTap: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(
-                      builder: (context) => const MyReportsScreen(fromDashboard: true,),
+                      builder: (context) => const MyReportsScreen(
+                        fromDashboard: true,
+                      ),
                     ),
                   );
                 },
@@ -446,7 +518,7 @@ class _LevelStatusState extends State<LevelStatus> {
                   ),
                 ),
                 TextSpan(
-                  text: c.bookedStage?.date ??  "",
+                  text: c.bookedStage?.date ?? "",
                   style: TextStyle(
                     fontSize: 11.sp,
                     height: 1.5,
@@ -468,8 +540,7 @@ class _LevelStatusState extends State<LevelStatus> {
           ),
         ),
         GestureDetector(
-          onTap: () {
-          },
+          onTap: () {},
           child: Container(
             width: double.maxFinite,
             padding: EdgeInsets.symmetric(vertical: 1.h),
@@ -619,7 +690,9 @@ class _LevelStatusState extends State<LevelStatus> {
           onTap: () {
             Navigator.of(context).push(
               MaterialPageRoute(
-                builder: (context) => MedicalReportDetails(pdfLink: c.mr_report ?? '',),
+                builder: (context) => MedicalReportDetails(
+                  pdfLink: c.mr_report ?? '',
+                ),
               ),
             );
           },
@@ -657,7 +730,7 @@ class _LevelStatusState extends State<LevelStatus> {
           value2: '40',
           value3: '30',
           value4: '20',
-          comments:t.text ??
+          comments: t.text ??
               "Lorem Ipsum is simply dummy text of the printing and typesetting industry.Lorem lpsum has been the industry\'s standard dummy text ever since the 1500s,when an unknown printer took a gallery of type and scrambled it to make a type specimen book.",
         ),
         Text(
@@ -678,13 +751,14 @@ class _LevelStatusState extends State<LevelStatus> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               GestureDetector(
-                onTap: (){
+                onTap: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (context) => CookKitTracking(
-                        awb_number:  '',
+                        awb_number: '',
                         currentStage: '',
-                        initialIndex: 1, isForeign: '',
+                        initialIndex: 1,
+                        isForeign: '',
                       ),
                     ),
                   );
@@ -722,12 +796,13 @@ class _LevelStatusState extends State<LevelStatus> {
                 color: gHintTextColor,
               ),
               GestureDetector(
-                onTap: (){
+                onTap: () {
                   Navigator.of(context).push(
                     MaterialPageRoute(
                       builder: (context) => CookKitTracking(
-                        awb_number:  '',
-                        currentStage: '', isForeign: '',
+                        awb_number: '',
+                        currentStage: '',
+                        isForeign: '',
                       ),
                     ),
                   );
@@ -775,7 +850,7 @@ class _LevelStatusState extends State<LevelStatus> {
           value2: '40',
           value3: '30',
           value4: '20',
-          comments:p.text ??
+          comments: p.text ??
               "Lorem Ipsum is simply dummy text of the printing and typesetting industry.Lorem lpsum has been the industry\'s standard dummy text ever since the 1500s,when an unknown printer took a gallery of type and scrambled it to make a type specimen book.",
         ),
         Text(
@@ -998,31 +1073,33 @@ class _LevelStatusState extends State<LevelStatus> {
             color: gBlackColor.withOpacity(0.04),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: (pg.consultationPercentage!.contains('0%')) ? Image.asset('assets/images/day graph.png') : ListView.builder(
-            scrollDirection: Axis.horizontal,
-            physics: const BouncingScrollPhysics(),
-            shrinkWrap: true,
-            itemCount: data.length,
-            itemBuilder: ((context, index) {
-              double y = data[index] / 100.toDouble();
-              return Padding(
-                padding: EdgeInsets.symmetric(horizontal: 3.w),
-                child: VerticalBarIndicator(
-                  width: 5.w,
-                  height: 8.h,
-                  footerStyle: TextStyle(
-                      fontSize: 8.sp,
-                      fontFamily: "GothamMedium",
-                      color: gPrimaryColor),
-                  footer: "Day${dailyProgress[index]}",
-                  animationDuration: const Duration(microseconds: 5000),
-                  circularRadius: 0,
-                  percent: buildBar(y),
-                  color: buildTextColor(y),
+          child: (pg.consultationPercentage!.contains('0%'))
+              ? Image.asset('assets/images/day graph.png')
+              : ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  physics: const BouncingScrollPhysics(),
+                  shrinkWrap: true,
+                  itemCount: data.length,
+                  itemBuilder: ((context, index) {
+                    double y = data[index] / 100.toDouble();
+                    return Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 3.w),
+                      child: VerticalBarIndicator(
+                        width: 5.w,
+                        height: 8.h,
+                        footerStyle: TextStyle(
+                            fontSize: 8.sp,
+                            fontFamily: "GothamMedium",
+                            color: gPrimaryColor),
+                        footer: "Day${dailyProgress[index]}",
+                        animationDuration: const Duration(microseconds: 5000),
+                        circularRadius: 0,
+                        percent: buildBar(y),
+                        color: buildTextColor(y),
+                      ),
+                    );
+                  }),
                 ),
-              );
-            }),
-          ),
         ),
         Container(
           margin: EdgeInsets.symmetric(vertical: 1.h),
@@ -1123,55 +1200,43 @@ class _LevelStatusState extends State<LevelStatus> {
   }
 
   String? showName() {
-    if(l[selectedIndex] is Evaluation){
+    if (l[selectedIndex] is Evaluation) {
       return (l[selectedIndex] as Evaluation).evaluationStatus;
-    }
-    else if(l[selectedIndex] is Consultation){
+    } else if (l[selectedIndex] is Consultation) {
       return (l[selectedIndex] as Consultation).consultationStatus;
-    }
-    else if(l[selectedIndex] is Tracker){
+    } else if (l[selectedIndex] is Tracker) {
       return (l[selectedIndex] as Tracker).trackerStatus;
-    }
-    else if(l[selectedIndex] is PostConsultation){
+    } else if (l[selectedIndex] is PostConsultation) {
       return (l[selectedIndex] as PostConsultation).consultationStatus;
-    }
-    else if(l[selectedIndex] is ProtocolGuide){
+    } else if (l[selectedIndex] is ProtocolGuide) {
       return (l[selectedIndex] as ProtocolGuide).consultationStatus;
     }
   }
 
   String? showCompletedPercent() {
-    if(l[selectedIndex] is Evaluation){
+    if (l[selectedIndex] is Evaluation) {
       return '${(l[selectedIndex] as Evaluation).evaluationPercentage} \n Complete';
-    }
-    else if(l[selectedIndex] is Consultation){
+    } else if (l[selectedIndex] is Consultation) {
       return '${(l[selectedIndex] as Consultation).consultationPercentage} \n Complete';
-    }
-    else if(l[selectedIndex] is Tracker){
+    } else if (l[selectedIndex] is Tracker) {
       return '${(l[selectedIndex] as Tracker).trackerPercentage} \n Complete';
-    }
-    else if(l[selectedIndex] is PostConsultation){
+    } else if (l[selectedIndex] is PostConsultation) {
       return '${(l[selectedIndex] as PostConsultation).consultationPercentage} \n Complete';
-    }
-    else if(l[selectedIndex] is ProtocolGuide){
+    } else if (l[selectedIndex] is ProtocolGuide) {
       return '${(l[selectedIndex] as ProtocolGuide).consultationPercentage} \n Complete';
     }
   }
 
   String? showBottomText() {
-    if(l[selectedIndex] is Evaluation){
+    if (l[selectedIndex] is Evaluation) {
       return (l[selectedIndex] as Evaluation).text;
-    }
-    else if(l[selectedIndex] is Consultation){
+    } else if (l[selectedIndex] is Consultation) {
       return (l[selectedIndex] as Consultation).text;
-    }
-    else if(l[selectedIndex] is Tracker){
+    } else if (l[selectedIndex] is Tracker) {
       return (l[selectedIndex] as Tracker).text;
-    }
-    else if(l[selectedIndex] is PostConsultation){
+    } else if (l[selectedIndex] is PostConsultation) {
       return (l[selectedIndex] as PostConsultation).text;
-    }
-    else if(l[selectedIndex] is ProtocolGuide){
+    } else if (l[selectedIndex] is ProtocolGuide) {
       return (l[selectedIndex] as ProtocolGuide).text;
     }
   }

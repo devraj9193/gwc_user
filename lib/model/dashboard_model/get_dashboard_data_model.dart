@@ -34,30 +34,32 @@ class GetDashboardDataModel {
   GutDataModel? normal_postprogram;
   GetAppointmentDetailsModel? postprogram_consultation;
   GetTeamPatient? getTeamPatient;
+  GetPPCPluckCards? getPPCPluckCards;
 
-  GetDashboardDataModel(
-      {this.status,
-      this.errorCode,
-      this.key,
-      this.app_consulation,
-      this.prepratory_normal_program,
-      this.prepratory_program,
-      this.approved_shipping,
-      this.normal_program,
-      this.data_program,
-      this.trans_program,
-      this.transition_meal_program,
-      this.normal_postprogram,
-      this.evaluationVideo,
-      this.consultationVideo,
-      this.prepVideo,
-      this.programVideo,
-      this.gmgVideo,
-      this.notification,
-      this.isMrRead,
-        this.getTeamPatient,
-      // this.postprogram
-      });
+  GetDashboardDataModel({
+    this.status,
+    this.errorCode,
+    this.key,
+    this.app_consulation,
+    this.prepratory_normal_program,
+    this.prepratory_program,
+    this.approved_shipping,
+    this.normal_program,
+    this.data_program,
+    this.trans_program,
+    this.transition_meal_program,
+    this.normal_postprogram,
+    this.evaluationVideo,
+    this.consultationVideo,
+    this.prepVideo,
+    this.programVideo,
+    this.gmgVideo,
+    this.notification,
+    this.isMrRead,
+    this.getTeamPatient,
+    this.getPPCPluckCards,
+    // this.postprogram
+  });
 
   GetDashboardDataModel.fromJson(Map<String, dynamic> json) {
     status = json['status'].toString();
@@ -71,7 +73,12 @@ class GetDashboardDataModel {
     gmgVideo = json['gmg_video'].toString();
     isMrRead = json['is_mr_report_read'].toString();
     notification = json['notification'].toString();
-    getTeamPatient = json['getTeamPatient'] != null ? GetTeamPatient.fromJson(json['getTeamPatient']) : null;
+    getTeamPatient = json['getTeamPatient'] != null
+        ? GetTeamPatient.fromJson(json['getTeamPatient'])
+        : null;
+    getPPCPluckCards = json['getPPCPluckCards'] != null
+        ? GetPPCPluckCards.fromJson(json['getPPCPluckCards'])
+        : null;
 
     print(json['Consulation']['value'].runtimeType);
     print(json['Shipping']['value'].runtimeType);
@@ -172,6 +179,7 @@ class GetDashboardDataModel {
     }
     data['notification'] = notification;
     data['getTeamPatient'] = getTeamPatient;
+    data['getPPCPluckCards'] = getPPCPluckCards;
     return data;
   }
 }
@@ -303,16 +311,120 @@ class GetPrePostMealvalue {
 
 class GetTeamPatient {
   String? isForeign;
+  String? onHold;
 
-  GetTeamPatient({this.isForeign});
+  GetTeamPatient({
+    this.isForeign,
+    this.onHold,
+  });
 
   GetTeamPatient.fromJson(Map<String, dynamic> json) {
-    isForeign = json['is_foriegn'];
+    isForeign = json['is_foriegn'].toString();
+    onHold = json['on_hold'].toString();
   }
 
   Map<String, dynamic> toJson() {
     final Map<String, dynamic> data = <String, dynamic>{};
-    data['is_foriegn'] = this.isForeign;
+    data['is_foriegn'] = isForeign;
+    data['on_hold'] = onHold;
+    return data;
+  }
+}
+
+class GetPPCPluckCards {
+  int? id;
+  String? doshaType;
+  String? pluckCardPdfUrl;
+  String? pluckCardVideoUrl;
+  List<Parts>? parts;
+  int? addedBy;
+  int? isArchived;
+  String? createdAt;
+  String? updatedAt;
+
+  GetPPCPluckCards({
+    this.id,
+    this.doshaType,
+    this.pluckCardPdfUrl,
+    this.pluckCardVideoUrl,
+    this.parts,
+    this.addedBy,
+    this.isArchived,
+    this.createdAt,
+    this.updatedAt,
+  });
+
+  GetPPCPluckCards.fromJson(Map<String, dynamic> json) {
+    id = json['id'];
+    doshaType = json['dosha_type'].toString();
+    pluckCardPdfUrl = json['pluck_card_pdf_url'].toString();
+    pluckCardVideoUrl = json['pluck_card_video_url'].toString();
+    if (json['parts'] != null) {
+      parts = <Parts>[];
+      json['parts'].forEach((v) {
+        parts!.add(Parts.fromJson(v));
+      });
+    }
+    addedBy = json['added_by'];
+    isArchived = json['is_archived'];
+    createdAt = json['created_at'].toString();
+    updatedAt = json['updated_at'].toString();
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['id'] = id;
+    data['dosha_type'] = doshaType;
+    data['pluck_card_pdf_url'] = pluckCardPdfUrl;
+    data['pluck_card_video_url'] = pluckCardVideoUrl;
+    if (parts != null) {
+      data['parts'] = parts!.map((v) => v.toJson()).toList();
+    }
+    data['added_by'] = addedBy;
+    data['is_archived'] = isArchived;
+    data['created_at'] = createdAt;
+    data['updated_at'] = updatedAt;
+    return data;
+  }
+}
+
+class Parts {
+  int? part;
+  String? title;
+  String? description;
+  String? thumbnail;
+  String? video;
+  String? thumbnailUrl;
+  String? videoUrl;
+
+  Parts(
+      {this.part,
+        this.title,
+        this.description,
+        this.thumbnail,
+        this.video,
+        this.thumbnailUrl,
+        this.videoUrl});
+
+  Parts.fromJson(Map<String, dynamic> json) {
+    part = json['part'];
+    title = json['title'].toString();
+    description = json['description'].toString();
+    thumbnail = json['thumbnail'].toString();
+    video = json['video'].toString();
+    thumbnailUrl = json['thumbnail_url'].toString();
+    videoUrl = json['video_url'].toString();
+  }
+
+  Map<String, dynamic> toJson() {
+    final Map<String, dynamic> data = new Map<String, dynamic>();
+    data['part'] = this.part;
+    data['title'] = this.title;
+    data['description'] = this.description;
+    data['thumbnail'] = this.thumbnail;
+    data['video'] = this.video;
+    data['thumbnail_url'] = this.thumbnailUrl;
+    data['video_url'] = this.videoUrl;
     return data;
   }
 }

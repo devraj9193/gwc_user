@@ -9,6 +9,10 @@ class ShipTrackRepository{
     return await apiClient.getShippingTokenApi(email, password);
   }
 
+  Future shipRocketChkServiceAbilityRepo(String userPincode) async{
+    return await apiClient.shipRocketChkServiceAbilityApi(userPincode);
+  }
+
   Future getTrackingDetailsRepo(String awbNumber) async{
     return await apiClient.shipRocketTrackingTrackerApi(awbNumber);
   }

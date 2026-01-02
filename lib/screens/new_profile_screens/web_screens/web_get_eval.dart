@@ -10,8 +10,10 @@ import '../../../model/evaluation_from_models/get_evaluation_model/get_evaluatio
 import '../../../repository/api_service.dart';
 import '../../../repository/evaluation_form_repository/evanluation_form_repo.dart';
 import '../../../services/evaluation_fome_service/evaluation_form_service.dart';
+import '../../../utils/app_config.dart';
 import '../../../widgets/constants.dart';
 import 'package:gwc_customer_web/widgets/dart_extensions.dart';
+import 'package:intl/intl.dart';
 
 class WebGetEval extends StatefulWidget {
   const WebGetEval({Key? key}) : super(key: key);
@@ -21,204 +23,116 @@ class WebGetEval extends StatefulWidget {
 }
 
 class _WebGetEvalState extends State<WebGetEval> {
+  final _pref = AppConfig().preferences;
+
   Future? _getEvaluationDataFuture;
+  String userGender = "";
 
   @override
   void initState() {
     super.initState();
     _getEvaluationDataFuture = EvaluationFormService(repository: repository)
         .getEvaluationDataService();
+    userGender = _pref?.getString(AppConfig.User_gender) ?? "";
+    debugPrint("User Gender : $userGender");
   }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: gWhiteColor,
-      body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 3.w),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(height: 2.h),
-              Text(
-                "Evaluation",
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  fontFamily: kFontBold,
-                  color: gBlackColor,
-                  fontSize: 16.dp,
+    List<Tab> tabs = [
+      const Tab(text: "Personal"),
+      const Tab(text: "Health"),
+      const Tab(text: "Diet"),
+      const Tab(text: "Food Habits"),
+      const Tab(text: "Lifestyle"),
+      const Tab(text: "Bowel"),
+      const Tab(text: 'Sexual History'),
+    ];
+
+    return DefaultTabController(
+      length: tabs.length,
+      child: Scaffold(
+        backgroundColor: profileBackGroundColor,
+        body: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 3.w),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(height: 2.h),
+                Text(
+                  "Evaluation",
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontFamily: kFontBold,
+                    color: gBlackColor,
+                    fontSize: 16.dp,
+                  ),
                 ),
-              ),
-              SizedBox(height: 3.h),
-              FutureBuilder(
-                  future: _getEvaluationDataFuture,
-                  builder: (_, snapshot) {
-                    if (snapshot.hasData) {
-                      print(snapshot.data);
-                      print(snapshot.data.runtimeType);
-                      if (snapshot.data.runtimeType == GetEvaluationDataModel) {
-                        GetEvaluationDataModel model =
-                            snapshot.data as GetEvaluationDataModel;
-                        ChildGetEvaluationDataModel? model1 = model.data;
-                        getDetails(model1);
-                        return Expanded(
-                          child: SingleChildScrollView(
-                            child: Center(
-                              child: Column(
-                                children: [
-                                  Row(
-                                    crossAxisAlignment:
-                                        CrossAxisAlignment.start,
-                                    children: [
-                                      Expanded(
-                                        child: expansionTileWidget(
-                                          "Personal Details",
-                                          buildPersonalDetails(model1),
-                                        ),
-                                      ),
-                                      Expanded(
-                                        child: expansionTileWidget(
-                                          "Health",
-                                          buildHealthDetails(model1),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  Row(
-                                    crossAxisAlignment:
-                                    CrossAxisAlignment.start,
-                                    children: [
-                                      Expanded(
-                                        child: expansionTileWidget(
-                                          "Diet",
-                                          buildDietDetails(model1),
-                                        ),
-                                      ),
-                                      Expanded(
-                                        child:  expansionTileWidget(
-                                          "Food Habits",
-                                          buildFoodHabitsDetails(model1),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  Row(
-                                    crossAxisAlignment:
-                                    CrossAxisAlignment.start,
-                                    children: [
-                                      Expanded(
-                                        child:expansionTileWidget(
-                                          "Life Style",
-                                          buildLifeStyleDetails(model1),
-                                        ),
-                                      ),
-                                      Expanded(
-                                        child: expansionTileWidget(
-                                          "Bowel Type",
-                                          buildBowelDetails(model1),
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        );
+                SizedBox(height: 1.h),
+                TabBar(
+                  labelColor: eUser().userFieldLabelColor,
+                  unselectedLabelColor: eUser().userTextFieldColor,
+                  // padding:  EdgeInsets.symmetric(horizontal: 3.w),
+                  isScrollable: true,
+                  indicatorColor: gsecondaryColor,
+                  labelStyle: TextStyle(
+                      fontFamily: kFontMedium,
+                      color: gPrimaryColor,
+                      fontSize: 16.dp),
+                  unselectedLabelStyle: TextStyle(
+                      fontFamily: kFontBook,
+                      color: gHintTextColor,
+                      fontSize: 14.dp),
+                  // labelPadding:  EdgeInsets.only(
+                  //     right: 3.w, left: 2.w, top: 1.h, bottom: 1.h),
+                  // indicatorPadding: EdgeInsets.only(right: 0.w),
+                  tabAlignment: TabAlignment.start,
+                  tabs: tabs,
+                ),
+                Expanded(
+                  child: FutureBuilder(
+                    future: _getEvaluationDataFuture,
+                    builder: (_, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return Center(child: buildCircularIndicator());
+                      } else if (snapshot.hasData) {
+                        if (snapshot.data.runtimeType ==
+                            GetEvaluationDataModel) {
+                          GetEvaluationDataModel model =
+                              snapshot.data as GetEvaluationDataModel;
+                          ChildGetEvaluationDataModel? model1 = model.data;
+                          getDetails(model1);
+
+                          List<Widget> tabViews = [
+                            SingleChildScrollView(child: buildPersonalDetails(model1)),
+                            SingleChildScrollView(child: buildHealthDetails(model1)),
+                            SingleChildScrollView(child: buildDietDetails(model1)),
+                            SingleChildScrollView(child: buildFoodHabitsDetails(model1)),
+                            SingleChildScrollView(child: buildLifeStyleDetails(model1)),
+                            SingleChildScrollView(child: buildBowelDetails(model1)),
+                            SingleChildScrollView(child: buildSexualHistoryDetails(model1)),
+                          ];
+
+                          return TabBarView(children: tabViews);
+
+                          return TabBarView(children: tabViews);
+                        } else {
+                          ErrorModel model = snapshot.data as ErrorModel;
+                          return Center(child: Text(model.message ?? ''));
+                        }
+                      } else if (snapshot.hasError) {
+                        return Center(child: Text("Error: ${snapshot.error}"));
                       } else {
-                        ErrorModel model = snapshot.data as ErrorModel;
-                        print(model.message);
+                        return Center(child: Text("No data found"));
                       }
-                    } else if (snapshot.hasError) {
-                      print("snapshot.error: ${snapshot.error}");
-                    }
-                    return Padding(
-                      padding: EdgeInsets.symmetric(vertical: 20.h),
-                      child: buildCircularIndicator(),
-                    );
-                  }),
-            ],
+                    },
+                  ),
+                ),
+                SizedBox(height: 1.h),
+              ],
+            ),
           ),
-          // Column(
-          //   crossAxisAlignment: CrossAxisAlignment.start,
-          //   children: [
-          //     buildAppBar(() {
-          //       Navigator.pop(context);
-          //     }),
-          //     SizedBox(height: 1.5.h),
-          //     mainView(),
-          //     Text(
-          //       "Evaluation",
-          //       textAlign: TextAlign.center,
-          //       style: TextStyle(
-          //         fontFamily: kFontBold,
-          //         color: gBlackColor,
-          //         fontSize: 16.dp,
-          //       ),
-          //     ),
-          //     SizedBox(height: 3.h),
-          //     FutureBuilder(
-          //         future: _getEvaluationDataFuture,
-          //         builder: (_, snapshot) {
-          //           if (snapshot.hasData) {
-          //             print(snapshot.data);
-          //             print(snapshot.data.runtimeType);
-          //             if (snapshot.data.runtimeType == GetEvaluationDataModel) {
-          //               GetEvaluationDataModel model =
-          //                   snapshot.data as GetEvaluationDataModel;
-          //               ChildGetEvaluationDataModel? model1 = model.data;
-          //               getDetails(model1);
-          //               return Expanded(
-          //                 child: SingleChildScrollView(
-          //                   child: Center(
-          //                     child: SizedBox( width:
-          //                     MediaQuery.of(context).size.shortestSide > 600
-          //                         ? 40.w
-          //                         : double.maxFinite,
-          //                       child: Column(
-          //                         children: [
-          //                           expansionTileWidget(
-          //                             "Personal Details",
-          //                             buildPersonalDetails(model1),
-          //                           ),
-          //                           expansionTileWidget(
-          //                             "Health",
-          //                             buildHealthDetails(model1),
-          //                           ),
-          //                           expansionTileWidget(
-          //                             "Diet",
-          //                             buildDietDetails(model1),
-          //                           ),
-          //                           expansionTileWidget(
-          //                             "Food Habits",
-          //                             buildFoodHabitsDetails(model1),
-          //                           ),
-          //                           expansionTileWidget(
-          //                             "Life Style",
-          //                             buildLifeStyleDetails(model1),
-          //                           ),
-          //                           expansionTileWidget(
-          //                             "Bowel Type",
-          //                             buildBowelDetails(model1),
-          //                           ),
-          //                         ],
-          //                       ),
-          //                     ),
-          //                   ),
-          //                 ),
-          //               );
-          //             } else {
-          //               ErrorModel model = snapshot.data as ErrorModel;
-          //               print(model.message);
-          //             }
-          //           } else if (snapshot.hasError) {
-          //             print("snapshot.error: ${snapshot.error}");
-          //           }
-          //           return Padding(padding: EdgeInsets.symmetric(vertical: 20.h),child: buildCircularIndicator(),);
-          //         }),
-          //   ],
-          // ),
         ),
       ),
     );
@@ -375,6 +289,15 @@ class _WebGetEvalState extends State<WebGetEval> {
           model?.patient?.user?.gender.toString().capitalize() ?? "",
         ),
         SizedBox(height: 1.h),
+        buildLabelTextField('Date Of Birth', fontSize: questionFont),
+        SizedBox(height: 1.h),
+        buildContainer(DateFormat("dd/MM/yyyy")
+            .format(DateTime.parse("${model?.dateOfBirth}"))),
+        SizedBox(height: 1.h),
+        buildLabelTextField('Time Of Birth', fontSize: questionFont),
+        SizedBox(height: 1.h),
+        buildContainer(model?.timeOfBirth.toString().capitalize() ?? ""),
+        SizedBox(height: 1.h),
         buildLabelTextField('Profession', fontSize: questionFont),
         SizedBox(height: 1.h),
         buildContainer(model?.patient?.user?.profession ?? ''),
@@ -510,6 +433,98 @@ class _WebGetEvalState extends State<WebGetEval> {
         SizedBox(height: 2.h),
       ],
     );
+  }
+
+  buildSexualHistoryDetails(ChildGetEvaluationDataModel? model){
+    if(userGender == "female") {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(height: 2.h),
+          Text(
+            "Menstrual and sexual history Questions",
+            textAlign: TextAlign.start,
+            style: TextStyle(
+              fontFamily: kFontBold,
+              color: gBlackColor,
+              fontSize: fontSize20,),
+          ),
+          SizedBox(height: 2.h),
+          buildLabelTextField("LMP(Last date of menstrual period)",
+              fontSize: questionFont),
+          SizedBox(height: 1.h),
+          buildContainer("${model?.lmp}"),
+          SizedBox(height: 1.h),
+          buildLabelTextField("Cycle length", fontSize: questionFont),
+          SizedBox(height: 1.h),
+          buildContainer("${model?.cycleLength}"),
+          SizedBox(height: 1.h),
+          buildLabelTextField("Cycle duration", fontSize: questionFont),
+          SizedBox(height: 1.h),
+          buildContainer("${model?.cycleDuration}"),
+          SizedBox(height: 1.h),
+          buildLabelTextField("Any Clots present:", fontSize: questionFont),
+          SizedBox(height: 1.h),
+          buildListTile("${model?.anyClotsPresent}"),
+          SizedBox(height: 1.h),
+          buildLabelTextField("Cramps during periods:", fontSize: questionFont),
+          SizedBox(height: 1.h),
+          buildListTile("${model?.crampsDuringPeriods}"),
+          SizedBox(height: 1.h),
+          buildLabelTextField("Vaginal discharge", fontSize: questionFont),
+          SizedBox(height: 1.h),
+          buildListTile("${model?.vaginalDischarge}"),
+          SizedBox(height: 1.h),
+          if (model?.vaginalDischarge == "yes")
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                buildLabelTextField(
+                    "what is the colour", fontSize: questionFont),
+                SizedBox(height: 1.h),
+                buildContainer("${model?.dischargeColour}"),
+                SizedBox(height: 1.h),
+              ],
+            ),
+          buildLabelTextField("Regularity", fontSize: questionFont),
+          SizedBox(height: 1.h),
+          buildListTile("${model?.regularity}"),
+          SizedBox(height: 1.h),
+          buildLabelTextField("Obstetric history", fontSize: questionFont),
+          SizedBox(height: 1.h),
+          buildContainer("${model?.obstetricHistory}"),
+          SizedBox(height: 3.h),
+
+          //female
+          Text(
+            "Female Sexual History",
+            textAlign: TextAlign.start,
+            style: TextStyle(
+              fontFamily: kFontBold,
+              color: gBlackColor,
+              fontSize: fontSize20,),
+          ),
+          buildFemaleDetails(model),
+        ],
+      );
+    }else{
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(height: 2.h),
+          Text(
+            "Male Sexual History",
+            textAlign: TextAlign.start,
+            style: TextStyle(
+              fontFamily: kFontBold,
+              color: gBlackColor,
+              fontSize: fontSize20,
+            ),
+          ),
+          buildMaleDetails(model),
+        ],
+      );
+    }
   }
 
   buildDietDetails(ChildGetEvaluationDataModel? model) {
@@ -702,6 +717,102 @@ class _WebGetEvalState extends State<WebGetEval> {
         SizedBox(height: 1.h),
         buildListTile("${model?.bowelPattern}"),
         buildContainer(model?.bowelPatternOther ?? ""),
+        SizedBox(height: 1.h),
+      ],
+    );
+  }
+
+  buildMaleDetails(ChildGetEvaluationDataModel? model) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(height: 2.h),
+        buildLabelTextField("Are you currently sexually active?",
+            fontSize: questionFont),
+        SizedBox(height: 1.h),
+        buildListTile("${model?.sexuallyActive}"),
+        SizedBox(height: 1.h),
+        buildLabelTextField("Sexual drive", fontSize: questionFont),
+        SizedBox(height: 1.h),
+        buildListTile("${model?.sexualDrive}"),
+        SizedBox(height: 1.h),
+        buildLabelTextField(
+            "Libido erection Quality:- Stable/Excessive/Weak",
+            fontSize: questionFont),
+        SizedBox(height: 1.h),
+        buildContainer("${model?.libidoErectionQuality}"),
+        SizedBox(height: 1.h),
+        buildLabelTextField(
+            "Premature/Delayed ejaculation:?",
+            fontSize: questionFont),
+        SizedBox(height: 1.h),
+        buildListTile("${model?.ejaculationIssue}"),
+        SizedBox(height: 1.h),
+        buildLabelTextField(
+            "Pain or Burning post Coitus(Intercourse)?",
+            fontSize: questionFont),
+        SizedBox(height: 1.h),
+        buildContainer("${model?.painBurningPostCoitus}"),
+        SizedBox(height: 1.h),
+        buildLabelTextField(
+            "Weight gain, sluggishness, or excessive sleep associated with low libido?",
+            fontSize: questionFont),
+        SizedBox(height: 1.h),
+        buildContainer("${model?.lowLibidoSymptoms}"),
+        SizedBox(height: 1.h),
+        buildLabelTextField(
+            "Abdominal or pelvic heaviness after meals or stress?",
+            fontSize: questionFont),
+        SizedBox(height: 1.h),
+        buildContainer("${model?.abdominalPelvicHeaviness}"),
+        SizedBox(height: 1.h),
+      ],
+    );
+  }
+
+  buildFemaleDetails(ChildGetEvaluationDataModel? model) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SizedBox(height: 2.h),
+        buildLabelTextField("Are you currently sexually active?",
+            fontSize: questionFont),
+        SizedBox(height: 1.h),
+        buildListTile("${model?.sexuallyActive}"),
+        SizedBox(height: 1.h),
+        buildLabelTextField("Sexual drive", fontSize: questionFont),
+        SizedBox(height: 1.h),
+        buildListTile("${model?.sexualDrive}"),
+        SizedBox(height: 1.h),
+        buildLabelTextField(
+            "Abdominal pain, bloating or gas after coitus(Intercourse)?",
+            fontSize: questionFont),
+        SizedBox(height: 1.h),
+        buildContainer("${model?.coitusPainBloatingGas}"),
+        SizedBox(height: 1.h),
+        buildLabelTextField(
+            "Any pain before, during or after coitus(Intercourse)?",
+            fontSize: questionFont),
+        SizedBox(height: 1.h),
+        buildContainer("${model?.coitusPain}"),
+        SizedBox(height: 1.h),
+        buildLabelTextField(
+            "Any burning sensation post coitus(Intercourse)?",
+            fontSize: questionFont),
+        SizedBox(height: 1.h),
+        buildContainer("${model?.coitusBurningSensation}"),
+        SizedBox(height: 1.h),
+        buildLabelTextField(
+            "Lethargy or dullness after coitus(Intercourse)?",
+            fontSize: questionFont),
+        SizedBox(height: 1.h),
+        buildContainer("${model?.coitusLethargyDullness}"),
+        SizedBox(height: 1.h),
+        buildLabelTextField(
+            "Lethargy or dullness after coitus(Intercourse)?",
+            fontSize: questionFont),
+        SizedBox(height: 1.h),
+        buildContainer("${model?.coitusFrequentInfections}"),
         SizedBox(height: 1.h),
       ],
     );

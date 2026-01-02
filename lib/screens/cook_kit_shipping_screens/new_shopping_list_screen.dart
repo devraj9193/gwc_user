@@ -46,6 +46,7 @@ class _NewShoppingListScreenState extends State<NewShoppingListScreen>
       print("Shopping List");
       GetShoppingListModel model = result as GetShoppingListModel;
       shoppingList = model.ingredients!;
+
       shoppingTapLength = shoppingList.entries.length;
 
       selectedCategory = shoppingList.keys.first;
@@ -72,11 +73,13 @@ class _NewShoppingListScreenState extends State<NewShoppingListScreen>
 
   @override
   Widget build(BuildContext context) {
+
     return Scaffold(
       backgroundColor: profileBackGroundColor,
       body: SafeArea(
         child: MediaQuery.of(context).size.shortestSide > 600
-            ? buildWebView()
+            ? buildNewWebView()
+            // buildWebView()
             : Padding(
                 padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.h),
                 child: Column(
@@ -86,9 +89,8 @@ class _NewShoppingListScreenState extends State<NewShoppingListScreen>
                       () {
                         Navigator.pop(context);
                       },
-                    ),
-                    Padding(
-                      padding: EdgeInsets.symmetric(vertical: 2.h),
+                      showLogo: false,
+                      showChild: true,
                       child: Text(
                         "Shopping",
                         style: TextStyle(
@@ -96,7 +98,27 @@ class _NewShoppingListScreenState extends State<NewShoppingListScreen>
                             color: gBlackColor,
                             fontSize: 15.dp),
                       ),
+                      // customAction: true,
+                      // actions: [
+                      //   ButtonWidget(
+                      //     text: "All Items",
+                      //     onPressed: () {
+                      //       Navigator.push(
+                      //         context,
+                      //         MaterialPageRoute(
+                      //           builder: (_) => AllShoppingListItems(
+                      //             lst: lst,
+                      //           ),
+                      //         ),
+                      //       );
+                      //     },
+                      //     isLoading: false,
+                      //     buttonWidth: responsive.isMobile ? 15.w : 10.w,
+                      //     radius: 8,
+                      //   ),
+                      // ],
                     ),
+                    SizedBox(height: 1.h),
                     Expanded(
                       child: (showShoppingLoading)
                           ? buildCircularIndicator()
@@ -618,191 +640,351 @@ class _NewShoppingListScreenState extends State<NewShoppingListScreen>
     ),
   );
 
-  buildWebView() {
-    return (showShoppingLoading)
-        ? buildCircularIndicator()
-        : (shoppingList.isNotEmpty)
-            ? Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(
-                    flex: 3,
-                    child: Container(
-                      margin: EdgeInsets.symmetric(
-                          vertical: 2.h, horizontal: 1.5.w),
-                      padding: EdgeInsets.symmetric(
-                          horizontal: 1.5.w, vertical: 2.h),
-                      decoration: BoxDecoration(
-                        color: gWhiteColor,
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Colors.black12,
-                            blurRadius: 10,
-                            spreadRadius: 2,
-                          ),
-                        ],
-                      ),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Container(
-                                decoration: const BoxDecoration(
-                                  color: gWhiteColor,
-                                  shape: BoxShape.circle,
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black12,
-                                      blurRadius: 10,
-                                      spreadRadius: 2,
-                                    ),
-                                  ],
-                                ),
-                                child: IconButton(
-                                  icon: Icon(
-                                    Icons.arrow_back_ios_new_sharp,
-                                    color: gBlackColor,
-                                    size: 2.h,
-                                  ),
-                                  onPressed: () {
-                                    Navigator.pop(context);
-                                  },
-                                ),
-                              ),
-                              SizedBox(width: 1.w),
-                              Text(
-                                "Shopping",
-                                style: TextStyle(
-                                    fontFamily: kFontMedium,
-                                    color: gBlackColor,
-                                    fontSize: 15.dp),
-                              ),
-                            ],
-                          ),
-                          SizedBox(height: 2.h),
-                          Padding(
-                            padding: EdgeInsets.symmetric(
-                                vertical: 2.h, horizontal: 1.w),
-                            child: Text(
-                              "Used For : ",
-                              style: TextStyle(
-                                fontFamily: kFontMedium,
-                                color: gTextColor,
-                                fontSize: 12.dp,
-                              ),
-                            ),
-                          ),
-                          Expanded(
-                            child: SingleChildScrollView(
-                              child: GridView.builder(
-                                scrollDirection: Axis.vertical,
-                                physics: const ScrollPhysics(),
-                                shrinkWrap: true,
-                                // padding: EdgeInsets.only(top: 4.h, left: 3.w, right: 3.w, bottom: 2.h),
-                                gridDelegate:
-                                    SliverGridDelegateWithFixedCrossAxisCount(
-                                  mainAxisSpacing: 20,
-                                  crossAxisSpacing: 30,
-                                  crossAxisCount: 3,
-                                  mainAxisExtent: 8.h,
-                                ),
-                                itemCount: shoppingList.keys.length,
-                                itemBuilder: (context, index) {
-                                  String category =
-                                      shoppingList.keys.elementAt(index);
-                                  return GestureDetector(
-                                    onTap: () {
-                                      setState(() {
-                                        // Update the selected category on tap
-                                        selectedCategory = category;
-                                      });
-                                    },
-                                    child: Container(
-                                      // padding: EdgeInsets.symmetric(
-                                      //     horizontal: 1.w, vertical: 1.h),
-                                      margin: EdgeInsets.symmetric(
-                                          horizontal: 0.w, vertical: 1.h),
-                                      decoration: BoxDecoration(
-                                        // color: selectedCategory == category
-                                        //     ? gsecondaryColor : gWhiteColor,
-                                        gradient: LinearGradient(
-                                          begin: Alignment.topLeft,
-                                          end: Alignment.bottomRight,
-                                          colors: selectedCategory == category
-                                              ? [
-                                                  gsecondaryColor
-                                                      .withOpacity(0.3),
-                                                  gsecondaryColor
-                                                      .withOpacity(0.5),
-                                                ]
-                                              : [
-                                                  gWhiteColor,
-                                                  gWhiteColor,
-                                                ],
-                                        ),
-                                        borderRadius: BorderRadius.circular(10),
-                                        boxShadow: [
-                                          BoxShadow(
-                                            color: gGreyColor.withOpacity(0.3),
-                                            blurRadius: 6,
-                                            offset: const Offset(2, 4),
-                                          ),
-                                        ],
-                                      ),
-                                      child: Center(
-                                        child: Text(
-                                          category,
-                                          textAlign: TextAlign.center,
-                                          style: TextStyle(
-                                            color: selectedCategory == category
-                                                ? Colors.white
-                                                : Colors.black,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
+  // buildWebView() {
+  //   return (showShoppingLoading)
+  //       ? buildCircularIndicator()
+  //       : (shoppingList.isNotEmpty)
+  //           ? Row(
+  //               crossAxisAlignment: CrossAxisAlignment.start,
+  //               children: [
+  //                 Expanded(
+  //                   flex: 3,
+  //                   child: Container(
+  //                     margin: EdgeInsets.symmetric(
+  //                         vertical: 2.h, horizontal: 1.5.w),
+  //                     padding: EdgeInsets.symmetric(
+  //                         horizontal: 1.5.w, vertical: 2.h),
+  //                     decoration: BoxDecoration(
+  //                       color: gWhiteColor,
+  //                       borderRadius: BorderRadius.circular(20),
+  //                       boxShadow: const [
+  //                         BoxShadow(
+  //                           color: Colors.black12,
+  //                           blurRadius: 10,
+  //                           spreadRadius: 2,
+  //                         ),
+  //                       ],
+  //                     ),
+  //                     child: Column(
+  //                       crossAxisAlignment: CrossAxisAlignment.start,
+  //                       children: [
+  //                         Row(
+  //                           children: [
+  //                             Container(
+  //                               decoration: const BoxDecoration(
+  //                                 color: gWhiteColor,
+  //                                 shape: BoxShape.circle,
+  //                                 boxShadow: [
+  //                                   BoxShadow(
+  //                                     color: Colors.black12,
+  //                                     blurRadius: 10,
+  //                                     spreadRadius: 2,
+  //                                   ),
+  //                                 ],
+  //                               ),
+  //                               child: IconButton(
+  //                                 icon: Icon(
+  //                                   Icons.arrow_back_ios_new_sharp,
+  //                                   color: gBlackColor,
+  //                                   size: 2.h,
+  //                                 ),
+  //                                 onPressed: () {
+  //                                   Navigator.pop(context);
+  //                                 },
+  //                               ),
+  //                             ),
+  //                             SizedBox(width: 1.w),
+  //                             Text(
+  //                               "Shopping",
+  //                               style: TextStyle(
+  //                                   fontFamily: kFontMedium,
+  //                                   color: gBlackColor,
+  //                                   fontSize: 15.dp),
+  //                             ),
+  //                           ],
+  //                         ),
+  //                         SizedBox(height: 2.h),
+  //                         Padding(
+  //                           padding: EdgeInsets.symmetric(
+  //                               vertical: 2.h, horizontal: 1.w),
+  //                           child: Text(
+  //                             "Used For : ",
+  //                             style: TextStyle(
+  //                               fontFamily: kFontMedium,
+  //                               color: gTextColor,
+  //                               fontSize: 12.dp,
+  //                             ),
+  //                           ),
+  //                         ),
+  //                         Expanded(
+  //                           child: SingleChildScrollView(
+  //                             child: GridView.builder(
+  //                               scrollDirection: Axis.vertical,
+  //                               physics: const ScrollPhysics(),
+  //                               shrinkWrap: true,
+  //                               // padding: EdgeInsets.only(top: 4.h, left: 3.w, right: 3.w, bottom: 2.h),
+  //                               gridDelegate:
+  //                                   SliverGridDelegateWithFixedCrossAxisCount(
+  //                                 mainAxisSpacing: 20,
+  //                                 crossAxisSpacing: 30,
+  //                                 crossAxisCount: 3,
+  //                                 mainAxisExtent: 8.h,
+  //                               ),
+  //                               itemCount: shoppingList.keys.length,
+  //                               itemBuilder: (context, index) {
+  //                                 String category =
+  //                                     shoppingList.keys.elementAt(index);
+  //                                 return GestureDetector(
+  //                                   onTap: () {
+  //                                     setState(() {
+  //                                       // Update the selected category on tap
+  //                                       selectedCategory = category;
+  //                                     });
+  //                                   },
+  //                                   child: Container(
+  //                                     // padding: EdgeInsets.symmetric(
+  //                                     //     horizontal: 1.w, vertical: 1.h),
+  //                                     margin: EdgeInsets.symmetric(
+  //                                         horizontal: 0.w, vertical: 1.h),
+  //                                     decoration: BoxDecoration(
+  //                                       // color: selectedCategory == category
+  //                                       //     ? gsecondaryColor : gWhiteColor,
+  //                                       gradient: LinearGradient(
+  //                                         begin: Alignment.topLeft,
+  //                                         end: Alignment.bottomRight,
+  //                                         colors: selectedCategory == category
+  //                                             ? [
+  //                                                 gsecondaryColor
+  //                                                     .withOpacity(0.3),
+  //                                                 gsecondaryColor
+  //                                                     .withOpacity(0.5),
+  //                                               ]
+  //                                             : [
+  //                                                 gWhiteColor,
+  //                                                 gWhiteColor,
+  //                                               ],
+  //                                       ),
+  //                                       borderRadius: BorderRadius.circular(10),
+  //                                       boxShadow: [
+  //                                         BoxShadow(
+  //                                           color: gGreyColor.withOpacity(0.3),
+  //                                           blurRadius: 6,
+  //                                           offset: const Offset(2, 4),
+  //                                         ),
+  //                                       ],
+  //                                     ),
+  //                                     child: Center(
+  //                                       child: Text(
+  //                                         category,
+  //                                         textAlign: TextAlign.center,
+  //                                         style: TextStyle(
+  //                                           color: selectedCategory == category
+  //                                               ? Colors.white
+  //                                               : Colors.black,
+  //                                         ),
+  //                                       ),
+  //                                     ),
+  //                                   ),
+  //                                 );
+  //                               },
+  //                             ),
+  //                           ),
+  //                         )
+  //                       ],
+  //                     ),
+  //                   ),
+  //                 ),
+  //                 Expanded(
+  //                   flex: 4,
+  //                   child: Container(
+  //                     height: double.maxFinite,
+  //                     width: double.maxFinite,
+  //                     margin:
+  //                         EdgeInsets.only(top: 2.h, bottom: 2.h, right: 2.w),
+  //                     padding:
+  //                         EdgeInsets.symmetric(horizontal: 0.w, vertical: 0.h),
+  //                     decoration: BoxDecoration(
+  //                       color: gWhiteColor,
+  //                       borderRadius: BorderRadius.circular(20),
+  //                       boxShadow: const [
+  //                         BoxShadow(
+  //                           color: Colors.black12,
+  //                           blurRadius: 10,
+  //                           spreadRadius: 2,
+  //                         ),
+  //                       ],
+  //                     ),
+  //                     child: SingleChildScrollView(
+  //                       child: selectedCategory != null
+  //                           ? shoppingUi(shoppingList[selectedCategory]!)
+  //                           : const Center(
+  //                               child: Text('Select a category to see items'),
+  //                             ),
+  //                     ),
+  //                   ),
+  //                 ),
+  //               ],
+  //             )
+  //           : noData();
+  // }
+
+  buildNewWebView() {
+    return Scaffold(
+      backgroundColor: gBackgroundColor,
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: 1.5.w, vertical: 1.h),
+              child: buildAppBar(
+                () {
+                  Navigator.pop(context);
+                },
+                showLogo: false,
+                showChild: true,
+                child: Text(
+                  "Shopping",
+                  style: TextStyle(
+                      fontFamily: kFontMedium,
+                      color: gBlackColor,
+                      fontSize: 15.dp),
+                ),
+                // customAction: true,
+                // actions: [
+                //   ButtonWidget(
+                //     text: "All Items",
+                //     onPressed: () {
+                //       Navigator.push(
+                //         context,
+                //         MaterialPageRoute(
+                //           builder: (_) => AllShoppingListItems(
+                //             lst: lst,
+                //           ),
+                //         ),
+                //       );
+                //     },
+                //     isLoading: false,
+                //     buttonWidth: responsive.isMobile ? 15.w : 8.w,
+                //     radius: 8,
+                //   ),
+                // ],
+              ),
+            ),
+            (showShoppingLoading)
+                ? buildCircularIndicator()
+                : (shoppingList.isNotEmpty)
+                    ? Expanded(
+                        child: LayoutBuilder(
+                          builder: (context, constraints) {
+                            bool isWide = constraints.maxWidth > 700;
+
+                            return isWide
+                                ? Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      SizedBox(
+                                          width: 300, child: buildLeftPanel()),
+                                      Expanded(child: buildRightPanel()),
+                                    ],
+                                  )
+                                : Column(
+                                    children: [
+                                      SizedBox(
+                                          height: 300, child: buildLeftPanel()),
+                                      Expanded(child: buildRightPanel()),
+                                    ],
                                   );
-                                },
-                              ),
-                            ),
-                          )
-                        ],
+                          },
+                        ),
+                      )
+                    : noData(),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Color get selectedColor => newDashboardGreenButtonColor.withOpacity(0.5);
+  String searchQuery = '';
+
+  Widget buildLeftPanel() {
+    List<String> filteredCategories = shoppingList.keys
+        .where((c) => c.toLowerCase().contains(searchQuery.toLowerCase()))
+        .toList();
+
+    return Padding(
+      padding: EdgeInsets.only(left: 2.w, top: 1.h),
+      child: Column(
+        children: [
+          Padding(
+            padding: EdgeInsets.only(bottom: 2.h, right: 2.w),
+            child: TextField(
+              decoration: const InputDecoration(
+                hintText: 'Search products...',
+                prefixIcon: Icon(Icons.search),
+                border: OutlineInputBorder(),
+              ),
+              onChanged: (value) {
+                setState(() {
+                  searchQuery = value;
+                  if (filteredCategories.isNotEmpty) {
+                    selectedCategory = filteredCategories.first;
+                  }
+                });
+              },
+            ),
+          ),
+          Expanded(
+            child: ListView.builder(
+              itemCount: filteredCategories.length,
+              itemBuilder: (context, index) {
+                String category = filteredCategories[index];
+                return Container(
+                  color: selectedCategory == category
+                      ? selectedColor
+                      : gBackgroundColor,
+                  child: ListTile(
+                    selected: selectedCategory == category,
+                    title: Text(
+                      category,
+                      style: TextStyle(
+                        fontFamily: kFontMedium,
+                        fontSize: 12.dp,
+                        color: gBlackColor,
                       ),
                     ),
+                    onTap: () {
+                      setState(() {
+                        // Update the selected category on tap
+                        selectedCategory = category;
+                      });
+                    },
                   ),
-                  Expanded(
-                    flex: 4,
-                    child: Container(
-                      height: double.maxFinite,
-                      width: double.maxFinite,
-                      margin:
-                          EdgeInsets.only(top: 2.h, bottom: 2.h, right: 2.w),
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 0.w, vertical: 0.h),
-                      decoration: BoxDecoration(
-                        color: gWhiteColor,
-                        borderRadius: BorderRadius.circular(20),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Colors.black12,
-                            blurRadius: 10,
-                            spreadRadius: 2,
-                          ),
-                        ],
-                      ),
-                      child: SingleChildScrollView(
-                        child: selectedCategory != null
-                            ? shoppingUi(shoppingList[selectedCategory]!)
-                            : const Center(
-                                child: Text('Select a category to see items'),
-                              ),
-                      ),
-                    ),
-                  ),
-                ],
-              )
-            : noData();
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget buildRightPanel() {
+    return Container(
+      color: gBackgroundColor,
+      height: double.maxFinite,
+      padding: const EdgeInsets.all(24),
+      child: SingleChildScrollView(
+        child: SingleChildScrollView(
+          child: selectedCategory != null
+              ? shoppingUi(shoppingList[selectedCategory]!)
+              : const Center(
+                  child: Text('Select a category to see items'),
+                ),
+        ),
+      ),
+    );
   }
 }

@@ -206,7 +206,8 @@ class _SliderWidgetState extends State<SliderWidget> {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20),
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
               ),
               child: const Text(
                 "Book Appointment",
@@ -226,7 +227,8 @@ class _SliderWidgetState extends State<SliderWidget> {
         children: [
           Icon(icon, size: 20, color: Colors.blueAccent),
           Text(label,
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+              style:
+                  const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
           Text(subLabel, style: const TextStyle(fontSize: 12)),
         ],
       ),
@@ -264,6 +266,7 @@ class _SliderWidgetState extends State<SliderWidget> {
   }
 
   buildWebView() {
+    print("Appointment images");
     return Expanded(
       child: SingleChildScrollView(
         child: ListView.builder(
@@ -273,8 +276,8 @@ class _SliderWidgetState extends State<SliderWidget> {
           itemCount: sliderList.length,
           itemBuilder: (_, index) {
             return Container(
-              margin: EdgeInsets.symmetric(vertical: 2.h,horizontal: 1.5.w),
-              padding: EdgeInsets.symmetric(vertical: 2.h,horizontal: 1.5.w),
+              margin: EdgeInsets.symmetric(vertical: 2.h, horizontal: 1.5.w),
+              padding: EdgeInsets.symmetric(vertical: 2.h, horizontal: 1.5.w),
               decoration: BoxDecoration(
                 color: gWhiteColor,
                 borderRadius: BorderRadius.circular(10),
@@ -286,9 +289,10 @@ class _SliderWidgetState extends State<SliderWidget> {
                   ),
                 ],
               ),
-              child: ClipRRect(borderRadius: BorderRadius.circular(10),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(10),
                 child: Image(
-                  image: NetworkImage(
+                  image: AssetImage(
                     sliderList[index],
                   ),
                 ),

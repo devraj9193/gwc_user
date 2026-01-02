@@ -33,22 +33,22 @@ class PrepratoryMealModel {
       });
 
       data!.forEach((key, value) {
-        print("$key -- $value");
+        // print("$key -- $value");
       });
     }
 
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data =  Map<String, dynamic>();
-    data['status'] = this.status;
-    data['errorCode'] = this.errorCode;
-    data['key'] = this.key;
-    data['current_day'] = this.currentDay;
-    data['is_prep_completed'] = this.isPrepCompleted;
-    data['days'] = this.days;
-    data['note'] = this.note;
-    data['do_dont'] = this.dosDontPdfLink;
+    final Map<String, dynamic> data =  <String, dynamic>{};
+    data['status'] = status;
+    data['errorCode'] = errorCode;
+    data['key'] = key;
+    data['current_day'] = currentDay;
+    data['is_prep_completed'] = isPrepCompleted;
+    data['days'] = days;
+    data['note'] = note;
+    data['do_dont'] = dosDontPdfLink;
     if (this.data != null) {
       data['data'] = this.data!;
     }
@@ -66,7 +66,7 @@ class SubItems{
   });
 
   SubItems.fromJson(Map<String, dynamic> json) {
-    if(json != null && json.isNotEmpty){
+    if(json.isNotEmpty){
       subItems = {};
       json.forEach((key, value) {
         subItems!.putIfAbsent(key, () => List.from(value).map((element) => MealSlot.fromJson(element)).toList());

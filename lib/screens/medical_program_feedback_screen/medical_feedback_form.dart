@@ -14,6 +14,7 @@ once medical feedback submitetd we r showing card screen instead of finafeedback
 
 import 'package:flutter/material.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
+import 'package:gwc_customer_web/screens/medical_program_feedback_screen/program_feedback_form.dart';
 import 'package:gwc_customer_web/widgets/button_widget.dart';
 import 'package:http/http.dart' as http;
 import '../../model/chief_qa_model/get_chief_qa_list_model.dart';
@@ -42,6 +43,9 @@ class _MedicalFeedbackFormState extends State<MedicalFeedbackForm> {
   final formKey = GlobalKey<FormState>();
 
   TextEditingController resolvedController = TextEditingController();
+  TextEditingController otherMealPreferenceController = TextEditingController();
+  TextEditingController otherHungerPatternController = TextEditingController();
+  TextEditingController otherBowelPatternController = TextEditingController();
   TextEditingController unResolvedController = TextEditingController();
 
   String mealPreferences = "";
@@ -345,6 +349,9 @@ class _MedicalFeedbackFormState extends State<MedicalFeedbackForm> {
                         resolvedController.text.toString(),
                         unResolvedController.text.toString(),
                         mealPreferences.toString(),
+                        otherMealPreferenceController.text.toString(),
+                          otherHungerPatternController.text.toString(),
+                        otherBowelPatternController.text.toString(),
                         hungerPattern.toString(),
                         bowelPattern.toString(),
                         lifestyleHabits.toString(),
@@ -432,335 +439,619 @@ class _MedicalFeedbackFormState extends State<MedicalFeedbackForm> {
     );
   }
 
-  mealPreferencesRadioButton() {
+  final List<String> mealOptions = [
+    "To eat something sweet with in 2 hrs of having food.",
+    "To have something bitter or astringent with in an hour of having food",
+    "To have some hot drink with an hour of having food.",
+    "Other:"
+  ];
+
+  bool isOtherSelected = false;
+
+  Widget mealPreferencesRadioButton() {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 3.w),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          GestureDetector(
-            onTap: () {
-              setState(() {
-                mealPreferences =
-                    "To eat something sweet with in 2 hrs of having food.";
-              });
-            },
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(
-                  width: 10,
-                  child: Radio(
-                    value:
-                        "To eat something sweet with in 2 hrs of having food.",
-                    groupValue: mealPreferences,
-                    onChanged: (value) {
-                      setState(() {
-                        mealPreferences = value as String;
-                      });
-                    },
-                    activeColor: eUser().kRadioButtonColor,
+          ...mealOptions.map((option) {
+            return GestureDetector(
+              onTap: () {
+                setState(() {
+                  isOtherSelected = option == "Other:";
+                  mealPreferences = option;
+                });
+              },
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    width: 10,
+                    child: Radio(
+                      value: option,
+                      groupValue: isOtherSelected ? "Other:" : mealPreferences,
+                      onChanged: (value) {
+                        setState(() {
+                          isOtherSelected = value == "Other:";
+                          mealPreferences = value as String;
+                        });
+                      },
+                      activeColor: eUser().kRadioButtonColor,
+                    ),
                   ),
+                  SizedBox(width: 3.w),
+                  Expanded(child: buildButtonText(option, isOtherSelected ? "Other:" : mealPreferences)),
+                ],
+              ),
+            );
+          }).toList(),
+          if (isOtherSelected)
+            Container(
+              height: 7.h,
+              margin: EdgeInsets.symmetric(vertical: 1.h),
+              padding: EdgeInsets.symmetric(horizontal: 3.w,vertical: 0.h),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(5),
+                border:
+                Border.all(color: Colors.grey.withOpacity(0.3), width: 1),
+              ),
+              child: Center(
+                child: TextFormField(
+                  maxLines: null, // Set this
+                  textCapitalization: TextCapitalization.sentences,
+                  controller: otherMealPreferenceController,
+                  cursorColor: kPrimaryColor,
+                  validator: (value) {
+                    if (value!.isEmpty) {
+                      return 'Please enter Your Answer';
+                    } else if (value.length < 2) {
+                      return emptyStringMsg;
+                    } else {
+                      return null;
+                    }
+                  },
+                  decoration: InputDecoration(
+                    hintText: "Your Answer",
+                    border: InputBorder.none,
+                    hintStyle: TextStyle(
+                      fontFamily: eUser().userTextFieldHintFont,
+                      color: eUser().userTextFieldHintColor,
+                      fontSize: eUser().userTextFieldHintFontSize,
+                    ),
+                  ),
+                  textInputAction: TextInputAction.none,
+                  textAlign: TextAlign.start,
+                  keyboardType: TextInputType.multiline,
                 ),
-                SizedBox(width: 3.w),
-                Expanded(
-                  child: buildButtonText(
-                      "To eat something sweet with in 2 hrs of having food.",
-                      mealPreferences),
-                )
-              ],
+              ),
             ),
-          ),
-          GestureDetector(
-            onTap: () {
-              setState(() {
-                mealPreferences =
-                    "To have something bitter or astringent with in an hour of having food";
-              });
-            },
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(
-                  width: 10,
-                  child: Radio(
-                    value:
-                        "To have something bitter or astringent with in an hour of having food",
-                    groupValue: mealPreferences,
-                    onChanged: (value) {
-                      setState(() {
-                        mealPreferences = value as String;
-                      });
-                    },
-                    activeColor: eUser().kRadioButtonColor,
+        ],
+      ),
+    );
+  }
+
+  final List<String> hungerOptions = [
+    "Intense, however tend to eat small or large portions which differs. Also tend to eat frequently like every 2hrs than eat large meals.",
+    "Intense and prefer to eat large meals when i eat. The gaps between meals may be long or short",
+    "Not so intense. Tend to eat small portions when hungry. I am fine with long, unpredictable gaps between my meals.",
+    "Other:"
+  ];
+
+  bool isHungerOther = false;
+
+  Widget hungerPatternRadioButton() {
+    return Padding(
+      padding: EdgeInsets.symmetric(horizontal: 3.w),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          ...hungerOptions.map((option) {
+            return GestureDetector(
+              onTap: () {
+                setState(() {
+                  isHungerOther = option == "Other:";
+                  hungerPattern = option;
+                });
+              },
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    width: 10,
+                    child: Radio(
+                      value: option,
+                      groupValue: isHungerOther ? "Other:" : hungerPattern,
+                      onChanged: (value) {
+                        setState(() {
+                          isHungerOther = value == "Other:";
+                          hungerPattern = value as String;
+                        });
+                      },
+                      activeColor: eUser().kRadioButtonColor,
+                    ),
                   ),
-                ),
-                SizedBox(width: 3.w),
-                Expanded(
+                  SizedBox(width: 3.w),
+                  Expanded(
                     child: buildButtonText(
-                        "To have something bitter or astringent with in an hour of having food",
-                        mealPreferences))
-              ],
-            ),
-          ),
-          GestureDetector(
-            onTap: () {
-              setState(() {
-                mealPreferences =
-                    "To have some hot drink with an hour of having food.";
-              });
-            },
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(
-                  width: 10,
-                  // height: 10,
-                  child: Radio(
-                    value:
-                        "To have some hot drink with an hour of having food.",
-                    groupValue: mealPreferences,
-                    onChanged: (value) {
-                      setState(() {
-                        mealPreferences = value as String;
-                      });
-                    },
-                    activeColor: eUser().kRadioButtonColor,
+                        option, isHungerOther ? "Other:" : hungerPattern),
+                  )
+                ],
+              ),
+            );
+          }).toList(),
+
+          if (isHungerOther)
+            Container(
+              height: 7.h,
+              margin: EdgeInsets.symmetric(vertical: 1.h),
+              padding: EdgeInsets.symmetric(horizontal: 3.w,vertical: 0.h),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(5),
+                border:
+                Border.all(color: Colors.grey.withOpacity(0.3), width: 1),
+              ),
+              child: Center(
+                child: TextFormField(
+                  maxLines: null, // Set this
+                  textCapitalization: TextCapitalization.sentences,
+                  controller: otherHungerPatternController,
+                  cursorColor: kPrimaryColor,
+                  validator: (value) {
+                    if (value!.isEmpty) {
+                      return 'Please enter Your Answer';
+                    } else if (value.length < 2) {
+                      return emptyStringMsg;
+                    } else {
+                      return null;
+                    }
+                  },
+                  decoration: InputDecoration(
+                    hintText: "Your Answer",
+                    border: InputBorder.none,
+                    hintStyle: TextStyle(
+                      fontFamily: eUser().userTextFieldHintFont,
+                      color: eUser().userTextFieldHintColor,
+                      fontSize: eUser().userTextFieldHintFontSize,
+                    ),
                   ),
+                  textInputAction: TextInputAction.none,
+                  textAlign: TextAlign.start,
+                  keyboardType: TextInputType.multiline,
                 ),
-                SizedBox(width: 3.w),
-                Expanded(
-                  child: buildButtonText(
-                      "To have some hot drink with an hour of having food.",
-                      mealPreferences),
-                )
-              ],
+              ),
             ),
-          ),
         ],
       ),
     );
   }
 
-  hungerPatternRadioButton() {
+  final List<String> bowelOptions = [
+    "I either have lax with watery stools or am constipated with dry stools",
+    "I have lax with well formed or watery stools",
+    "I am usually constipated with either well formed stools or hard stools",
+    "Other:"
+  ];
+
+  bool isBowelOther = false;
+
+  Widget bowelPatternRadioButton() {
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 3.w),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          GestureDetector(
-            onTap: () {
-              setState(() {
-                hungerPattern =
-                    "Intense, however tend to eat small or large portions which differs. Also tend to eat frequently like every 2hrs than eat large meals.";
-              });
-            },
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(
-                  width: 10,
-                  child: Radio(
-                    value:
-                        "Intense, however tend to eat small or large portions which differs. Also tend to eat frequently like every 2hrs than eat large meals.",
-                    groupValue: hungerPattern,
-                    onChanged: (value) {
-                      setState(() {
-                        hungerPattern = value as String;
-                      });
-                    },
-                    activeColor: eUser().kRadioButtonColor,
+          ...bowelOptions.map((option) {
+            return GestureDetector(
+              onTap: () {
+                setState(() {
+                  isBowelOther = option == "Other:";
+                  bowelPattern = option;
+                });
+              },
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  SizedBox(
+                    width: 10,
+                    child: Radio(
+                      value: option,
+                      groupValue: isBowelOther ? "Other:" : bowelPattern,
+                      onChanged: (value) {
+                        setState(() {
+                          isBowelOther = value == "Other:";
+                          bowelPattern = value as String;
+                        });
+                      },
+                      activeColor: eUser().kRadioButtonColor,
+                    ),
                   ),
-                ),
-                SizedBox(width: 3.w),
-                Expanded(
-                  child: buildButtonText(
-                      "Intense, however tend to eat small or large portions which differs. Also tend to eat frequently like every 2hrs than eat large meals.",
-                      hungerPattern),
-                )
-              ],
-            ),
-          ),
-          GestureDetector(
-            onTap: () {
-              setState(() {
-                hungerPattern =
-                    "Intense and prefer to eat large meals when i eat. The gaps between meals may be long or short";
-              });
-            },
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(
-                  width: 10,
-                  child: Radio(
-                    value:
-                        "Intense and prefer to eat large meals when i eat. The gaps between meals may be long or short",
-                    groupValue: hungerPattern,
-                    onChanged: (value) {
-                      setState(() {
-                        hungerPattern = value as String;
-                      });
-                    },
-                    activeColor: eUser().kRadioButtonColor,
+                  SizedBox(width: 3.w),
+                  Expanded(
+                    child: buildButtonText(
+                        option, isBowelOther ? "Other:" : bowelPattern),
+                  )
+                ],
+              ),
+            );
+          }).toList(),
+
+          if (isBowelOther)
+            Container(
+              height: 7.h,
+              margin: EdgeInsets.symmetric(vertical: 1.h),
+              padding: EdgeInsets.symmetric(horizontal: 3.w,vertical: 0.h),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(5),
+                border:
+                Border.all(color: Colors.grey.withOpacity(0.3), width: 1),
+              ),
+              child: Center(
+                child: TextFormField(
+                  maxLines: null, // Set this
+                  textCapitalization: TextCapitalization.sentences,
+                  controller: otherBowelPatternController,
+                  cursorColor: kPrimaryColor,
+                  validator: (value) {
+                    if (value!.isEmpty) {
+                      return 'Please enter Your Answer';
+                    } else if (value.length < 2) {
+                      return emptyStringMsg;
+                    } else {
+                      return null;
+                    }
+                  },
+                  decoration: InputDecoration(
+                    hintText: "Your Answer",
+                    border: InputBorder.none,
+                    hintStyle: TextStyle(
+                      fontFamily: eUser().userTextFieldHintFont,
+                      color: eUser().userTextFieldHintColor,
+                      fontSize: eUser().userTextFieldHintFontSize,
+                    ),
                   ),
+                  textInputAction: TextInputAction.none,
+                  textAlign: TextAlign.start,
+                  keyboardType: TextInputType.multiline,
                 ),
-                SizedBox(width: 3.w),
-                Expanded(
-                  child: buildButtonText(
-                      "Intense and prefer to eat large meals when i eat. The gaps between meals may be long or short",
-                      hungerPattern),
-                )
-              ],
+              ),
             ),
-          ),
-          GestureDetector(
-            onTap: () {
-              setState(() {
-                hungerPattern =
-                    "Not so intense. Tend to eat small portions when hungry. I am fine with long, unpredictable gaps between my meals.";
-              });
-            },
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(
-                  width: 10,
-                  // height: 10,
-                  child: Radio(
-                    value:
-                        "Not so intense. Tend to eat small portions when hungry. I am fine with long, unpredictable gaps between my meals.",
-                    groupValue: hungerPattern,
-                    onChanged: (value) {
-                      setState(() {
-                        hungerPattern = value as String;
-                      });
-                    },
-                    activeColor: eUser().kRadioButtonColor,
-                  ),
-                ),
-                SizedBox(width: 3.w),
-                Expanded(
-                  child: buildButtonText(
-                      "Not so intense. Tend to eat small portions when hungry. I am fine with long, unpredictable gaps between my meals.",
-                      hungerPattern),
-                )
-              ],
-            ),
-          ),
         ],
       ),
     );
   }
 
-  bowelPatternRadioButton() {
-    return Padding(
-      padding: EdgeInsets.symmetric(horizontal: 3.w),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          GestureDetector(
-            onTap: () {
-              setState(() {
-                bowelPattern =
-                    "I either have lax with watery stools or am constipated with dry stools";
-              });
-            },
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(
-                  width: 10,
-                  child: Radio(
-                    value:
-                        "I either have lax with watery stools or am constipated with dry stools",
-                    groupValue: bowelPattern,
-                    onChanged: (value) {
-                      setState(() {
-                        bowelPattern = value as String;
-                      });
-                    },
-                    activeColor: eUser().kRadioButtonColor,
-                  ),
-                ),
-                SizedBox(width: 3.w),
-                Expanded(
-                  child: buildButtonText(
-                      "I either have lax with watery stools or am constipated with dry stools",
-                      bowelPattern),
-                )
-              ],
-            ),
-          ),
-          GestureDetector(
-            onTap: () {
-              setState(() {
-                bowelPattern = "I have lax with well formed or watery stools";
-              });
-            },
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(
-                  width: 10,
-                  child: Radio(
-                    value: "I have lax with well formed or watery stools",
-                    groupValue: bowelPattern,
-                    onChanged: (value) {
-                      setState(() {
-                        bowelPattern = value as String;
-                      });
-                    },
-                    activeColor: eUser().kRadioButtonColor,
-                  ),
-                ),
-                SizedBox(width: 3.w),
-                Expanded(
-                  child: buildButtonText(
-                      "I have lax with well formed or watery stools",
-                      bowelPattern),
-                )
-              ],
-            ),
-          ),
-          GestureDetector(
-            onTap: () {
-              setState(() {
-                bowelPattern =
-                    "I am usually constipated with either well formed stools or hard stools";
-              });
-            },
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SizedBox(
-                  width: 10,
-                  // height: 10,
-                  child: Radio(
-                    value:
-                        "I am usually constipated with either well formed stools or hard stools",
-                    groupValue: bowelPattern,
-                    onChanged: (value) {
-                      setState(() {
-                        bowelPattern = value as String;
-                      });
-                    },
-                    activeColor: eUser().kRadioButtonColor,
-                  ),
-                ),
-                SizedBox(width: 3.w),
-                Expanded(
-                  child: buildButtonText(
-                      "I am usually constipated with either well formed stools or hard stools",
-                      bowelPattern),
-                )
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  // mealPreferencesRadioButton() {
+  //   return Padding(
+  //     padding: EdgeInsets.symmetric(horizontal: 3.w),
+  //     child: Column(
+  //       crossAxisAlignment: CrossAxisAlignment.start,
+  //       children: [
+  //         GestureDetector(
+  //           onTap: () {
+  //             setState(() {
+  //               mealPreferences =
+  //                   "To eat something sweet with in 2 hrs of having food.";
+  //             });
+  //           },
+  //           child: Row(
+  //             mainAxisSize: MainAxisSize.min,
+  //             children: [
+  //               SizedBox(
+  //                 width: 10,
+  //                 child: Radio(
+  //                   value:
+  //                       "To eat something sweet with in 2 hrs of having food.",
+  //                   groupValue: mealPreferences,
+  //                   onChanged: (value) {
+  //                     setState(() {
+  //                       mealPreferences = value as String;
+  //                     });
+  //                   },
+  //                   activeColor: eUser().kRadioButtonColor,
+  //                 ),
+  //               ),
+  //               SizedBox(width: 3.w),
+  //               Expanded(
+  //                 child: buildButtonText(
+  //                     "To eat something sweet with in 2 hrs of having food.",
+  //                     mealPreferences),
+  //               )
+  //             ],
+  //           ),
+  //         ),
+  //         GestureDetector(
+  //           onTap: () {
+  //             setState(() {
+  //               mealPreferences =
+  //                   "To have something bitter or astringent with in an hour of having food";
+  //             });
+  //           },
+  //           child: Row(
+  //             mainAxisSize: MainAxisSize.min,
+  //             children: [
+  //               SizedBox(
+  //                 width: 10,
+  //                 child: Radio(
+  //                   value:
+  //                       "To have something bitter or astringent with in an hour of having food",
+  //                   groupValue: mealPreferences,
+  //                   onChanged: (value) {
+  //                     setState(() {
+  //                       mealPreferences = value as String;
+  //                     });
+  //                   },
+  //                   activeColor: eUser().kRadioButtonColor,
+  //                 ),
+  //               ),
+  //               SizedBox(width: 3.w),
+  //               Expanded(
+  //                   child: buildButtonText(
+  //                       "To have something bitter or astringent with in an hour of having food",
+  //                       mealPreferences))
+  //             ],
+  //           ),
+  //         ),
+  //         GestureDetector(
+  //           onTap: () {
+  //             setState(() {
+  //               mealPreferences =
+  //                   "To have some hot drink with an hour of having food.";
+  //             });
+  //           },
+  //           child: Row(
+  //             mainAxisSize: MainAxisSize.min,
+  //             children: [
+  //               SizedBox(
+  //                 width: 10,
+  //                 // height: 10,
+  //                 child: Radio(
+  //                   value:
+  //                       "To have some hot drink with an hour of having food.",
+  //                   groupValue: mealPreferences,
+  //                   onChanged: (value) {
+  //                     setState(() {
+  //                       mealPreferences = value as String;
+  //                     });
+  //                   },
+  //                   activeColor: eUser().kRadioButtonColor,
+  //                 ),
+  //               ),
+  //               SizedBox(width: 3.w),
+  //               Expanded(
+  //                 child: buildButtonText(
+  //                     "To have some hot drink with an hour of having food.",
+  //                     mealPreferences),
+  //               )
+  //             ],
+  //           ),
+  //         ),
+  //       ],
+  //     ),
+  //   );
+  // }
+
+  // hungerPatternRadioButton() {
+  //   return Padding(
+  //     padding: EdgeInsets.symmetric(horizontal: 3.w),
+  //     child: Column(
+  //       crossAxisAlignment: CrossAxisAlignment.start,
+  //       children: [
+  //         GestureDetector(
+  //           onTap: () {
+  //             setState(() {
+  //               hungerPattern =
+  //                   "Intense, however tend to eat small or large portions which differs. Also tend to eat frequently like every 2hrs than eat large meals.";
+  //             });
+  //           },
+  //           child: Row(
+  //             mainAxisSize: MainAxisSize.min,
+  //             children: [
+  //               SizedBox(
+  //                 width: 10,
+  //                 child: Radio(
+  //                   value:
+  //                       "Intense, however tend to eat small or large portions which differs. Also tend to eat frequently like every 2hrs than eat large meals.",
+  //                   groupValue: hungerPattern,
+  //                   onChanged: (value) {
+  //                     setState(() {
+  //                       hungerPattern = value as String;
+  //                     });
+  //                   },
+  //                   activeColor: eUser().kRadioButtonColor,
+  //                 ),
+  //               ),
+  //               SizedBox(width: 3.w),
+  //               Expanded(
+  //                 child: buildButtonText(
+  //                     "Intense, however tend to eat small or large portions which differs. Also tend to eat frequently like every 2hrs than eat large meals.",
+  //                     hungerPattern),
+  //               )
+  //             ],
+  //           ),
+  //         ),
+  //         GestureDetector(
+  //           onTap: () {
+  //             setState(() {
+  //               hungerPattern =
+  //                   "Intense and prefer to eat large meals when i eat. The gaps between meals may be long or short";
+  //             });
+  //           },
+  //           child: Row(
+  //             mainAxisSize: MainAxisSize.min,
+  //             children: [
+  //               SizedBox(
+  //                 width: 10,
+  //                 child: Radio(
+  //                   value:
+  //                       "Intense and prefer to eat large meals when i eat. The gaps between meals may be long or short",
+  //                   groupValue: hungerPattern,
+  //                   onChanged: (value) {
+  //                     setState(() {
+  //                       hungerPattern = value as String;
+  //                     });
+  //                   },
+  //                   activeColor: eUser().kRadioButtonColor,
+  //                 ),
+  //               ),
+  //               SizedBox(width: 3.w),
+  //               Expanded(
+  //                 child: buildButtonText(
+  //                     "Intense and prefer to eat large meals when i eat. The gaps between meals may be long or short",
+  //                     hungerPattern),
+  //               )
+  //             ],
+  //           ),
+  //         ),
+  //         GestureDetector(
+  //           onTap: () {
+  //             setState(() {
+  //               hungerPattern =
+  //                   "Not so intense. Tend to eat small portions when hungry. I am fine with long, unpredictable gaps between my meals.";
+  //             });
+  //           },
+  //           child: Row(
+  //             mainAxisSize: MainAxisSize.min,
+  //             children: [
+  //               SizedBox(
+  //                 width: 10,
+  //                 // height: 10,
+  //                 child: Radio(
+  //                   value:
+  //                       "Not so intense. Tend to eat small portions when hungry. I am fine with long, unpredictable gaps between my meals.",
+  //                   groupValue: hungerPattern,
+  //                   onChanged: (value) {
+  //                     setState(() {
+  //                       hungerPattern = value as String;
+  //                     });
+  //                   },
+  //                   activeColor: eUser().kRadioButtonColor,
+  //                 ),
+  //               ),
+  //               SizedBox(width: 3.w),
+  //               Expanded(
+  //                 child: buildButtonText(
+  //                     "Not so intense. Tend to eat small portions when hungry. I am fine with long, unpredictable gaps between my meals.",
+  //                     hungerPattern),
+  //               )
+  //             ],
+  //           ),
+  //         ),
+  //       ],
+  //     ),
+  //   );
+  // }
+
+  // bowelPatternRadioButton() {
+  //   return Padding(
+  //     padding: EdgeInsets.symmetric(horizontal: 3.w),
+  //     child: Column(
+  //       crossAxisAlignment: CrossAxisAlignment.start,
+  //       children: [
+  //         GestureDetector(
+  //           onTap: () {
+  //             setState(() {
+  //               bowelPattern =
+  //                   "I either have lax with watery stools or am constipated with dry stools";
+  //             });
+  //           },
+  //           child: Row(
+  //             mainAxisSize: MainAxisSize.min,
+  //             children: [
+  //               SizedBox(
+  //                 width: 10,
+  //                 child: Radio(
+  //                   value:
+  //                       "I either have lax with watery stools or am constipated with dry stools",
+  //                   groupValue: bowelPattern,
+  //                   onChanged: (value) {
+  //                     setState(() {
+  //                       bowelPattern = value as String;
+  //                     });
+  //                   },
+  //                   activeColor: eUser().kRadioButtonColor,
+  //                 ),
+  //               ),
+  //               SizedBox(width: 3.w),
+  //               Expanded(
+  //                 child: buildButtonText(
+  //                     "I either have lax with watery stools or am constipated with dry stools",
+  //                     bowelPattern),
+  //               )
+  //             ],
+  //           ),
+  //         ),
+  //         GestureDetector(
+  //           onTap: () {
+  //             setState(() {
+  //               bowelPattern = "I have lax with well formed or watery stools";
+  //             });
+  //           },
+  //           child: Row(
+  //             mainAxisSize: MainAxisSize.min,
+  //             children: [
+  //               SizedBox(
+  //                 width: 10,
+  //                 child: Radio(
+  //                   value: "I have lax with well formed or watery stools",
+  //                   groupValue: bowelPattern,
+  //                   onChanged: (value) {
+  //                     setState(() {
+  //                       bowelPattern = value as String;
+  //                     });
+  //                   },
+  //                   activeColor: eUser().kRadioButtonColor,
+  //                 ),
+  //               ),
+  //               SizedBox(width: 3.w),
+  //               Expanded(
+  //                 child: buildButtonText(
+  //                     "I have lax with well formed or watery stools",
+  //                     bowelPattern),
+  //               )
+  //             ],
+  //           ),
+  //         ),
+  //         GestureDetector(
+  //           onTap: () {
+  //             setState(() {
+  //               bowelPattern =
+  //                   "I am usually constipated with either well formed stools or hard stools";
+  //             });
+  //           },
+  //           child: Row(
+  //             mainAxisSize: MainAxisSize.min,
+  //             children: [
+  //               SizedBox(
+  //                 width: 10,
+  //                 // height: 10,
+  //                 child: Radio(
+  //                   value:
+  //                       "I am usually constipated with either well formed stools or hard stools",
+  //                   groupValue: bowelPattern,
+  //                   onChanged: (value) {
+  //                     setState(() {
+  //                       bowelPattern = value as String;
+  //                     });
+  //                   },
+  //                   activeColor: eUser().kRadioButtonColor,
+  //                 ),
+  //               ),
+  //               SizedBox(width: 3.w),
+  //               Expanded(
+  //                 child: buildButtonText(
+  //                     "I am usually constipated with either well formed stools or hard stools",
+  //                     bowelPattern),
+  //               )
+  //             ],
+  //           ),
+  //         ),
+  //       ],
+  //     ),
+  //   );
+  // }
 
   lifeHabitsRadioButton() {
     return Padding(
@@ -845,6 +1136,9 @@ class _MedicalFeedbackFormState extends State<MedicalFeedbackForm> {
     String resolvedDigestiveIssue,
     String unresolvedDigestiveIssue,
     String mealPreferences,
+    String otherMealPref,
+    String otherHunger,
+    String otherBowel,
     String hungerPattern,
     String bowelPattern,
     String lifestyleHabits,
@@ -855,9 +1149,9 @@ class _MedicalFeedbackFormState extends State<MedicalFeedbackForm> {
     final res = await medicalFeedbackService?.submitMedicalFeedbackService(
       resolvedDigestiveIssue: resolvedDigestiveIssue,
       unresolvedDigestiveIssue: unresolvedDigestiveIssue,
-      mealPreferences: mealPreferences,
-      hungerPattern: hungerPattern,
-      bowelPattern: bowelPattern,
+      mealPreferences: "$mealPreferences $otherMealPref",
+      hungerPattern: "$hungerPattern $otherHunger",
+      bowelPattern: "$bowelPattern $otherBowel",
       lifestyleHabits: lifestyleHabits,
     );
 
@@ -882,7 +1176,7 @@ class _MedicalFeedbackFormState extends State<MedicalFeedbackForm> {
 
       Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(
-              builder: (context) => const TCardPage(
+              builder: (context) => const ProgramFeedbackForm(
                     programContinuesdStatus: 1,
                   )),
           (route) => route.isFirst);

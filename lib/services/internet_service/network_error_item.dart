@@ -22,7 +22,7 @@ class _NetworkErrorItemState extends State<NetworkErrorItem> {
   getConnectivity() {
     subscription = Connectivity().onConnectivityChanged.listen(
           (ConnectivityResult result) async {
-        isDeviceConnected = await InternetConnectionChecker().hasConnection;
+        // isDeviceConnected = await InternetConnectionChecker().hasConnection;
         print("Internet : $isDeviceConnected");
         if (!isDeviceConnected && isAlertSet == false) {
           Get.to(() => const NetworkErrorItem());
@@ -84,8 +84,8 @@ class _NetworkErrorItemState extends State<NetworkErrorItem> {
               onTap: () async {
                 Navigator.pop(context, 'Cancel');
                 setState(() => isAlertSet = false);
-                isDeviceConnected =
-                await InternetConnectionChecker().hasConnection;
+                // isDeviceConnected =
+                // await InternetConnectionChecker().hasConnection;
                 if (!isDeviceConnected && isAlertSet == false) {
                   Get.to(() => const NetworkErrorItem());
                   setState(() => isAlertSet = true);

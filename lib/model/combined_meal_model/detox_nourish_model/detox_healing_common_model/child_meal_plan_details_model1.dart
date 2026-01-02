@@ -1,7 +1,4 @@
-
-
-
-import '../../../prepratory_meal_model/prep_meal_model.dart';
+import '../../flavours_model.dart';
 import '../../meal_slot_model.dart';
 
 class ChildMealPlanDetailsModel1 {
@@ -24,6 +21,7 @@ class ChildMealPlanDetailsModel1 {
   List<Variation>? variation;
   List<Faq>? faq;
   String? cookingTime;
+  List<Flavours>? flavours;
 
   ChildMealPlanDetailsModel1(
       {this.type,
@@ -44,78 +42,88 @@ class ChildMealPlanDetailsModel1 {
         this.ingredient,
         this.variation,
         this.faq,
-        this.cookingTime,
+        this.cookingTime,this.flavours,
       });
 
   ChildMealPlanDetailsModel1.fromJson(Map<String, dynamic> json) {
-    print("ChildMealPlanDetailsModel1.fromJson");
+    // print("ChildMealPlanDetailsModel1.fromJson");
     type = json['type'] ?? '';
-    mealTime = json['meal_time'].toString() ?? '';
+    mealTime = json['meal_time'].toString();
     itemId = json['item_id'] ?? '';
-    name = json['name'].toString() ?? '';
-    mealTypeName = json['meal_type_name'].toString() ?? '';
-    mealWeight = json['meal_weight'].toString() ?? '';
-    weightType = json['weight_type'].toString() ?? '';
-    url = json['url'].toString() ?? '';
-    recipeVideoUrl = json['recipe_video_url'].toString() ?? '';
-    status = json['status'].toString() ?? '';
+    name = json['name'].toString();
+    mealTypeName = json['meal_type_name'].toString();
+    mealWeight = json['meal_weight'].toString();
+    weightType = json['weight_type'].toString();
+    url = json['url'].toString();
+    recipeVideoUrl = json['recipe_video_url'].toString();
+    status = json['status'].toString();
     subTitle = json['subtitle'] ?? '';
-    itemImage = json['item_photo'].toString() ?? '';
-    benefits = json['benefits'].toString() ?? '';
+    itemImage = json['item_photo'].toString();
+    benefits = json['benefits'].toString();
     howToStore = json['how_to_store'].toString();
     howToPrepare = json['how_to_prepare'].toString();
     if (json['ingredient'] != null) {
       ingredient = <Ingredient>[];
       json['ingredient'].forEach((v) {
-        ingredient!.add(new Ingredient.fromJson(v));
+        ingredient!.add(Ingredient.fromJson(v));
       });
     }
     if (json['variation'] != null) {
       variation = <Variation>[];
       json['variation'].forEach((v) {
-        variation!.add(new Variation.fromJson(v));
+        variation!.add(Variation.fromJson(v));
       });
     }
     if (json['faq'] != null) {
       faq = <Faq>[];
       json['faq'].forEach((v) {
-        faq!.add(new Faq.fromJson(v));
+        faq!.add(Faq.fromJson(v));
       });
     }
     cookingTime = json['cooking_time'].toString();
+    if (json['flavours'] != null) {
+      flavours = <Flavours>[];
+      json['flavours'].forEach((v) {
+        flavours!.add(Flavours.fromJson(v));
+      });
+    }
   }
 
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['type'] = this.type;
-    data['meal_time'] = this.mealTime;
-    data['item_id'] = this.itemId;
-    data['name'] = this.name;
-    data['meal_type_name'] = this.mealTypeName;
-    data['meal_weight'] = this.mealWeight;
-    data['weight_type'] = this.weightType;
-    data['url'] = this.url;
-    data['recipe_video_url'] = this.recipeVideoUrl;
-    data['status'] = this.status;
-    data['subtitle'] = this.subTitle;
-    data['item_photo'] = this.itemImage;
-    data['benefits'] = this.benefits;
-    data['how_to_store'] = this.howToStore;
-    data['how_to_prepare'] = this.howToPrepare;
-    if (this.ingredient != null) {
-      data['ingredient'] = this.ingredient!.map((v) => v.toJson()).toList();
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['type'] = type;
+    data['meal_time'] = mealTime;
+    data['item_id'] = itemId;
+    data['name'] = name;
+    data['meal_type_name'] = mealTypeName;
+    data['meal_weight'] = mealWeight;
+    data['weight_type'] = weightType;
+    data['url'] = url;
+    data['recipe_video_url'] = recipeVideoUrl;
+    data['status'] = status;
+    data['subtitle'] = subTitle;
+    data['item_photo'] = itemImage;
+    data['benefits'] = benefits;
+    data['how_to_store'] = howToStore;
+    data['how_to_prepare'] = howToPrepare;
+    if (ingredient != null) {
+      data['ingredient'] = ingredient!.map((v) => v.toJson()).toList();
     }
-    if (this.variation != null) {
-      data['variation'] = this.variation!.map((v) => v.toJson()).toList();
+    if (variation != null) {
+      data['variation'] = variation!.map((v) => v.toJson()).toList();
     }
-    if (this.faq != null) {
-      data['faq'] = this.faq!.map((v) => v.toJson()).toList();
+    if (faq != null) {
+      data['faq'] = faq!.map((v) => v.toJson()).toList();
     }
-    data['cooking_time'] = this.cookingTime;
+    data['cooking_time'] = cookingTime;
+    if (flavours != null) {
+      data['flavours'] = flavours!.map((v) => v.toJson()).toList();
+    }
     return data;
   }
 }
+
 //
 // class Ingredient {
 //   String? ingredientName;

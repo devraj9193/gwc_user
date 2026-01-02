@@ -5,7 +5,8 @@
 import 'dart:convert';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_sizer/flutter_sizer.dart';import '../../../model/evaluation_from_models/evaluation_model_format2.dart';
+import 'package:flutter_sizer/flutter_sizer.dart';
+import '../../../model/evaluation_from_models/evaluation_model_format2.dart';
 import '../../../utils/app_config.dart';
 import '../../model/dashboard_model/report_upload_model/report_upload_model.dart';
 import '../../model/error_model.dart';
@@ -190,10 +191,10 @@ class _PersonalDetailsScreenState2 extends State<PersonalDetailsScreen2> {
     return Container(
       decoration: BoxDecoration(
         image: DecorationImage(
-            image: AssetImage("assets/images/eval_bg.png"),
-            fit: BoxFit.fitWidth,
-            colorFilter:
-                const ColorFilter.mode(kPrimaryColor, BlendMode.lighten),),
+          image: AssetImage("assets/images/eval_bg.png"),
+          fit: BoxFit.fitWidth,
+          colorFilter: const ColorFilter.mode(kPrimaryColor, BlendMode.lighten),
+        ),
       ),
       child: SafeArea(
         child: Scaffold(
@@ -205,9 +206,10 @@ class _PersonalDetailsScreenState2 extends State<PersonalDetailsScreen2> {
                 MaterialPageRoute(
                   builder: (_) => TicketChatScreen(
                     userName: "${_pref?.getString(AppConfig.User_Name)}",
-                    thumbNail:
-                    "${_pref?.getString(AppConfig.User_Profile)}",
-                    ticketId: _pref?.getString(AppConfig.User_ticket_id).toString() ?? '',
+                    thumbNail: "${_pref?.getString(AppConfig.User_Profile)}",
+                    ticketId:
+                        _pref?.getString(AppConfig.User_ticket_id).toString() ??
+                            '',
                     subject: '',
                     email: "${_pref?.getString(AppConfig.User_Email)}",
                     ticketStatus: 1 ?? -1,
@@ -314,7 +316,8 @@ class _PersonalDetailsScreenState2 extends State<PersonalDetailsScreen2> {
                                                   milliseconds: 1000));
                                           showCustomSnack(
                                               "Please select Hunger Pattern");
-                                        } else if (bowelPatternSelected.isEmpty) {
+                                        } else if (bowelPatternSelected
+                                            .isEmpty) {
                                           Scrollable.ensureVisible(
                                               bowelPatternKey.currentContext!,
                                               duration: const Duration(
@@ -322,7 +325,8 @@ class _PersonalDetailsScreenState2 extends State<PersonalDetailsScreen2> {
                                           showCustomSnack(
                                               "Please select Bowel Pattern");
                                         } else {
-                                          if (formKey1.currentState!.validate()) {
+                                          if (formKey1.currentState!
+                                              .validate()) {
                                             if (formKey2.currentState!
                                                 .validate()) {
                                               if (formKey3.currentState!
@@ -357,7 +361,6 @@ class _PersonalDetailsScreenState2 extends State<PersonalDetailsScreen2> {
                                         }
                                       },
                                 child: Container(
-                                 
                                   margin: EdgeInsets.symmetric(vertical: 4.h),
                                   padding: EdgeInsets.symmetric(
                                       vertical: 1.5.h, horizontal: 5.w),
@@ -365,31 +368,40 @@ class _PersonalDetailsScreenState2 extends State<PersonalDetailsScreen2> {
                                     color: eUser().buttonColor,
                                     borderRadius: BorderRadius.circular(
                                         eUser().buttonBorderRadius),
-                              
+
                                     // border: Border.all(
                                     //     color: eUser().buttonBorderColor,
                                     //     width: eUser().buttonBorderWidth
                                     // ),
                                   ),
-                                  child: widget.showData ? Center(
-                                    child: Text(
-                                      "Next" ,
-                                      style: TextStyle(
-                                        fontFamily: eUser().buttonTextFont,
-                                        color: eUser().buttonTextColor,
-                                        fontSize: eUser().buttonTextSize,
-                                      ),
-                                    ),) : isSubmitPressed
-                                      ? buildThreeBounceIndicator(color: gWhiteColor)
-                                      : Center(
-                                    child: Text(
-                                      'Submit',
-                                      style: TextStyle(
-                                        fontFamily: eUser().buttonTextFont,
-                                        color: eUser().buttonTextColor,
-                                        fontSize: eUser().buttonTextSize,
-                                      ),
-                                    ),),
+                                  child: widget.showData
+                                      ? Center(
+                                          child: Text(
+                                            "Next",
+                                            style: TextStyle(
+                                              fontFamily:
+                                                  eUser().buttonTextFont,
+                                              color: eUser().buttonTextColor,
+                                              fontSize: eUser().buttonTextSize,
+                                            ),
+                                          ),
+                                        )
+                                      : isSubmitPressed
+                                          ? buildThreeBounceIndicator(
+                                              color: gWhiteColor)
+                                          : Center(
+                                              child: Text(
+                                                'Submit',
+                                                style: TextStyle(
+                                                  fontFamily:
+                                                      eUser().buttonTextFont,
+                                                  color:
+                                                      eUser().buttonTextColor,
+                                                  fontSize:
+                                                      eUser().buttonTextSize,
+                                                ),
+                                              ),
+                                            ),
                                 ),
                               ),
                             ),
@@ -2141,6 +2153,18 @@ class _PersonalDetailsScreenState2 extends State<PersonalDetailsScreen2> {
       bowelPattern: bowelPatternSelected,
       bowelPatterOther: bowelPatternController.text,
       part: "2",
+      sexualDrive: '',
+      afterCoitus: '',
+      beforeCoitus: '',
+      postCoitus: '',
+      lethargy: '',
+      develop: '',
+      libido: '',
+      ejaculation: '',
+      painCoitus: '',
+      lowLibido: '',
+      stress: '',
+      sexuallyActive: '',
     );
   }
 

@@ -14,6 +14,7 @@ import '../../../repository/consultation_repository/get_slots_list_repository.da
 import '../../../services/consultation_service/consultation_service.dart';
 import '../../../utils/app_config.dart';
 import '../../../widgets/widgets.dart';
+import '../../evalution_form/get_eval/get_eval_Screen.dart';
 import '../../medical_program_feedback_screen/medical_feedback_answer.dart';
 import '../../new_profile_screens/get_evaluation_screen/get_evaluation_screen.dart';
 import 'new_appointment_screen.dart';
@@ -300,7 +301,10 @@ class _NewAppointmentJoinScreenState extends State<NewAppointmentJoinScreen>
                                 Navigator.push(
                                   context,
                                   MaterialPageRoute(
-                                    builder: (c) => const GetEvaluationScreen(),
+                                    builder: (c) =>
+                                    const GetEvalScreen(
+                                        isDash: true),
+                                    // const GetEvaluationScreen(),
                                   ),
                                 );
                               },

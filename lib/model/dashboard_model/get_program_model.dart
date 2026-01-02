@@ -29,6 +29,7 @@ class Value {
   String? recipeVideo;
   String? programId;
   String? isActive;
+  String? preparatoryProgram;
   String? startProgram;
   String? healingStartProgram;
   String? mealCurrentDay;
@@ -53,6 +54,7 @@ class Value {
       this.recipeVideo,
       this.programId,
       this.isActive,
+      this.preparatoryProgram,
       this.startProgram,
       this.healingStartProgram,
       this.mealCurrentDay,
@@ -78,6 +80,7 @@ class Value {
     recipeVideo = json['recipe_video'].toString();
     programId = json['program_id'].toString();
     isActive = json['is_active'].toString();
+    preparatoryProgram = json['preparatory_program'].toString();
     startProgram = json['detox_program'].toString();
     healingStartProgram = json['healing_program'].toString();
     mealCurrentDay = json['detox_present_day'].toString();
@@ -114,8 +117,10 @@ class Value {
     data['tracker_video'] = this.tracker_video_url;
     data['program_id'] = this.programId;
     data['is_active'] = this.isActive;
+    data['preparatory_program'] = this.preparatoryProgram;
     data['detox_program'] = this.startProgram;
     data['healing_program'] = this.healingStartProgram;
+    data['nourish_program'] = this.nourishProgram;
     data['sp_current_day'] = this.mealCurrentDay;
     data['created_at'] = this.createdAt;
     data['updated_at'] = this.updatedAt;

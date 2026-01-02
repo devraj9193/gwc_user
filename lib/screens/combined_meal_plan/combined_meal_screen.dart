@@ -20,18 +20,21 @@ var  = "${AppConfig().BASE_URL}/api/submitData/trans_meal_tracking";
 
  */
 
-import 'dart:ui';
+import 'dart:ui' as ui;
+import 'package:date_picker_timeline/extra/color.dart';
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
 import 'package:gwc_customer_web/model/combined_meal_model/combined_meal_model.dart';
 import 'package:gwc_customer_web/screens/combined_meal_plan/new_prep_screen.dart';
 import 'package:gwc_customer_web/screens/dashboard_screen.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
+import 'package:gwc_customer_web/utils/app_config.dart';
 import '../../model/combined_meal_model/detox_nourish_model/child_detox_model.dart';
 import '../../model/combined_meal_model/detox_nourish_model/child_nourish_model.dart';
 import '../../model/combined_meal_model/new_detox_model.dart';
 import '../../model/combined_meal_model/new_healing_model.dart';
 import '../../model/combined_meal_model/new_prep_model.dart';
+import '../../model/dashboard_model/get_program_model.dart';
 import '../../model/error_model.dart';
 import '../../repository/api_service.dart';
 import '../../repository/program_repository/program_repository.dart';
@@ -40,6 +43,8 @@ import '../../widgets/constants.dart';
 import '../../widgets/widgets.dart';
 import 'package:http/http.dart' as http;
 import '../home_remedies/home_remedies_screen.dart';
+import '../meal_plan/pages/nourish_plan.dart';
+import '../meal_plan/pages/prep_plan.dart';
 import 'detox_plan_screen.dart';
 import 'healing_plan_screen.dart';
 import 'new_trans_screen.dart';
@@ -58,11 +63,14 @@ class CombinedPrepMealTransScreen extends StatefulWidget {
   /// this is used for NourishPlanScreen
   final String? postProgramStage;
 
+  final GetProgramModel? getProgramModel;
+
   const CombinedPrepMealTransScreen({
     Key? key,
     this.stage = 0,
     this.fromStartScreen = false,
     this.postProgramStage,
+    this.getProgramModel,
   }) : super(key: key);
 
   @override
@@ -73,16 +81,8 @@ class CombinedPrepMealTransScreen extends StatefulWidget {
 class _CombinedPrepMealTransScreenState
     extends State<CombinedPrepMealTransScreen>
     with SingleTickerProviderStateMixin {
-
   int selectedTab = 0;
   bool showTabs = true;
-
-  final List<Tab> myTabs = <Tab>[
-    const Tab(text: 'Preparatory'),
-    const Tab(text: 'Detox'),
-    const Tab(text: 'Healing'),
-    const Tab(text: 'Nourish'),
-  ];
 
   TabController? _tabController;
   bool showProgress = false;
@@ -108,13 +108,40 @@ class _CombinedPrepMealTransScreenState
 
   NewDetoxModel? detox;
   NewHealingModel? healing;
+  int userStage = 0;
 
   @override
   void initState() {
     super.initState();
     getProgramData();
-    _tabController = TabController(
-        vsync: this, length: myTabs.length, initialIndex: widget.stage);
+
+    // setState(() {
+    //   if (widget.getProgramModel?.value?.preparatoryProgram == "1")
+    //     userStage = 0;
+    //   if (widget.getProgramModel?.value?.startProgram == "1") userStage = 1;
+    //   if (widget.getProgramModel?.value?.healingStartProgram == "1")
+    //     userStage = 2;
+    //   if (widget.getProgramModel?.value?.nourishProgram == "1") userStage = 3;
+    // });
+
+    _tabController =
+        TabController(vsync: this, length: 4, initialIndex: widget.stage);
+
+    _tabController!.addListener(() {
+      if (_tabController!.indexIsChanging) {
+        final newIndex = _tabController!.index;
+
+        if (newIndex > userStage) {
+          _tabController!.index = selectedTab; // go back
+          AppConfig().showSnackbar(context, "Complete previous phase first",
+              isError: true);
+        } else {
+          selectedTab = newIndex;
+          setState(() {});
+        }
+      }
+    });
+
     selectedTab = widget.stage;
   }
 
@@ -195,6 +222,34 @@ class _CombinedPrepMealTransScreenState
         }
         nourishPresentDay = model.nourish!.value!.currentDay;
       }
+
+      int computeUserStage() {
+        int stage = 0;
+
+        // Prep completed?
+        if (widget.getProgramModel?.value?.startProgram == "1" ||
+            (_childPrepModel?.currentDay.toString() == totalPrep.toString())) {
+          stage = 1;
+        }
+
+        // Detox completed OR user is at last detox day?
+        if (widget.getProgramModel?.value?.healingStartProgram == "1" ||
+            (_childDetoxModel?.currentDay == totalDetox.toString())) {
+          stage = 2;
+        }
+
+        // Healing completed OR user is at last healing day?
+        if (widget.getProgramModel?.value?.nourishProgram == "1" ||
+            (_childHealingModel?.currentDay == totalHealing.toString())) {
+          stage = 3;
+        }
+
+        return stage;
+      }
+
+      setState(() {
+        userStage = computeUserStage();
+      });
     } else {
       ErrorModel model = result as ErrorModel;
       print("error: ${model.message}");
@@ -223,6 +278,41 @@ class _CombinedPrepMealTransScreenState
 
   @override
   Widget build(BuildContext context) {
+    final List<Tab> myTabs = <Tab>[
+      Tab(
+        child: Text(
+          'Preparatory',
+          style: TextStyle(
+            color: userStage >= 0 ? Colors.black : Colors.grey,
+          ),
+        ),
+      ),
+      Tab(
+        child: Text(
+          'Detox',
+          style: TextStyle(
+            color: userStage >= 1 ? Colors.black : Colors.grey,
+          ),
+        ),
+      ),
+      Tab(
+        child: Text(
+          'Healing',
+          style: TextStyle(
+            color: userStage >= 2 ? Colors.black : Colors.grey,
+          ),
+        ),
+      ),
+      Tab(
+        child: Text(
+          'Nourish',
+          style: TextStyle(
+            color: userStage >= 3 ? Colors.black : Colors.grey,
+          ),
+        ),
+      ),
+    ];
+
     return WillPopScope(
       onWillPop: _onWillPop,
       child: SafeArea(
@@ -288,11 +378,15 @@ class _CombinedPrepMealTransScreenState
                         color: gBlackColor,
                         fontSize: 15.dp),
                     tabs: myTabs,
-                    onTap: (i) {
-                      setState(() {
-                        selectedTab = i;
-                        showTabs = true;
-                      });
+                    onTap: (index) {
+                      if (index > userStage) {
+                        // AppConfig().showSnackbar(context, "Complete previous phase first",isError: true);
+                        return;
+                      }
+
+                      selectedTab = index;
+                      _tabController!.animateTo(index);
+                      setState(() {});
                     },
                   ),
                 ),
@@ -385,107 +479,107 @@ class _CombinedPrepMealTransScreenState
     DaysView("Healing", totalHealing),
   ];
 
-  buildDaysView() {
-    return Container(
-      height: 9.h,
-      margin: const EdgeInsets.only(left: 4, right: 4),
-      child: ListView.builder(
-        shrinkWrap: true,
-        scrollDirection: Axis.horizontal,
-        itemCount: daysView.length,
-        itemBuilder: (_, index) {
-          return customDaysTab(daysView[index].name, daysView[index].totalDays);
-        },
-      ),
-    );
-  }
-
-  customDaysTab(String stageName, int length) {
-    return Visibility(
-      visible: myTabs[selectedTab].text == stageName,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Opacity(
-                opacity: 0.5,
-                child: Container(
-                    // height: 5.h,
-                    decoration: BoxDecoration(
-                        border: Border.all(
-                            width: 1,
-                            color: MealPlanConstants().dayBorderColor),
-                        borderRadius: const BorderRadius.only(
-                          topRight: Radius.circular(15),
-                          bottomLeft: Radius.circular(15),
-                        ),
-                        color: newDashboardGreenButtonColor
-                        // color: (listData[index].dayNumber == selectedDay.toString())
-                        //     ? kNumberCircleAmber
-                        //     : (listData[index].isCompleted == 1)
-                        //     ? MealPlanConstants().dayBgSelectedColor
-                        //     : (listData[index].dayNumber == presentDay.toString())
-                        //     ? MealPlanConstants().dayBgPresentdayColor
-                        //     : MealPlanConstants().dayBgNormalColor
-                        ),
-                    margin: const EdgeInsets.only(left: 4, top: 5, right: 4),
-                    padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 6),
-                    child: Row(
-                      children: List.generate(length, (index) {
-                        print("stageName===$stageName  ");
-                        return GestureDetector(
-                          onTap: () {
-                            print(index);
-                          },
-                          child: Container(
-                            margin: EdgeInsets.symmetric(horizontal: 4),
-                            height: 20,
-                            width: 20,
-                            decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: getCircleColor(stageName, index)
-                                // Colors.red
-                                ),
-                            child: Center(
-                              child: Text(
-                                '0${index + 1}',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                    fontSize: (selectedPrepDay == 1)
-                                        ? MealPlanConstants().presentDayTextSize
-                                        : MealPlanConstants()
-                                            .DisableDayTextSize,
-                                    fontFamily: (selectedPrepDay == 1)
-                                        ? MealPlanConstants().dayTextFontFamily
-                                        : MealPlanConstants()
-                                            .dayUnSelectedTextFontFamily,
-                                    color: (selectedPrepDay == 1)
-                                        ? MealPlanConstants()
-                                            .dayTextSelectedColor
-                                        : MealPlanConstants().dayTextColor),
-                              ),
-                            ),
-                          ),
-                        );
-                      }),
-                    )),
-              ),
-            ],
-          ),
-          Center(
-            child: Text(
-              stageName,
-              style: TextStyle(
-                  fontSize: 8.5.dp, fontFamily: kFontMedium, color: gTextColor),
-            ),
-          )
-        ],
-      ),
-    );
-  }
+  // buildDaysView() {
+  //   return Container(
+  //     height: 9.h,
+  //     margin: const EdgeInsets.only(left: 4, right: 4),
+  //     child: ListView.builder(
+  //       shrinkWrap: true,
+  //       scrollDirection: Axis.horizontal,
+  //       itemCount: daysView.length,
+  //       itemBuilder: (_, index) {
+  //         return customDaysTab(daysView[index].name, daysView[index].totalDays);
+  //       },
+  //     ),
+  //   );
+  // }
+  //
+  // customDaysTab(String stageName, int length) {
+  //   return Visibility(
+  //     visible: myTabs[selectedTab].text == stageName,
+  //     child: Column(
+  //       mainAxisSize: MainAxisSize.min,
+  //       mainAxisAlignment: MainAxisAlignment.center,
+  //       children: [
+  //         Row(
+  //           mainAxisSize: MainAxisSize.min,
+  //           children: [
+  //             Opacity(
+  //               opacity: 0.5,
+  //               child: Container(
+  //                   // height: 5.h,
+  //                   decoration: BoxDecoration(
+  //                       border: Border.all(
+  //                           width: 1,
+  //                           color: MealPlanConstants().dayBorderColor),
+  //                       borderRadius: const BorderRadius.only(
+  //                         topRight: Radius.circular(15),
+  //                         bottomLeft: Radius.circular(15),
+  //                       ),
+  //                       color: newDashboardGreenButtonColor
+  //                       // color: (listData[index].dayNumber == selectedDay.toString())
+  //                       //     ? kNumberCircleAmber
+  //                       //     : (listData[index].isCompleted == 1)
+  //                       //     ? MealPlanConstants().dayBgSelectedColor
+  //                       //     : (listData[index].dayNumber == presentDay.toString())
+  //                       //     ? MealPlanConstants().dayBgPresentdayColor
+  //                       //     : MealPlanConstants().dayBgNormalColor
+  //                       ),
+  //                   margin: const EdgeInsets.only(left: 4, top: 5, right: 4),
+  //                   padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 6),
+  //                   child: Row(
+  //                     children: List.generate(length, (index) {
+  //                       print("stageName===$stageName  ");
+  //                       return GestureDetector(
+  //                         onTap: () {
+  //                           print(index);
+  //                         },
+  //                         child: Container(
+  //                           margin: EdgeInsets.symmetric(horizontal: 4),
+  //                           height: 20,
+  //                           width: 20,
+  //                           decoration: BoxDecoration(
+  //                               shape: BoxShape.circle,
+  //                               color: getCircleColor(stageName, index)
+  //                               // Colors.red
+  //                               ),
+  //                           child: Center(
+  //                             child: Text(
+  //                               '0${index + 1}',
+  //                               textAlign: TextAlign.center,
+  //                               style: TextStyle(
+  //                                   fontSize: (selectedPrepDay == 1)
+  //                                       ? MealPlanConstants().presentDayTextSize
+  //                                       : MealPlanConstants()
+  //                                           .DisableDayTextSize,
+  //                                   fontFamily: (selectedPrepDay == 1)
+  //                                       ? MealPlanConstants().dayTextFontFamily
+  //                                       : MealPlanConstants()
+  //                                           .dayUnSelectedTextFontFamily,
+  //                                   color: (selectedPrepDay == 1)
+  //                                       ? MealPlanConstants()
+  //                                           .dayTextSelectedColor
+  //                                       : MealPlanConstants().dayTextColor),
+  //                             ),
+  //                           ),
+  //                         ),
+  //                       );
+  //                     }),
+  //                   )),
+  //             ),
+  //           ],
+  //         ),
+  //         Center(
+  //           child: Text(
+  //             stageName,
+  //             style: TextStyle(
+  //                 fontSize: 8.5.dp, fontFamily: kFontMedium, color: gTextColor),
+  //           ),
+  //         )
+  //       ],
+  //     ),
+  //   );
+  // }
 
   mainView() {
     return TabBarView(
@@ -520,7 +614,23 @@ class _CombinedPrepMealTransScreenState
 
   detoxView() {
     return (_childPrepModel != null)
-        ? DetoxPlanScreen(
+        ?
+        // DetoxTab(
+        //   // showBlur: showBlur(1),
+        //   viewDay1Details: widget.fromStartScreen || showBlur(1),
+        //   trackerVideoLink: trackerUrl,
+        //   isHealingStarted: isHealingStarted,
+        //   onChanged: (value) {
+        //     // if  value is false hide tabs
+        //     showTabs = value;
+        //
+        //     // if true show tabs
+        //     print("Combined meal plan value change: $value");
+        //   },
+        //   detoxModel: detox,
+        //   mealNote: detoxMealNote,
+        // )
+        DetoxPlanScreen(
             // showBlur: showBlur(1),
             viewDay1Details: widget.fromStartScreen || showBlur(1),
             trackerVideoLink: trackerUrl,
@@ -570,7 +680,7 @@ class _CombinedPrepMealTransScreenState
                 // showBlur(3)
                 //     ? ImageFilter.blur(sigmaX: 5, sigmaY: 5)
                 //     :
-                ImageFilter.blur(sigmaX: 0, sigmaY: 0),
+                ui.ImageFilter.blur(sigmaX: 0, sigmaY: 0),
             child: IgnorePointer(
               ignoring: false,
               // ignoring: showBlur(3) ? true : false,
@@ -583,6 +693,7 @@ class _CombinedPrepMealTransScreenState
                 postProgramStage: widget.postProgramStage,
                 healingModel: healing,
                 mealNote: nourishMealNote,
+                getProgramModel: widget.getProgramModel,
               ),
             ),
           )

@@ -350,12 +350,12 @@ class _HomeScreensState extends State<HomeScreens> {
           ),
           SizedBox(height: 1.h),
           SizedBox(
-            height: 20.h,
+            height: 23.h,
             child: ListView(
               scrollDirection: Axis.horizontal,
               children: [
                 Container(
-                  height: 20.h,
+                  height: 23.h,
                   width: 45.w,
                   padding: EdgeInsets.symmetric(vertical: 1.h, horizontal: 3.w),
                   margin: EdgeInsets.symmetric(vertical: 1.h, horizontal: 1.w),

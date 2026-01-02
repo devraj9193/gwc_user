@@ -181,7 +181,7 @@ class _WebFeedbackScreenState extends State<WebFeedbackScreen> {
                             Padding(
                               padding: EdgeInsets.symmetric(horizontal: 5.w),
                               child: EmojiFeedback(
-                                rating: ratings,
+                                // rating: ratings,
                                 enableFeedback: true,
                                 elementSize: 70, spaceBetweenItems: 0,
                                 inactiveElementBlendColor: Colors.transparent,

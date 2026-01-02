@@ -6,6 +6,10 @@ class HomeService extends ChangeNotifier{
 
   HomeService({required this.repository}) : assert(repository != null);
 
+  Future getNewHomeDetailsService() async{
+    return await repository.getNewHomeDetailsRepo();
+  }
+
   Future getHomeDetailsService() async{
     return await repository.getHomeDetailsRepo();
   }

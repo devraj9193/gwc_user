@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
-import 'package:get/get.dart';
 import 'package:gwc_customer_web/widgets/widgets.dart';
 import 'constants.dart';
 
@@ -46,7 +45,7 @@ class _ButtonWidgetState extends State<ButtonWidget> {
         style: ElevatedButton.styleFrom(
           backgroundColor: buttonColor,
           alignment: Alignment.center,
-          padding: EdgeInsets.symmetric(vertical: 3.h, horizontal: 0.w),
+          padding: EdgeInsets.symmetric(vertical: 1.h, horizontal: 0.w),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(borRadius),
           ),

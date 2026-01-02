@@ -1,34 +1,17 @@
-/*
-This screen is called from CombinedMealPlan Screen
-under prep tab
-
-we r showing the tracker button when
-* isPreptrackerCompleted parameter will becomes false
-* post dinner will come based on the time
-
-isPreptrackerCompleted will taken from dashboard api
-once we got we r storing that in sharedpreferences
-
-we r accessing in this screen using "AppConfig.isPrepTrackerCompleted" key
-
-
-
- */
 import 'package:flutter/material.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:get/get.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
-import 'package:gwc_customer_web/screens/combined_meal_plan/tracker_widgets/new-day_tracker.dart';
-import 'package:gwc_customer_web/screens/combined_meal_plan/video_player/yoga_video_screen.dart';
-import 'package:gwc_customer_web/screens/combined_meal_plan/widgets/meal_bottom_sheet.dart';
+import 'package:gwc_customer_web/screens/combined_meal_plan/tracker_widgets/new_tracker_screen.dart';
+import 'package:gwc_customer_web/screens/combined_meal_plan/widgets/perp_thumbnail_widget.dart';
 import '../../model/combined_meal_model/meal_plan_tracker_modl/send_meal_plan_tracker_model.dart';
 import '../../model/combined_meal_model/meal_slot_model.dart';
 import '../../model/combined_meal_model/new_prep_model.dart';
 import '../../utils/app_config.dart';
 import '../../widgets/constants.dart';
+import '../../widgets/pdf_view.dart';
 import '../combined_meal_plan/meal_plan_portrait_video.dart';
 import '../prepratory plan/new/meal_plan_recipe_details.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 class NewPrepScreen extends StatefulWidget {
   final ChildPrepModel prepPlanDetails;
@@ -437,7 +420,7 @@ class _NewPrepScreenState extends State<NewPrepScreen>
                             //   )
                             // ],
                           ),
-                          child: buildReceipeDetails(meals[index]),
+                          child: buildRecipeDetails(meals[index]),
                         ),
                         meals[index].mealTypeName == "yoga"
                             ? const SizedBox()
@@ -461,7 +444,7 @@ class _NewPrepScreenState extends State<NewPrepScreen>
           Navigator.push(
             context,
             MaterialPageRoute(
-                builder: (context) => NewDayTracker(
+                builder: (context) => NewTrackerScreen(
                       phases: "1",
                       proceedProgramDayModel: SubmitMealPlanTrackerModel(
                         day: 1.toString(),
@@ -498,36 +481,13 @@ class _NewPrepScreenState extends State<NewPrepScreen>
     );
   }
 
-  buildReceipeDetails(MealSlot? meal) {
-    print("Meal Slot : ${meal}");
-
-    print("start program : ${widget.viewDay1Details}");
-
-    print("mealPlanRecipes Name :${meal?.name}");
-
-    print("mealPlanRecipes Image : ${meal?.recipeVideoUrl}");
-
-    print("mealPlanRecipes howToPrepare : ${meal?.howToPrepare}");
-
-    final a = meal?.recipeVideoUrl;
-
-    final file = a?.split(".").last;
-
-    String format = file.toString();
-
-    print("video : $format");
-
-    String ben = (meal?.benefits != null || meal?.benefits != "")
-        ? "${meal?.benefits!.replaceAll(RegExp(r'[^\w\s]+'), '')}"
+  buildRecipeDetails(MealSlot? meal) {
+    final ben = (meal?.benefits != "null" && meal!.benefits!.isNotEmpty)
+        ? meal.benefits!.replaceAll(RegExp(r'[^\w\s]+'), '')
         : '';
 
-    print("benefits : ${meal?.name} ${ben.length}");
-
-    print("prep yoga video : ${meal?.yogaVideoUrl}");
-
-    final yogaVideo = meal?.yogaVideoUrl?.split(".").last;
-
-    String yogaVideoFormat = yogaVideo.toString();
+    final videoFormat = meal?.recipeVideoUrl?.split(".").last ?? '';
+    final yogaVideoFormat = meal?.yogaVideoUrl?.split(".").last ?? '';
 
     return Stack(
       fit: StackFit.expand,
@@ -538,312 +498,173 @@ class _NewPrepScreenState extends State<NewPrepScreen>
           right: 0,
           top: 6.h,
           child: Container(
-            padding: EdgeInsets.only(left: 3.w, right: 1.w),
-            margin: EdgeInsets.symmetric(horizontal: 0.w),
+            padding: EdgeInsets.symmetric(horizontal: 3.w),
             decoration: BoxDecoration(
               color: gBackgroundColor,
               borderRadius: BorderRadius.circular(40),
               border:
                   Border.all(color: kLineColor.withOpacity(0.2), width: 0.9),
-              // boxShadow:  [
-              //   BoxShadow(
-              //     color: gBlackColor.withOpacity(0.1),
-              //     offset: Offset(2, 3),
-              //     blurRadius: 5,
-              //   )
-              // ],
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                SizedBox(
-                  height: 13.h,
+                SizedBox(height: 13.h),
+
+                // ✅ Meal / Flavour Name
+                Text(
+                  (meal?.flavours != null && meal!.flavours!.isNotEmpty)
+                      ? (meal.flavours!.first.finalMealName ?? '')
+                      : (meal?.mealTypeName == "null" ||
+                              meal?.mealTypeName == "" ||
+                              meal?.mealTypeName?.toLowerCase() == "yoga")
+                          ? (meal?.name ?? '')
+                          : (meal?.mealTypeName ?? ''),
+                  style: TextStyle(
+                    fontSize: MealPlanConstants().mealNameFontSize,
+                    fontFamily: MealPlanConstants().mealNameFont,
+                    color: gHintTextColor,
+                  ),
                 ),
-                meal?.mealTypeName == "null" ||
-                        meal?.mealTypeName == "" ||
-                        meal?.mealTypeName == "yoga"
-                    ? Text(
-                        meal?.name ?? '',
-                        style: TextStyle(
-                            fontSize: MealPlanConstants().mealNameFontSize,
-                            fontFamily: MealPlanConstants().mealNameFont,
-                            color: gHintTextColor),
-                      )
-                    : Text(
-                        meal?.mealTypeName ?? '',
-                        style: TextStyle(
-                            fontSize: MealPlanConstants().mealNameFontSize,
-                            fontFamily: MealPlanConstants().mealNameFont,
-                            color: gHintTextColor),
-                      ),
-                // Text(
-                //   meal?.name ?? '',
-                //   style: TextStyle(
-                //       fontFamily: eUser().mainHeadingFont,
-                //       color: eUser().mainHeadingColor,
-                //       fontSize: eUser().mainHeadingFontSize),
-                // ),
+
                 SizedBox(height: 2.h),
-                Expanded(
-                  child: (meal?.benefits == null || meal?.benefits == "")
-                      ? const SizedBox()
-                      : RichText(
-                          textAlign: TextAlign.start,
-                          text: TextSpan(
-                            children: [
-                              TextSpan(
-                                text: ben.substring(
-                                        0,
-                                        int.parse(
-                                            "${(ben.length * 0.258).toInt()}")) +
-                                    "...",
-                                style: TextStyle(
-                                    height: 1.6,
-                                    fontFamily: kFontBook,
-                                    color: eUser().mainHeadingColor,
-                                    fontSize: bottomSheetSubHeadingSFontSize),
-                              ),
-                              WidgetSpan(
-                                child: InkWell(
-                                  mouseCursor: SystemMouseCursors.click,
-                                  onTap: () {
-                                    showMoreBenefitsTextSheet(
-                                        meal?.benefits ?? '');
-                                  },
-                                  child: Text(
-                                    "read more",
-                                    style: TextStyle(
-                                        height: 1.6,
-                                        fontFamily: kFontBook,
-                                        color: gsecondaryColor,
-                                        fontSize:
-                                            bottomSheetSubHeadingSFontSize),
-                                  ),
-                                ),
-                              )
-                            ],
-                          ),
-                          textScaler: TextScaler.linear(0.85),
-                        ),
-                ),
-                // (meal?.benefits != null)
-                //     ? Column(
-                //         mainAxisSize: MainAxisSize.min,
-                //         children: [
-                //           ...meal!.benefits!.split('* ').map((element) {
-                //             if (element.isNotEmpty) {
-                //               return Row(
-                //                 crossAxisAlignment: CrossAxisAlignment.start,
-                //                 children: [
-                //                   Padding(
-                //                     padding: EdgeInsets.only(top: 0.3.h),
-                //                     child: Icon(
-                //                       Icons.circle_sharp,
-                //                       color: gGreyColor,
-                //                       size: 1.5.h,
-                //                     ),
-                //                   ),
-                //                   SizedBox(width: 1.w),
-                //                   Expanded(
-                //                     child: Text(
-                //                       element ?? '',
-                //                       style: TextStyle(
-                //                           fontFamily:
-                //                               eUser().userTextFieldFont,
-                //                           height: 1.2,
-                //                           color: eUser().userTextFieldColor,
-                //                           fontSize: eUser()
-                //                               .userTextFieldHintFontSize),
-                //                     ),
-                //                   ),
-                //                 ],
-                //               );
-                //             } else
-                //               return SizedBox();
-                //           })
-                //         ],
-                //       )
-                //     : const SizedBox(),
-                // (widget.viewDay1Details)
-                //     ? const SizedBox()
-                //     :
-                (meal?.mealTypeName == "yoga")
-                    ? GestureDetector(
-                        onTap: yogaVideoFormat == "mp4"
-                            ? () {
-                                print("/// Recipe Details ///");
 
-                                Get.to(
-                                  () => YogaVideoPlayer(
-                                    videoUrl: meal?.yogaVideoUrl ?? '',
-                                    heading: meal?.mealTypeName == "null" ||
-                                            meal?.mealTypeName == ""||
-                                        meal?.mealTypeName == "yoga"
-                                        ? meal?.name ?? ''
-                                        : meal?.mealTypeName ?? '',
-                                  ),
-                                );
-                              }
-                            : () async {
-                                if (await canLaunchUrl(
-                                    Uri.parse(meal?.yogaVideoUrl ?? ''))) {
-                                  launch(meal?.yogaVideoUrl ?? '');
-                                } else {
-                                  // can't launch url, there is some error
-                                  throw "Could not launch ${meal?.yogaVideoUrl}";
-                                }
-                              },
-                        child: Center(
-                          child: Container(
-                            margin: EdgeInsets.symmetric(vertical: 5.h),
-                            padding: EdgeInsets.symmetric(
-                                vertical: 1.5.h, horizontal: 3.w),
-                            decoration: const BoxDecoration(
-                              color: newDashboardGreenButtonColor,
-                              borderRadius: BorderRadius.only(
-                                topRight: Radius.circular(15),
-                                bottomLeft: Radius.circular(15),
-                              ),
-                              boxShadow: [
-                                BoxShadow(
-                                  color: kLineColor,
-                                  offset: Offset(2, 3),
-                                  blurRadius: 5,
-                                )
-                              ],
-                            ),
-                            child: Text(
-                              "Play Yoga",
-                              style: TextStyle(
-                                color: gWhiteColor,
-                                fontFamily: kFontBook,
-                                fontSize: 14.dp,
-                              ),
-                            ),
-                          ),
-                        ),
-                      )
-                    : (meal?.howToPrepare != null || format == "mp4")
-                        ? GestureDetector(
-                            onTap: () {
-                              print("/// Recipe Details ///");
+                // ✅ Benefits Text
+                // if (ben.isNotEmpty)
+                //   RichText(
+                //     textAlign: TextAlign.start,
+                //     text: TextSpan(
+                //       children: [
+                //         TextSpan(
+                //           text: (() {
+                //             final safeLength = ben.isNotEmpty
+                //                 ? (ben.length * 0.208).toInt().clamp(1, ben.length)
+                //                 : 0;
+                //
+                //             return ben.isNotEmpty
+                //                 ? ben.substring(0, safeLength) + "..."
+                //                 : "";
+                //           })(),
+                //           style: TextStyle(
+                //             height: 1.6,
+                //             fontFamily: kFontBook,
+                //             color: eUser().mainHeadingColor,
+                //             fontSize: bottomSheetSubHeadingSFontSize,
+                //           ),
+                //         ),
+                //         WidgetSpan(
+                //           child: InkWell(
+                //             mouseCursor: SystemMouseCursors.click,
+                //             onTap: () {
+                //               showMoreBenefitsTextSheet(meal?.benefits ?? '');
+                //             },
+                //             child: Text(
+                //               "read more",
+                //               style: TextStyle(
+                //                 height: 1.6,
+                //                 fontFamily: kFontBook,
+                //                 color: gsecondaryColor,
+                //                 fontSize: bottomSheetSubHeadingSFontSize,
+                //               ),
+                //             ),
+                //           ),
+                //         ),
+                //       ],
+                //     ),
+                //     textScaler: const TextScaler.linear(0.85),
+                //   ),
 
-                              format == "mp4"
-                                  ? Get.to(
-                                      () => MealPlanPortraitVideo(
-                                        videoUrl: meal?.recipeVideoUrl ?? '',
-                                        heading: meal?.mealTypeName == "null" ||
-                                                meal?.mealTypeName == ""
-                                            ? meal?.name ?? ''
-                                            : meal?.mealTypeName ?? '',
-                                      ),
-                                    )
-                                  : Get.to(
-                                      () => MealPlanRecipeDetails(
-                                        meal: meal,
-                                      ),
-                                    );
-                            },
-                            child: Center(
-                              child: Container(
-                                margin: EdgeInsets.symmetric(vertical: 5.h),
-                                padding: EdgeInsets.symmetric(
-                                    vertical: 1.5.h, horizontal: 3.w),
-                                decoration: const BoxDecoration(
-                                  color: newDashboardGreenButtonColor,
-                                  borderRadius: BorderRadius.only(
-                                    topRight: Radius.circular(15),
-                                    bottomLeft: Radius.circular(15),
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: kLineColor,
-                                      offset: Offset(2, 3),
-                                      blurRadius: 5,
-                                    )
-                                  ],
-                                ),
-                                child: Text(
-                                  "Recipe",
-                                  style: TextStyle(
-                                    color: gWhiteColor,
-                                    fontFamily: kFontBook,
-                                    fontSize: 14.dp,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          )
-                        : const SizedBox(),
+
+                // ✅ Recipe / Yoga Button
+                if (meal?.mealTypeName == "yoga")
+                  buildVideoButton(context, meal?.yogaVideoUrl ?? '',
+                      "Play Yoga", yogaVideoFormat,meal)
+                else if (meal?.howToPrepare != null ||
+                    videoFormat == "mp4" ||
+                    videoFormat == "mp3")
+                  buildVideoButton(context, meal?.recipeVideoUrl ?? '',
+                      "Recipe", videoFormat,meal),
               ],
             ),
           ),
         ),
-        Positioned(
-          top: 0.h,
-          left: 0,
-          // right: 0,
-          child: Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: newDashboardGreenButtonColor,
-              boxShadow: [
-                BoxShadow(
-                  color: gBlackColor.withOpacity(0.1),
-                  offset: const Offset(2, 5),
-                  blurRadius: 5,
+
+        // ✅ Image Widget
+        MealImageWidget(meal: meal, radius: 7),
+
+        // ✅ Product Label
+        if (meal?.mealTypeName != "null" &&
+            meal!.mealTypeName!.trim().isNotEmpty &&
+            meal.mealTypeName != "yoga")
+          Positioned(
+            top: 4.7.h,
+            right: MediaQuery.of(context).size.shortestSide < 600 ? 8.w : 3.w,
+            child: Container(
+              height: 10.h,
+              width:
+                  MediaQuery.of(context).size.shortestSide < 600 ? 12.w : 6.w,
+              decoration: const BoxDecoration(
+                image: DecorationImage(
+                  image: AssetImage("assets/images/Lable.png"),
+                  fit: BoxFit.fill,
                 ),
-              ],
-            ),
-            child: Center(
-              child: (meal?.itemPhoto != null && meal!.itemPhoto!.isNotEmpty)
-                  ? CircleAvatar(
-                radius: 7.h,
-                backgroundImage: NetworkImage("${meal.itemPhoto}"),
-                //AssetImage("assets/images/Group 3252.png"),
-              )
-                  : CircleAvatar(
-                radius: 7.h,
-                backgroundImage: const AssetImage(
-                    "assets/images/meal_placeholder.png"),
+              ),
+              child: Center(
+                child: Text(
+                  "Product",
+                  style: TextStyle(
+                    fontFamily: eUser().userFieldLabelFont,
+                    color: eUser().threeBounceIndicatorColor,
+                    fontSize: 10.dp,
+                  ),
+                ),
               ),
             ),
           ),
-        ),
-        Positioned(
-          top: 4.7.h,
-          right: MediaQuery.of(context).size.shortestSide < 600 ? 8.w : 3.w,
-          child: meal?.mealTypeName == "null" ||
-                  meal?.mealTypeName == "" ||
-                  meal?.mealTypeName == "yoga"
-              ? const SizedBox()
-              : Container(
-                  height: 10.h,
-                  width: MediaQuery.of(context).size.shortestSide < 600
-                      ? 12.w
-                      : 6.w,
-                  decoration: const BoxDecoration(
-                    image: DecorationImage(
-                      image:
-                          // AssetImage("assets/images/Lable Green .png"),
-                          AssetImage("assets/images/Lable.png"),
-                      fit: BoxFit.fill,
-                    ),
-                  ),
-                  child: Center(
-                    child: Text(
-                      "Product",
-                      style: TextStyle(
-                        fontFamily: eUser().userFieldLabelFont,
-                        color: eUser().threeBounceIndicatorColor,
-                        fontSize: 10.dp,
-                      ),
-                    ),
-                  ),
-                ),
-        ),
       ],
+    );
+  }
+
+// ✅ Helper method to build Video / Recipe button
+  Widget buildVideoButton(
+      BuildContext context, String videoUrl, String label, String format,MealSlot? meal) {
+    return GestureDetector(
+      onTap: () {
+        if (format == "mp4" || format == "mp3") {
+          Get.to(() => MealPlanPortraitVideo(
+              videoUrl: videoUrl, heading: label, videoType: label));
+        } else if (format == "pdf"){
+          Get.to(() =>
+                  ReportsPdfViewScreen(
+                    pdfUrl: label == "Recipe" ? meal?.recipeVideoUrl ?? '' : meal?.yogaVideoUrl ?? '',
+                    title: meal?.name ?? '',
+                    videoType: "${meal?.name}_pdf",
+                  ),
+
+          );
+        } else {
+          Get.to(
+              () => MealPlanRecipeDetails(meal: meal)); // pass meal if needed
+        }
+      },
+      child: Center(
+        child: Container(
+          margin: EdgeInsets.symmetric(vertical: 5.h),
+          padding: EdgeInsets.symmetric(vertical: 1.5.h, horizontal: 3.w),
+          decoration: const BoxDecoration(
+            color: newDashboardGreenButtonColor,
+            borderRadius: BorderRadius.only(
+                topRight: Radius.circular(15), bottomLeft: Radius.circular(15)),
+            boxShadow: [
+              BoxShadow(color: kLineColor, offset: Offset(2, 3), blurRadius: 5),
+            ],
+          ),
+          child: Text(
+            label,
+            style: TextStyle(
+                color: gWhiteColor, fontFamily: kFontBook, fontSize: 14.dp),
+          ),
+        ),
+      ),
     );
   }
 

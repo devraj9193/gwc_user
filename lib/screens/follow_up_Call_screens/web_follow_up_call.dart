@@ -45,6 +45,9 @@ class _WebFollowUpCallState extends State<WebFollowUpCall> {
   getSlotDates() async {
     setState(() {
       isLoading = true;
+      datesList.clear();
+      upcomingSlotsList.clear();
+      beforeSlotsList.clear();
     });
     final result = await GetUserScheduleSlotsForService(repository: repository)
         .getSlotsDaysForScheduleService();
@@ -55,20 +58,18 @@ class _WebFollowUpCallState extends State<WebFollowUpCall> {
       GetUserSlotDaysForScheduleModel model =
           result as GetUserSlotDaysForScheduleModel;
 
-      model.data?.forEach(
-        (e) {
-          bool chkAvailableDate = getIsSlotCompleted(
-            DateFormat("dd-MM-yyyy").parse("${e.date}"),
-          );
-          if (!chkAvailableDate) {
-            upcomingSlotsList.add(e);
-          } else {
-            beforeSlotsList.add(e);
-          }
-        },
-      );
-
       datesList = model.data ?? [];
+
+      for (var e in datesList) {
+        bool chkAvailableDate = getIsSlotCompleted(
+          DateFormat("dd-MM-yyyy").parse("${e.date}"),
+        );
+        if (!chkAvailableDate) {
+          upcomingSlotsList.add(e);
+        } else {
+          beforeSlotsList.add(e);
+        }
+      }
     } else {
       ErrorModel model = result as ErrorModel;
       print("error: ${model.message}");
@@ -1012,7 +1013,7 @@ class _WebFollowUpCallState extends State<WebFollowUpCall> {
       setState(() {
         showSubmitProgress = false;
       });
-      getSlotDates();
+    await getSlotDates();
       final result = res as SuccessMessageModel;
       AppConfig().showSnackbar(context, result.errorMsg ?? '');
     }

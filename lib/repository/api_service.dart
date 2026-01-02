@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:crypto/crypto.dart';
 import 'package:file_picker/file_picker.dart';
+import 'package:gwc_customer_web/model/home_model/new_home_models/new_home_details_model.dart';
 import 'package:gwc_customer_web/model/combined_meal_model/combined_meal_model.dart';
 import 'package:gwc_customer_web/model/home_remedy_model/home_remedies_model.dart';
 import 'package:gwc_customer_web/model/prepratory_meal_model/get_prep_meal_track_model.dart';
@@ -71,10 +72,12 @@ import '../model/profile_model/user_profile/user_profile_model.dart';
 import '../model/program_model/meal_plan_details_model/meal_plan_details_model.dart';
 import '../model/shift_slots_model/shift_slots_model.dart';
 import '../model/shift_slots_model/unique_slots_model.dart';
+import '../model/ship_track_model/service_ability_model.dart';
 import '../model/ship_track_model/shipping_track_model.dart';
 import '../model/ship_track_model/user_address_model/get_user_address_model.dart';
 import '../model/ship_track_model/user_address_model/send_user_address_model.dart';
 import '../model/success_message_model.dart';
+import '../model/tracking_model/get_tracking_model.dart';
 import '../model/uvdesk_model/get_ticket_list_model.dart';
 import '../model/uvdesk_model/get_ticket_threads_list_model.dart';
 import '../model/uvdesk_model/new_ticket_details_model.dart';
@@ -267,7 +270,7 @@ class ApiClient {
 
     print('serverGetAboutProgramDetails Response header: $path');
 
-    try {
+    // try {
       final response = await httpClient
           .get(
             Uri.parse(path),
@@ -296,9 +299,9 @@ class ApiClient {
       } else {
         result = ErrorModel.fromJson(json);
       }
-    } catch (e) {
-      result = ErrorModel(status: "0", message: e.toString());
-    }
+    // } catch (e) {
+    //   result = ErrorModel(status: "0", message: e.toString());
+    // }
 
     return result;
   }
@@ -381,12 +384,69 @@ class ApiClient {
     return result;
   }
 
+  Future shipRocketChkServiceAbilityApi(String userPincode) async {
+    print("shipRocketChkServiceAbilityApi User Pin code: $userPincode");
+
+    final path =
+        "$shipRocketChkServiceAbilityApiUrl?pickup_postcode=560092&delivery_postcode=$userPincode&weight=3&cod=0";
+
+    // Ensure correct boolean representation in query parameters
+    // final Uri uri = Uri.parse(shipRocketChkServiceAbilityApiUrl).replace(
+    //   queryParameters: {
+    //     "pickup_postcode": 560092, // String
+    //     "delivery_postcode": int.parse(userPincode), // String
+    //     "weight": 3, // String
+    //     "cod":  false, // Pass as "true" or "false"
+    //   },
+    // );
+
+    dynamic result;
+
+    String shipToken = _prefs?.getString(AppConfig().shipRocketBearer) ?? '';
+
+    Map<String, String> shipRocketHeader = {
+      "Authorization": "Bearer $shipToken",
+      "Content-Type": "application/json",
+    };
+
+    try {
+      final response = await httpClient.get(
+        Uri.parse(path),
+        headers: shipRocketHeader,
+      ).timeout(const Duration(seconds: 45));
+
+      // final response = await httpClient
+      //     .get(
+      //   uri, // Use GET request with query parameters
+      //   headers: shipRocketHeader,
+      // )
+      //     .timeout(const Duration(seconds: 45));
+
+      print('shipRocketChkServiceAbilityApi Response header: $path');
+      print('shipRocketChkServiceAbilityApi Response status: ${response.statusCode}');
+      print('shipRocketChkServiceAbilityApi Response body: ${response.body}');
+
+      final decodedBody = jsonDecode(response.body);
+
+      if (response.statusCode == 200) {
+        result = GetServiceAbilityModel.fromJson(decodedBody);
+      } else {
+        result = ErrorModel.fromJson(decodedBody);
+      }
+    } catch (e) {
+      print("Exception: $e");
+      result = ErrorModel(status: "0", message: e.toString());
+    }
+
+    return result;
+  }
+
   Future shipRocketTrackingTrackerApi(String awbNumber) async {
     print(awbNumber);
     final String path = '$shipRocketTrackingApiUrl/$awbNumber';
     dynamic result;
 
-    // try {
+    try {
     final response = await httpClient.post(
       Uri.parse(path),
       headers: {
@@ -407,11 +467,11 @@ class ApiClient {
       result = ErrorModel(status: "0", message: AppConfig.oopsMessage);
     } else {
       final res = jsonDecode(response.body);
-      result = ShippingTrackModel.fromJson(res);
+      result = GetServiceAbilityModel.fromJson(res);
     }
-    // } catch (e) {
-    //   result = ErrorModel(status: "0", message: e.toString());
-    // }
+    } catch (e) {
+      result = ErrorModel(status: "0", message: e.toString());
+    }
 
     return result;
   }
@@ -634,7 +694,7 @@ class ApiClient {
     return result;
   }
 
-  Future bookAppointmentApi(String date, String slotTime, String doctorId,
+  Future bookAppointmentApi(String date, String slotTime, String doctorId,String language,
       {String? appointmentId, bool isPostprogram = false}) async {
     final path = bookAppointmentUrl;
 
@@ -642,7 +702,7 @@ class ApiClient {
 
     var startTime = DateTime.now().millisecondsSinceEpoch;
 
-    Map param = {'booking_date': date, 'slot': slotTime, 'doctor_id': doctorId};
+    Map param = {'booking_date': date, 'slot': slotTime, 'doctor_id': doctorId,"language":language};
     if (isPostprogram == true) {
       param.putIfAbsent("status", () => 'post_program');
     }
@@ -721,6 +781,7 @@ class ApiClient {
       var response = await http.Response.fromStream(await request.send())
           .timeout(Duration(seconds: 45));
 
+      print("enquiryStatusApi response url:" + path);
       print("enquiryStatusApi response code:" + response.statusCode.toString());
       print("enquiryStatusApi response body:" + response.body);
 
@@ -774,12 +835,24 @@ class ApiClient {
       };
 
       if (medicalReports != null) {
-        medicalReports.forEach((element) async {
-          request.files.add(http.MultipartFile.fromBytes(
-              'medical_report[]', element.bytes as List<int>,
-              filename: element.name));
-        });
+        for (var element in medicalReports) {
+          request.files.add(
+            http.MultipartFile.fromBytes(
+              'medical_report[]',
+              element.bytes!,
+              filename: element.name,
+            ),
+          );
+        }
       }
+
+      // if (medicalReports != null) {
+      //   medicalReports.forEach((element) async {
+      //     request.files.add(http.MultipartFile.fromBytes(
+      //         'medical_report[]', element.bytes as List<int>,
+      //         filename: element.name));
+      //   });
+      // }
 
       // //-------Send request
       // var resp = await request.send();
@@ -1783,7 +1856,7 @@ class ApiClient {
 
     dynamic result;
 
-    // try {
+    try {
     final response = await httpClient.get(
       Uri.parse(path),
       headers: {
@@ -1808,9 +1881,9 @@ class ApiClient {
       print('getCountryDetails error: ${response.reasonPhrase}');
       result = ErrorModel.fromJson(jsonDecode(response.body));
     }
-    // } catch (e) {
-    //   result = ErrorModel(status: "0", message: e.toString());
-    // }
+    } catch (e) {
+      result = ErrorModel(status: "0", message: e.toString());
+    }
 
     return result;
   }
@@ -2761,12 +2834,76 @@ class ApiClient {
     return result;
   }
 
+  Future getMyOrdersApi(String phone) async  {
+    final path = "$myOrderUrl$phone";
+    Object result;
+
+    try {
+      final response = await httpClient
+          .post(Uri.parse(path))
+          .timeout(const Duration(seconds: 45));
+      print("url: $path");
+      print("getTrackApi response code:${response.statusCode}");
+      print("getTrackApi response body:${response.body}");
+
+      final res = jsonDecode(response.body);
+      print('${res['status'].runtimeType} ${res['status']}');
+
+      if (res['status'].toString() == '200') {
+        result = GetTrackingModel.fromJson(jsonDecode(response.body));
+      } else if (response.statusCode == 500) {
+        result = ErrorModel(status: "0", message: AppConfig.oopsMessage);
+      } else {
+        result = ErrorModel.fromJson(res);
+      }
+    } catch (e) {
+      print("catch error$e");
+      result = ErrorModel(status: "0", message: e.toString());
+    }
+    return result;
+  }
+
+  Future getNewHomeDetailsApi() async {
+    String url = getNewHomeDetailsUrl;
+    dynamic result;
+
+    print("getNewHomeDetailsApi: $url");
+    // try{
+    final response = await httpClient.get(
+      Uri.parse(url),
+      headers: {
+        "Authorization": getHeaderToken(),
+      },
+    ).timeout(Duration(seconds: 50));
+
+    if (response.statusCode == 200) {
+      final json = jsonDecode(response.body);
+      print("getNewHomeDetailsApi result: $json");
+
+      if (json['status'].toString() == '200') {
+        result = NewHomeDetailsModel.fromJson(json);
+        print("getHomeDetailsApi serialize result: ${result}");
+      } else {
+        result = ErrorModel.fromJson(json);
+      }
+    } else {
+      result = ErrorModel(
+          status: response.statusCode.toString(), message: response.body);
+    }
+    // }
+    // catch (e) {
+    //   print(e);
+    //   result = ErrorModel(status: "", message: e.toString());
+    // }
+    return result;
+  }
+
   Future getHomeDetailsApi() async {
     String url = getHomeDetailsUrl;
     dynamic result;
 
     print("getHomeDetailsApi: $url");
-    try {
+    // try {
       final response = await httpClient.get(
         Uri.parse(url),
         headers: {
@@ -2788,10 +2925,10 @@ class ApiClient {
         result = ErrorModel(
             status: response.statusCode.toString(), message: response.body);
       }
-    } catch (e) {
-      print(e);
-      result = ErrorModel(status: "", message: e.toString());
-    }
+    // } catch (e) {
+    //   print(e);
+    //   result = ErrorModel(status: "", message: e.toString());
+    // }
     return result;
   }
 
@@ -3387,69 +3524,45 @@ class ApiClient {
   }
 
   Future sumbitProgramFeedbackForm({
-    required int programStatus,
-    required String changesAfterProgram,
-    required String otherChangesAfterProgram,
-    required String didProgramHeal,
-    required String stickToPlan,
-    required String mealPlanEasyToFollow,
-    required String yogaPlanEasyToFollow,
-    required String commentsOnMealYogaPlans,
-    required String programPositiveHighlights,
-    required String programNegativeHighlights,
-    required String infusions,
-    required String soups,
-    required String porridges,
-    required String podi,
-    required String kheer,
-    required String kitItemsImproveSuggestions,
-    required String supportFromDoctors,
-    required String supportInWhatsappGroup,
-    required String homeRemediesDuringProgram,
-    required String improvementAndSuggestions,
-    required String programImproveHealthAnotherWay,
-    required String briefTestimonial,
-    required String referProgram,
-    required String membership,
+    required Map formDetails,
     required List<PlatformFile> faceToFeedback,
-    required String reasonOfProgramDiscontinue,
   }) async {
     final String path = submitProgramFeedbackFormUrl;
 
-    Map bodyParam = {
-      'program_status': programStatus.toString(),
-      // 'face_to_feedback': faceToFeedback,
-      'changes_after_program': changesAfterProgram,
-      'other_changes_after_program': otherChangesAfterProgram,
-      'did_program_heal': didProgramHeal,
-      'stick_to_plan': stickToPlan,
-      'meal_plan_easy_to_follow': mealPlanEasyToFollow,
-      'yoga_plan_easy_to_follow': yogaPlanEasyToFollow,
-      'comments_on_meal_yoga_plans': commentsOnMealYogaPlans,
-      'program_positive_heighlights': programPositiveHighlights,
-      'program_negative_heighlights': programNegativeHighlights,
-      'infusions': infusions,
-      'soups': soups,
-      'porridges': porridges,
-      'podi': podi,
-      'kheer': kheer,
-      'kit_items_improve_suggestions': kitItemsImproveSuggestions,
-      'support_from_doctors': supportFromDoctors,
-      'support_in_whatsapp_group': supportInWhatsappGroup,
-      'home_remedies_during_program': homeRemediesDuringProgram,
-      'improvement_and_suggestions': improvementAndSuggestions,
-      'program_improve_health_anotherway': programImproveHealthAnotherWay,
-      'brief_testimonial': briefTestimonial,
-      'refer_program': referProgram,
-      'membership': membership,
-      'reason_of_program_discontinue': reasonOfProgramDiscontinue,
-    };
+    // Map bodyParam = {
+    //   'program_status': programStatus.toString(),
+    //   // 'face_to_feedback': faceToFeedback,
+    //   'changes_after_program': changesAfterProgram,
+    //   'other_changes_after_program': otherChangesAfterProgram,
+    //   'did_program_heal': didProgramHeal,
+    //   'stick_to_plan': stickToPlan,
+    //   'meal_plan_easy_to_follow': mealPlanEasyToFollow,
+    //   'yoga_plan_easy_to_follow': yogaPlanEasyToFollow,
+    //   'comments_on_meal_yoga_plans': commentsOnMealYogaPlans,
+    //   'program_positive_heighlights': programPositiveHighlights,
+    //   'program_negative_heighlights': programNegativeHighlights,
+    //   'infusions': infusions,
+    //   'soups': soups,
+    //   'porridges': porridges,
+    //   'podi': podi,
+    //   'kheer': kheer,
+    //   'kit_items_improve_suggestions': kitItemsImproveSuggestions,
+    //   'support_from_doctors': supportFromDoctors,
+    //   'support_in_whatsapp_group': supportInWhatsappGroup,
+    //   'home_remedies_during_program': homeRemediesDuringProgram,
+    //   'improvement_and_suggestions': improvementAndSuggestions,
+    //   'program_improve_health_anotherway': programImproveHealthAnotherWay,
+    //   'brief_testimonial': briefTestimonial,
+    //   'refer_program': referProgram,
+    //   'membership': membership,
+    //   'reason_of_program_discontinue': reasonOfProgramDiscontinue,
+    // };
 
-    print("Program Form Details : $bodyParam");
+    print("Program Form Details : $formDetails");
     dynamic result;
     print("Face To FaceBook : $faceToFeedback");
 
-    print(bodyParam);
+    print(formDetails);
     var headers = {
       // "Authorization": "Bearer ${AppConfig().bearerToken}",
       "Authorization": getHeaderToken(),
@@ -3458,15 +3571,25 @@ class ApiClient {
       var request = http.MultipartRequest('POST', Uri.parse(path));
 
       request.headers.addAll(headers);
-      request.fields.addAll(Map.from(bodyParam));
+      request.fields.addAll(Map.from(formDetails));
 
-      if (faceToFeedback != null) {
-        faceToFeedback.forEach((element) async {
-          request.files.add(await http.MultipartFile.fromBytes(
-              'face_to_feedback', faceToFeedback.first.bytes as List<int>,
-              filename: faceToFeedback.first.name));
-        });
+      for (var file in faceToFeedback) {
+        if (file.bytes != null) {
+          request.files.add(http.MultipartFile.fromBytes(
+            'face_to_feedback',
+            file.bytes!,
+            filename: file.name,
+          ));
+        } else {
+          print('⚠️ File ${file.name} has no bytes. Skipping.');
+        }
       }
+
+      // faceToFeedback.forEach((element) async {
+      //   request.files.add(await http.MultipartFile.fromBytes(
+      //       'face_to_feedback', faceToFeedback.first.bytes as List<int>,
+      //       filename: faceToFeedback.first.name));
+      // });
 
       // if (faceToFeedback != null) {
       //   faceToFeedback.forEach((element) async {
@@ -3503,6 +3626,134 @@ class ApiClient {
     }
     return result;
   }
+
+  // Future sumbitProgramFeedbackForm({
+  //   required int programStatus,
+  //   required String changesAfterProgram,
+  //   required String otherChangesAfterProgram,
+  //   required String didProgramHeal,
+  //   required String stickToPlan,
+  //   required String mealPlanEasyToFollow,
+  //   required String yogaPlanEasyToFollow,
+  //   required String commentsOnMealYogaPlans,
+  //   required String programPositiveHighlights,
+  //   required String programNegativeHighlights,
+  //   required String infusions,
+  //   required String soups,
+  //   required String porridges,
+  //   required String podi,
+  //   required String kheer,
+  //   required String kitItemsImproveSuggestions,
+  //   required String supportFromDoctors,
+  //   required String supportInWhatsappGroup,
+  //   required String homeRemediesDuringProgram,
+  //   required String improvementAndSuggestions,
+  //   required String programImproveHealthAnotherWay,
+  //   required String briefTestimonial,
+  //   required String referProgram,
+  //   required String membership,
+  //   required List<PlatformFile> faceToFeedback,
+  //   required String reasonOfProgramDiscontinue,
+  // }) async {
+  //   final String path = submitProgramFeedbackFormUrl;
+  //
+  //   Map bodyParam = {
+  //     'program_status': programStatus.toString(),
+  //     // 'face_to_feedback': faceToFeedback,
+  //     'changes_after_program': changesAfterProgram,
+  //     'other_changes_after_program': otherChangesAfterProgram,
+  //     'did_program_heal': didProgramHeal,
+  //     'stick_to_plan': stickToPlan,
+  //     'meal_plan_easy_to_follow': mealPlanEasyToFollow,
+  //     'yoga_plan_easy_to_follow': yogaPlanEasyToFollow,
+  //     'comments_on_meal_yoga_plans': commentsOnMealYogaPlans,
+  //     'program_positive_heighlights': programPositiveHighlights,
+  //     'program_negative_heighlights': programNegativeHighlights,
+  //     'infusions': infusions,
+  //     'soups': soups,
+  //     'porridges': porridges,
+  //     'podi': podi,
+  //     'kheer': kheer,
+  //     'kit_items_improve_suggestions': kitItemsImproveSuggestions,
+  //     'support_from_doctors': supportFromDoctors,
+  //     'support_in_whatsapp_group': supportInWhatsappGroup,
+  //     'home_remedies_during_program': homeRemediesDuringProgram,
+  //     'improvement_and_suggestions': improvementAndSuggestions,
+  //     'program_improve_health_anotherway': programImproveHealthAnotherWay,
+  //     'brief_testimonial': briefTestimonial,
+  //     'refer_program': referProgram,
+  //     'membership': membership,
+  //     'reason_of_program_discontinue': reasonOfProgramDiscontinue,
+  //   };
+  //
+  //   print("Program Form Details : $bodyParam");
+  //   dynamic result;
+  //   print("Face To FaceBook : $faceToFeedback");
+  //
+  //   print(bodyParam);
+  //   var headers = {
+  //     // "Authorization": "Bearer ${AppConfig().bearerToken}",
+  //     "Authorization": getHeaderToken(),
+  //   };
+  //   try {
+  //     var request = http.MultipartRequest('POST', Uri.parse(path));
+  //
+  //     request.headers.addAll(headers);
+  //     request.fields.addAll(Map.from(bodyParam));
+  //
+  //     for (var file in faceToFeedback) {
+  //       if (file.bytes != null) {
+  //         request.files.add(http.MultipartFile.fromBytes(
+  //           'face_to_feedback',
+  //           file.bytes!,
+  //           filename: file.name,
+  //         ));
+  //       } else {
+  //         print('⚠️ File ${file.name} has no bytes. Skipping.');
+  //       }
+  //     }
+  //
+  //     // faceToFeedback.forEach((element) async {
+  //     //   request.files.add(await http.MultipartFile.fromBytes(
+  //     //       'face_to_feedback', faceToFeedback.first.bytes as List<int>,
+  //     //       filename: faceToFeedback.first.name));
+  //     // });
+  //
+  //     // if (faceToFeedback != null) {
+  //     //   faceToFeedback.forEach((element) async {
+  //     //     request.files.add(
+  //     //         await http.MultipartFile.fromBytes('face_to_feedback', element));
+  //     //   });
+  //     // }
+  //
+  //     var response = await http.Response.fromStream(await request.send())
+  //         .timeout(Duration(seconds: 50));
+  //
+  //     print('submitProgramFeedbackForm Response header: $path');
+  //     print(
+  //         'submitProgramFeedbackForm Response status: ${response.statusCode}');
+  //     print('submitProgramFeedbackForm Response body: ${response.body}');
+  //
+  //     final json = jsonDecode(response.body);
+  //
+  //     if (response.statusCode != 200) {
+  //       result = RegisterResponse.fromJson(json);
+  //     } else if (response.statusCode == 500) {
+  //       result = ErrorModel(status: "0", message: AppConfig.oopsMessage);
+  //     } else {
+  //       print('submitProgramFeedbackForm result: $json');
+  //       if (json['status'].toString() == '200') {
+  //         result = RegisterResponse.fromJson(json);
+  //       } else {
+  //         result = ErrorModel.fromJson(json);
+  //       }
+  //     }
+  //   } catch (e) {
+  //     print("catch error: $e");
+  //     result = ErrorModel(status: "0", message: e.toString());
+  //   }
+  //   return result;
+  // }
 
   Future submitGutDiagnosisApi(Map formDetails) async {
     final String path = submitGutDiagnosisFormUrl;
@@ -3694,7 +3945,7 @@ class ApiClient {
 
     print("getCombinedMealApi response url:" + path);
 
-    try {
+    // try {
       final response = await httpClient.get(
         Uri.parse(path),
         headers: {
@@ -3727,10 +3978,10 @@ class ApiClient {
         final res = jsonDecode(response.body);
         result = ErrorModel.fromJson(res);
       }
-    } catch (e) {
-      print("catch error::> $e");
-      result = ErrorModel(status: "0", message: e.toString());
-    }
+    // } catch (e) {
+    //   print("catch error::> $e");
+    //   result = ErrorModel(status: "0", message: e.toString());
+    // }
     return result;
   }
 

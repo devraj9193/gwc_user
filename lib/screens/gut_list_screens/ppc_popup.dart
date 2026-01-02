@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
 import '../../../widgets/constants.dart';
+import '../../model/dashboard_model/get_program_model.dart';
 import '../../model/dashboard_model/gut_model/gut_data_model.dart';
 import 'package:intl/intl.dart';
 
@@ -12,11 +13,14 @@ class PpcPopUpScreen extends StatefulWidget {
   final ConsultationHistory? consultationHistory;
   final StageType? stageType;
   final String? postProgramStage;
+  final GetProgramModel? getProgramModel;
   const PpcPopUpScreen(
       {Key? key,
       this.consultationHistory,
       this.stageType,
-      this.postProgramStage})
+      this.postProgramStage,
+      this.getProgramModel,
+      })
       : super(key: key);
 
   @override
@@ -58,7 +62,7 @@ class _PpcPopUpScreenState extends State<PpcPopUpScreen> {
               Align(
                 alignment: Alignment.topRight,
                 child: Padding(
-                  padding: EdgeInsets.only(top: 1.h,right: 3.w,bottom: 1.h),
+                  padding: EdgeInsets.only(top: 1.h, right: 3.w, bottom: 1.h),
                   child: GestureDetector(
                     onTap: () {
                       Navigator.pop(context);
@@ -212,8 +216,7 @@ class _PpcPopUpScreenState extends State<PpcPopUpScreen> {
         Center(
           child: Text(
             // "${widget.consultationHistory?.appointDoctor?.doctor?.experience}Yrs of Experience\t"
-                    "${widget.consultationHistory?.appointDoctor?.doctor?.desc}" ??
-                '',
+            "${widget.consultationHistory?.appointDoctor?.doctor?.desc}" ?? '',
             style: TextStyle(
                 color: gBlackColor,
                 fontFamily: kFontBook,
@@ -246,7 +249,7 @@ class _PpcPopUpScreenState extends State<PpcPopUpScreen> {
         //   ),
         // ),
         Text(
-          "Your Post Consultation appointment is booked at",
+          "Your Gut Reset Reflection call is booked at",
           textAlign: TextAlign.center,
           style: TextStyle(
               color: gBlackColor,
@@ -298,6 +301,7 @@ class _PpcPopUpScreenState extends State<PpcPopUpScreen> {
                       CombinedPrepMealTransScreen(
                     stage: 3,
                     postProgramStage: widget.postProgramStage,
+                    getProgramModel: widget.getProgramModel,
                   ),
                 ),
               );

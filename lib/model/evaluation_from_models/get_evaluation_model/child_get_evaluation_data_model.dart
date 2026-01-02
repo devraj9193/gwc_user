@@ -7,6 +7,8 @@ class ChildGetEvaluationDataModel {
   String? patientId;
   String? weight;
   String? height;
+  String? dateOfBirth;
+  String? timeOfBirth;
   String? healthProblem;
   String? listProblems;
   String? listProblemsOther;
@@ -50,6 +52,27 @@ class ChildGetEvaluationDataModel {
   String? hungerPatternOther;
   String? bowelPattern;
   String? bowelPatternOther;
+  String? sexuallyActive;
+  String? sexualDrive;
+  String? libidoErectionQuality;
+  String? ejaculationIssue;
+  String? painBurningPostCoitus;
+  String? lowLibidoSymptoms;
+  String? abdominalPelvicHeaviness;
+  String? coitusPainBloatingGas;
+  String? coitusPain;
+  String? coitusBurningSensation;
+  String? coitusLethargyDullness;
+  String? coitusFrequentInfections;
+  String? lmp;
+  String? cycleLength;
+  String? cycleDuration;
+  String? anyClotsPresent;
+  String? crampsDuringPeriods;
+  String? vaginalDischarge;
+  String? dischargeColour;
+  String? regularity;
+  String? obstetricHistory;
   String? createdAt;
   String? updatedAt;
   ChildEvalPatient? patient;
@@ -59,6 +82,8 @@ class ChildGetEvaluationDataModel {
         this.patientId,
         this.weight,
         this.height,
+        this.dateOfBirth,
+        this.timeOfBirth,
         this.healthProblem,
         this.listProblems,
         this.listProblemsOther,
@@ -102,6 +127,27 @@ class ChildGetEvaluationDataModel {
         this.hungerPatternOther,
         this.bowelPattern,
         this.bowelPatternOther,
+        this.sexuallyActive,
+        this.sexualDrive,
+        this.libidoErectionQuality,
+        this.ejaculationIssue,
+        this.painBurningPostCoitus,
+        this.lowLibidoSymptoms,
+        this.abdominalPelvicHeaviness,
+        this.coitusPainBloatingGas,
+        this.coitusPain,
+        this.coitusBurningSensation,
+        this.coitusLethargyDullness,
+        this.coitusFrequentInfections,
+        this.lmp,
+        this.cycleLength,
+        this.cycleDuration,
+        this.anyClotsPresent,
+        this.crampsDuringPeriods,
+        this.vaginalDischarge,
+        this.dischargeColour,
+        this.regularity,
+        this.obstetricHistory,
         this.createdAt,
         this.updatedAt,
         this.patient,
@@ -112,6 +158,8 @@ class ChildGetEvaluationDataModel {
     patientId = json['patient_id'].toString();
     weight = json['weight'].toString();
     height = json['height'].toString();
+    dateOfBirth = json['date_of_birth'].toString();
+    timeOfBirth = json['time_of_birth'].toString();
     healthProblem = json['health_problem'];
     listProblems = json['list_problems'];
     listProblemsOther = json['list_problems_other'];
@@ -162,8 +210,31 @@ class ChildGetEvaluationDataModel {
     hungerPatternOther = json['hunger_pattern_other'];
     bowelPattern = json['bowel_pattern'];
     bowelPatternOther = json['bowel_pattern_other'];
-    createdAt = json['created_at'];
-    updatedAt = json['updated_at'];
+
+    sexuallyActive = json['sexually_active'].toString();
+    sexualDrive = json['sexual_drive'].toString();
+    libidoErectionQuality = json['libido_erection_quality'].toString();
+    ejaculationIssue = json['ejaculation_issue'].toString();
+    painBurningPostCoitus = json['pain_burning_post_coitus'].toString();
+    lowLibidoSymptoms = json['low_libido_symptoms'].toString();
+    abdominalPelvicHeaviness = json['abdominal_pelvic_heaviness'].toString();
+    coitusPainBloatingGas = json['coitus_pain_bloating_gas'].toString();
+    coitusPain = json['coitus_pain'].toString();
+    coitusBurningSensation = json['coitus_burning_sensation'].toString();
+    coitusLethargyDullness = json['coitus_lethargy_dullness'].toString();
+    coitusFrequentInfections = json['coitus_frequent_infections'].toString();
+
+    lmp = json['lmp'].toString();
+    cycleLength = json['cycle_length'].toString();
+    cycleDuration = json['cycle_duration'].toString();
+    anyClotsPresent = json['any_clots_present'].toString();
+    crampsDuringPeriods = json['cramps_during_periods'].toString();
+    vaginalDischarge = json['vaginal_discharge'].toString();
+    dischargeColour = json['discharge_colour'].toString();
+    regularity = json['regularity'].toString();
+    obstetricHistory = json['obstetric_history'].toString();
+    createdAt = json['created_at'].toString();
+    updatedAt = json['updated_at'].toString();
     patient =
     json['patient'] != null ? ChildEvalPatient.fromJson(json['patient']) : null;
   }
@@ -174,6 +245,8 @@ class ChildGetEvaluationDataModel {
     data['patient_id'] = patientId;
     data['weight'] = weight;
     data['height'] = height;
+    data['date_of_birth'] = dateOfBirth;
+    data['time_of_birth'] = timeOfBirth;
     data['health_problem'] = healthProblem;
     data['list_problems'] = listProblems;
     data['list_problems_other'] = listProblemsOther;
@@ -224,6 +297,27 @@ class ChildGetEvaluationDataModel {
     data['hunger_pattern_other'] = hungerPatternOther;
     data['bowel_pattern'] = bowelPattern;
     data['bowel_pattern_other'] = bowelPatternOther;
+    data['sexually_active'] = sexuallyActive;
+    data['sexual_drive'] = sexualDrive;
+    data['libido_erection_quality'] = libidoErectionQuality;
+    data['ejaculation_issue'] = ejaculationIssue;
+    data['pain_burning_post_coitus'] = painBurningPostCoitus;
+    data['low_libido_symptoms'] = lowLibidoSymptoms;
+    data['abdominal_pelvic_heaviness'] = abdominalPelvicHeaviness;
+    data['coitus_pain_bloating_gas'] = coitusPainBloatingGas;
+    data['coitus_pain'] = coitusPain;
+    data['coitus_burning_sensation'] = coitusBurningSensation;
+    data['coitus_lethargy_dullness'] = coitusLethargyDullness;
+    data['coitus_frequent_infections'] = coitusFrequentInfections;
+    data['lmp'] = lmp;
+    data['cycle_length'] = cycleLength;
+    data['cycle_duration'] = cycleDuration;
+    data['any_clots_present'] = anyClotsPresent;
+    data['cramps_during_periods'] = crampsDuringPeriods;
+    data['vaginal_discharge'] = vaginalDischarge;
+    data['discharge_colour'] = dischargeColour;
+    data['regularity'] = regularity;
+    data['obstetric_history'] = obstetricHistory;
     data['created_at'] = createdAt;
     data['updated_at'] = updatedAt;
     if (patient != null) {

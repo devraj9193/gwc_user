@@ -4,11 +4,15 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
 import 'package:gwc_customer_web/screens/evalution_form/web_eval_screens/web_eval_screen.dart';
+import 'package:gwc_customer_web/widgets/dart_extensions.dart';
+import 'package:gwc_customer_web/widgets/text_fields/custom_date_text_field.dart';
+import 'package:provider/provider.dart';
 
 import '../../model/dashboard_model/report_upload_model/report_upload_model.dart';
 import '../../model/error_model.dart';
 import '../../model/evaluation_from_models/evaluation_model_format2.dart';
 import '../../model/evaluation_from_models/get_evaluation_model/child_get_evaluation_data_model.dart';
+import '../../providers/dashboard_provider.dart';
 import '../../repository/api_service.dart';
 import '../../repository/evaluation_form_repository/evanluation_form_repo.dart';
 import '../../services/evaluation_fome_service/evaluation_form_service.dart';
@@ -39,10 +43,17 @@ class EvaluationFormPage2 extends StatefulWidget {
 }
 
 class _EvaluationFormPage2State extends State<EvaluationFormPage2> {
+  String userGender = "";
+
   final formKey1 = GlobalKey<FormState>();
   final formKey2 = GlobalKey<FormState>();
   final formKey3 = GlobalKey<FormState>();
   final formKey4 = GlobalKey<FormState>();
+  final formKey5 = GlobalKey<FormState>();
+  final formKey5Extra = GlobalKey<FormState>();
+
+  final formKey6 = GlobalKey<FormState>();
+  final formKey6Extra = GlobalKey<FormState>();
 
   final glassWaterKey = GlobalKey<FormState>();
 
@@ -123,12 +134,56 @@ class _EvaluationFormPage2State extends State<EvaluationFormPage2> {
   ];
   String bowelPatternSelected = "";
 
+  ///Female sexual history questions
+  String selectedFemaleActive = "";
+  final coitusPainController = TextEditingController();
+  final painCoitusController  = TextEditingController();
+  final coitusBurningSensation = TextEditingController();
+  final coitusLethargyDullness = TextEditingController();
+  final coitusFrequentInfections = TextEditingController();
+  String selectedFemaleDrive = '';
+
+  final sexualDriveList = [
+    "High",
+    'Moderate',
+    "Low",
+    'Fluctuating',
+  ];
+
+  final menstrualList = [
+    "Yes",
+    "No",
+  ];
+
+  ///Male sexual history questions
+  String selectedMaleActive = "";
+  final painBurningPostCoitus = TextEditingController();
+  final libidoController = TextEditingController();
+  final stressController = TextEditingController();
+  String selectedMaleDrive = '';
+  String selectedLibido = '';
+  String selectedEjaculation = '';
+
+  final libidoList = [
+    "Stable",
+    'Excessive',
+    "Weak",
+  ];
+
+  late DateTime _startTime;
+
   @override
   void initState() {
     // TODO: implement initState
+    // Start timer when entering screen
+    _startTime = DateTime.now();
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
       storeData();
+    });
+    setState(() {
+      userGender = _pref?.getString(AppConfig.User_gender) ?? "";
+      debugPrint("User Gender : $userGender");
     });
   }
 
@@ -186,6 +241,32 @@ class _EvaluationFormPage2State extends State<EvaluationFormPage2> {
     hungerPatternSelected = model?.hungerPattern ?? '';
     bowelPatternSelected = model?.bowelPattern ?? '';
     bowelPatternController.text = model?.bowelPatternOther ?? '';
+
+    if (userGender.toLowerCase() == "male"){
+      selectedMaleActive = model?.sexuallyActive?.capitalize() ?? '';
+    } else {
+      selectedFemaleActive = model?.sexuallyActive?.capitalize() ?? '';
+    }
+
+    if (userGender.toLowerCase() == "male"){
+      selectedMaleDrive = model?.sexualDrive ?? '';
+    } else {
+      selectedFemaleDrive = model?.sexualDrive ?? '';
+    }
+    ///female questions answer
+    coitusPainController.text =   model?.coitusPainBloatingGas ?? '';
+    painCoitusController.text = model?.coitusPain ?? '';
+    coitusBurningSensation.text = model?.coitusBurningSensation ?? '';
+    coitusLethargyDullness.text = model?.coitusLethargyDullness ?? "";
+    coitusFrequentInfections.text = model?.coitusFrequentInfections ?? '';
+
+    ///male questions answer
+    selectedLibido = model?.libidoErectionQuality ?? '';
+    selectedEjaculation = model?.ejaculationIssue ?? '';
+    painBurningPostCoitus.text = model?.painBurningPostCoitus ?? '';
+    libidoController.text= model?.lowLibidoSymptoms ?? '';
+    stressController.text = model?.abdominalPelvicHeaviness ?? '';
+
     setState(() {});
   }
 
@@ -195,88 +276,91 @@ class _EvaluationFormPage2State extends State<EvaluationFormPage2> {
 
   @override
   Widget build(BuildContext context) {
-    return widget.isWeb ? buildEvalForm() : Container(
-      decoration: const BoxDecoration(
-        image: DecorationImage(
-          image: AssetImage("assets/images/eval_bg.png"),
-          fit: BoxFit.fitWidth,
-          colorFilter: ColorFilter.mode(kPrimaryColor, BlendMode.lighten),
-        ),
-      ),
-      child: SafeArea(
-        child: Scaffold(
-          backgroundColor: Colors.transparent,
-          floatingActionButton: FloatingActionButton(
-            onPressed: () {
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => TicketChatScreen(
-                    userName: "${_pref?.getString(AppConfig.User_Name)}",
-                    thumbNail: "${_pref?.getString(AppConfig.User_Profile)}",
-                    ticketId:
-                        _pref?.getString(AppConfig.User_ticket_id).toString() ??
-                            '',
-                    subject: '',
-                    email: "${_pref?.getString(AppConfig.User_Email)}",
-                    ticketStatus: 1,
-                  ),
-                ),
-              );
-            },
-            backgroundColor: gsecondaryColor.withOpacity(0.7),
-            child: const ImageIcon(
-              AssetImage("assets/images/noun-chat-5153452.png"),
+    return widget.isWeb
+        ? buildEvalForm()
+        : Container(
+            decoration: const BoxDecoration(
+              image: DecorationImage(
+                image: AssetImage("assets/images/eval_bg.png"),
+                fit: BoxFit.fitWidth,
+                colorFilter: ColorFilter.mode(kPrimaryColor, BlendMode.lighten),
+              ),
             ),
-          ),
-          body: Column(
-            children: [
-              Padding(
-                padding: EdgeInsets.only(left: 4.w, right: 4.w, top: 3.h),
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
+            child: SafeArea(
+              child: Scaffold(
+                backgroundColor: Colors.transparent,
+                // floatingActionButton: FloatingActionButton(
+                //   onPressed: () {
+                //     Navigator.push(
+                //       context,
+                //       MaterialPageRoute(
+                //         builder: (_) => TicketChatScreen(
+                //           userName: "${_pref?.getString(AppConfig.User_Name)}",
+                //           thumbNail: "${_pref?.getString(AppConfig.User_Profile)}",
+                //           ticketId:
+                //               _pref?.getString(AppConfig.User_ticket_id).toString() ??
+                //                   '',
+                //           subject: '',
+                //           email: "${_pref?.getString(AppConfig.User_Email)}",
+                //           ticketStatus: 1,
+                //         ),
+                //       ),
+                //     );
+                //   },
+                //   backgroundColor: gsecondaryColor.withOpacity(0.7),
+                //   child: const ImageIcon(
+                //     AssetImage("assets/images/noun-chat-5153452.png"),
+                //   ),
+                // ),
+                body: Column(
                   children: [
-                    buildAppBar(() {
-                      Navigator.pop(context);
-                    }),
+                    Padding(
+                      padding: EdgeInsets.only(left: 4.w, right: 4.w, top: 3.h),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          buildAppBar(() {
+                            Navigator.pop(context);
+                          }),
+                        ],
+                      ),
+                    ),
+                    SizedBox(
+                      height: 4.h,
+                    ),
+                    Expanded(
+                      child: GestureDetector(
+                        onPanDown: (_) {
+                          hideKeyboard();
+                        },
+                        child: Container(
+                          width: double.maxFinite,
+                          padding: EdgeInsets.symmetric(
+                              horizontal: 3.w, vertical: 3.h),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            boxShadow: [
+                              BoxShadow(
+                                  blurRadius: 2,
+                                  color: Colors.grey.withOpacity(0.5))
+                            ],
+                            borderRadius: const BorderRadius.only(
+                              topLeft: Radius.circular(30),
+                              topRight: Radius.circular(30),
+                            ),
+                          ),
+                          child: buildEvalForm(),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
-              SizedBox(
-                height: 4.h,
-              ),
-              Expanded(
-                child: GestureDetector(
-                  onPanDown: (_) {
-                    hideKeyboard();
-                  },
-                  child: Container(
-                    width: double.maxFinite,
-                    padding:
-                        EdgeInsets.symmetric(horizontal: 3.w, vertical: 3.h),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      boxShadow: [
-                        BoxShadow(
-                            blurRadius: 2, color: Colors.grey.withOpacity(0.5))
-                      ],
-                      borderRadius: const BorderRadius.only(
-                        topLeft: Radius.circular(30),
-                        topRight: Radius.circular(30),
-                      ),
-                    ),
-                    child: buildEvalForm(),
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+            ),
+          );
   }
 
-  buildEvalForm(){
+  buildEvalForm() {
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
       child: Container(
@@ -287,194 +371,59 @@ class _EvaluationFormPage2State extends State<EvaluationFormPage2> {
             buildFoodHabitsDetails(),
             buildLifeStyleDetails(),
             buildBowelDetails(),
+            if (userGender.toLowerCase() == "male") ...[
+              buildMaleSexualHistory(),
+            ] else ...[
+              buildFemaleSexualHistory(),
+            ],
             Center(
               child: ButtonWidget(
                 onPressed: () {
-                  if (glassesOfWater.isEmpty) {
-                    Scrollable.ensureVisible(
-                        glassWaterKey.currentContext!,
-                        duration:
-                        const Duration(milliseconds: 1000));
-                    showCustomSnack(
-                        "Please select How Many glass of water do you drink a day");
-                  } else if (selectedHabitCheckBoxList.isEmpty &&
-                      !habitOtherSelected) {
-                    Scrollable.ensureVisible(
-                        habbitsKey.currentContext!,
-                        duration:
-                        const Duration(milliseconds: 1000));
-                    showCustomSnack(
-                        "Please select Habits or Addiction");
-                  } else if (mealPreferenceSelected.isEmpty) {
-                    Scrollable.ensureVisible(
-                        bowelMealKey.currentContext!,
-                        duration:
-                        const Duration(milliseconds: 1000));
-                    showCustomSnack(
-                        "Please select What is your meal preference");
-                  } else if (hungerPatternSelected.isEmpty) {
-                    Scrollable.ensureVisible(
-                        hungerKey.currentContext!,
-                        duration:
-                        const Duration(milliseconds: 1000));
-                    showCustomSnack(
-                        "Please select Hunger Pattern");
-                  } else if (bowelPatternSelected.isEmpty) {
-                    Scrollable.ensureVisible(
-                        bowelPatternKey.currentContext!,
-                        duration:
-                        const Duration(milliseconds: 1000));
-                    showCustomSnack(
-                        "Please select Bowel Pattern");
-                  } else {
-                    if (formKey1.currentState!.validate()) {
-                      if (formKey2.currentState!.validate()) {
-                        if (formKey3.currentState!.validate()) {
-                          if (formKey4.currentState!.validate()) {
-                            submitFormDetails();
-                          } else {
-                            Scrollable.ensureVisible(
-                                formKey4.currentContext!,
-                                duration: const Duration(
-                                    milliseconds: 1000));
-                          }
-                        } else {
-                          Scrollable.ensureVisible(
-                              formKey3.currentContext!,
-                              duration: const Duration(
-                                  milliseconds: 1000));
-                        }
-                      } else {
-                        Scrollable.ensureVisible(
-                            formKey2.currentContext!,
-                            duration: const Duration(
-                                milliseconds: 1000));
-                      }
-                    } else {
-                      Scrollable.ensureVisible(
-                          formKey1.currentContext!,
-                          duration:
-                          const Duration(milliseconds: 1000));
+                  final formKeys = [
+                    formKey1,
+                    formKey2,
+                    formKey3,
+                    formKey4,
+                    // formKey5,
+                    // if (selectedFemaleActive == "Yes") formKey5Extra,
+                    //
+                    // formKey6,
+                    // if (selectedMaleActive == "Yes") formKey6Extra,
+
+                  ];
+
+                  for (var key in formKeys) {
+                    final isValid = key.currentState?.validate() ?? false;
+                    if (!isValid) {
+                      safeScrollTo(key); // Scroll to first invalid form
+                      return; // Stop here
                     }
                   }
+
+                  // All validated ✔
+                  submitFormDetails();
                 },
                 text: 'Submit',
                 isLoading: isSubmitPressed,
                 buttonWidth: 18.w,
               ),
             ),
-            // Center(
-            //   child: IntrinsicWidth(
-            //     child: GestureDetector(
-            //       onTap: () {
-            //         if (glassesOfWater.isEmpty) {
-            //           Scrollable.ensureVisible(
-            //               glassWaterKey.currentContext!,
-            //               duration: const Duration(
-            //                   milliseconds: 1000));
-            //           showCustomSnack(
-            //               "Please select How Many glass of water do you drink a day");
-            //         } else if (selectedHabitCheckBoxList
-            //             .isEmpty &&
-            //             !habitOtherSelected) {
-            //           Scrollable.ensureVisible(
-            //               habbitsKey.currentContext!,
-            //               duration: const Duration(
-            //                   milliseconds: 1000));
-            //           showCustomSnack(
-            //               "Please select Habits or Addiction");
-            //         } else if (mealPreferenceSelected
-            //             .isEmpty) {
-            //           Scrollable.ensureVisible(
-            //               bowelMealKey.currentContext!,
-            //               duration: const Duration(
-            //                   milliseconds: 1000));
-            //           showCustomSnack(
-            //               "Please select What is your meal preference");
-            //         } else if (hungerPatternSelected
-            //             .isEmpty) {
-            //           Scrollable.ensureVisible(
-            //               hungerKey.currentContext!,
-            //               duration: const Duration(
-            //                   milliseconds: 1000));
-            //           showCustomSnack(
-            //               "Please select Hunger Pattern");
-            //         } else if (bowelPatternSelected.isEmpty) {
-            //           Scrollable.ensureVisible(
-            //               bowelPatternKey.currentContext!,
-            //               duration: const Duration(
-            //                   milliseconds: 1000));
-            //           showCustomSnack(
-            //               "Please select Bowel Pattern");
-            //         } else {
-            //           if (formKey1.currentState!.validate()) {
-            //             if (formKey2.currentState!
-            //                 .validate()) {
-            //               if (formKey3.currentState!
-            //                   .validate()) {
-            //                 if (formKey4.currentState!
-            //                     .validate()) {
-            //                   submitFormDetails();
-            //                 } else {
-            //                   Scrollable.ensureVisible(
-            //                       formKey4.currentContext!,
-            //                       duration: const Duration(
-            //                           milliseconds: 1000));
-            //                 }
-            //               } else {
-            //                 Scrollable.ensureVisible(
-            //                     formKey3.currentContext!,
-            //                     duration: const Duration(
-            //                         milliseconds: 1000));
-            //               }
-            //             } else {
-            //               Scrollable.ensureVisible(
-            //                   formKey2.currentContext!,
-            //                   duration: const Duration(
-            //                       milliseconds: 1000));
-            //             }
-            //           } else {
-            //             Scrollable.ensureVisible(
-            //                 formKey1.currentContext!,
-            //                 duration: const Duration(
-            //                     milliseconds: 1000));
-            //           }
-            //         }
-            //       },
-            //       child: Container(
-            //
-            //         margin: EdgeInsets.symmetric(vertical: 4.h),
-            //         padding: EdgeInsets.symmetric(
-            //             vertical: 1.5.h, horizontal: 5.w),
-            //         decoration: BoxDecoration(
-            //           color: eUser().buttonColor,
-            //           borderRadius: BorderRadius.circular(
-            //               eUser().buttonBorderRadius),
-            //
-            //           // border: Border.all(
-            //           //     color: eUser().buttonBorderColor,
-            //           //     width: eUser().buttonBorderWidth
-            //           // ),
-            //         ),
-            //         child: isSubmitPressed
-            //             ? buildThreeBounceIndicator(color: gWhiteColor)
-            //             : Center(
-            //           child: Text(
-            //             'Submit',
-            //             style: TextStyle(
-            //               fontFamily: eUser().buttonTextFont,
-            //               color: eUser().buttonTextColor,
-            //               fontSize: eUser().buttonTextSize,
-            //             ),
-            //           ),),
-            //       ),
-            //     ),
-            //   ),
-            // ),
           ],
         ),
       ),
     );
+  }
+
+  void safeScrollTo(GlobalKey key) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final ctx = key.currentContext;
+      if (ctx != null) {
+        Scrollable.ensureVisible(
+          ctx,
+          duration: const Duration(milliseconds: 900),
+        );
+      }
+    });
   }
 
   buildHealthDetails() {
@@ -1886,6 +1835,355 @@ class _EvaluationFormPage2State extends State<EvaluationFormPage2> {
     );
   }
 
+  buildFemaleSexualHistory() {
+    return Form(
+      key: formKey5,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Text(
+                    "Female Sexual History",
+                    textAlign: TextAlign.start,
+                    style: TextStyle(
+                        fontFamily: kFontBold,
+                        color: gBlackColor,
+                        fontSize: headingFont),
+                  ),
+                  SizedBox(width: 2.w),
+                  Expanded(
+                    child: Container(
+                      height: 1,
+                      color: kLineColor,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          SizedBox(height: 3.h),
+          buildLabelTextField("Are you currently sexually active?",
+              fontSize: questionFont),
+          buildRadioButtons(
+            options: menstrualList,
+            selectedValue: selectedFemaleActive,
+            onChanged: (val) {
+              setState(() => selectedFemaleActive = val!);
+            },
+          ),
+          if (selectedFemaleActive == "Yes")
+            Form(key: formKey5Extra,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(height: 2.h),
+                  buildLabelTextField("Sexual drive", fontSize: questionFont),
+                  SizedBox(height: 1.h),
+                  buildRadioButtons(
+                    options: sexualDriveList,
+                    selectedValue: selectedFemaleDrive,
+                    onChanged: (val) {
+                      setState(() => selectedFemaleDrive = val!);
+                    },
+                  ),
+                  SizedBox(height: 1.h),
+                  buildLabelTextField(
+                      "Abdominal pain, bloating or gas after coitus(Intercourse)?",
+                      fontSize: questionFont),
+                  CustomTextField(
+                    controller: coitusPainController,
+                    hintText: "Enter Your answer",
+                    borderType: TextFieldBorderType.underline,
+                    keyboardType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.next,
+                    validator: (value) {
+                      if (value!.isEmpty) {
+                        return 'Please Enter Your Answer';
+                      } else if (value.length < 2) {
+                        return emptyStringMsg;
+                      } else {
+                        return null;
+                      }
+                    },
+                  ),
+                  SizedBox(height: 2.h),
+                  buildLabelTextField(
+                      "Any pain before, during or after coitus(Intercourse)?",
+                      fontSize: questionFont),
+                  CustomTextField(
+                    controller: painCoitusController,
+                    hintText: "Enter Your answer",
+                    borderType: TextFieldBorderType.underline,
+                    keyboardType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.next,
+                    validator: (value) {
+                      if (value!.isEmpty) {
+                        return 'Please Enter Your Answer';
+                      } else if (value.length < 2) {
+                        return emptyStringMsg;
+                      } else {
+                        return null;
+                      }
+                    },
+                  ),
+                  SizedBox(height: 2.h),
+                  buildLabelTextField(
+                      "Any burning sensation post coitus(Intercourse)?",
+                      fontSize: questionFont),
+                  CustomTextField(
+                    controller: coitusBurningSensation,
+                    hintText: "Enter Your answer",
+                    borderType: TextFieldBorderType.underline,
+                    keyboardType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.next,
+                    validator: (value) {
+                      if (value!.isEmpty) {
+                        return 'Please Enter Your Answer';
+                      } else if (value.length < 2) {
+                        return emptyStringMsg;
+                      } else {
+                        return null;
+                      }
+                    },
+                  ),
+                  SizedBox(height: 2.h),
+                  buildLabelTextField(
+                      "Lethargy or dullness after coitus(Intercourse)?",
+                      fontSize: questionFont),
+                  CustomTextField(
+                    controller: coitusLethargyDullness,
+                    hintText: "Enter Your answer",
+                    borderType: TextFieldBorderType.underline,
+                    keyboardType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.next,
+                    validator: (value) {
+                      if (value!.isEmpty) {
+                        return 'Please Enter Your Answer';
+                      } else if (value.length < 2) {
+                        return emptyStringMsg;
+                      } else {
+                        return null;
+                      }
+                    },
+                  ),
+                  SizedBox(height: 2.h),
+                  buildLabelTextField(
+                      "Do you develop frequent infections post coitus(Intercourse)?",
+                      fontSize: questionFont),
+                  CustomTextField(
+                    controller: coitusFrequentInfections,
+                    hintText: "Enter Your answer",
+                    borderType: TextFieldBorderType.underline,
+                    keyboardType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.next,
+                    validator: (value) {
+                      if (value!.isEmpty) {
+                        return 'Please Enter Your Answer';
+                      } else if (value.length < 2) {
+                        return emptyStringMsg;
+                      } else {
+                        return null;
+                      }
+                    },
+                  ),
+                ],
+              ),
+            ),
+          SizedBox(height: 4.h),
+        ],
+      ),
+    );
+  }
+
+  buildMaleSexualHistory() {
+    return Form(
+      key: formKey6,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Text(
+                    "Male Sexual History",
+                    textAlign: TextAlign.start,
+                    style: TextStyle(
+                        fontFamily: kFontBold,
+                        color: gBlackColor,
+                        fontSize: headingFont),
+                  ),
+                  SizedBox(width: 2.w),
+                  Expanded(
+                    child: Container(
+                      height: 1,
+                      color: kLineColor,
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          SizedBox(height: 3.h),
+          buildLabelTextField("Are you currently sexually active?",
+              fontSize: questionFont),
+          buildRadioButtons(
+            options: menstrualList,
+            selectedValue: selectedMaleActive,
+            onChanged: (val) {
+              setState(() => selectedMaleActive = val!);
+            },
+          ),
+          if (selectedMaleActive == "Yes")
+            Form(key: formKey6Extra,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SizedBox(height: 2.h),
+                  buildLabelTextField("Sexual drive", fontSize: questionFont),
+                  SizedBox(height: 1.h),
+                  buildRadioButtons(
+                    options: sexualDriveList,
+                    selectedValue: selectedMaleDrive,
+                    onChanged: (val) {
+                      setState(() => selectedMaleDrive = val!);
+                    },
+                  ),
+                  SizedBox(height: 1.h),
+                  buildLabelTextField("Libido erection Quality",
+                      fontSize: questionFont),
+                  SizedBox(height: 1.h),
+                  buildRadioButtons(
+                    options: libidoList,
+                    selectedValue: selectedLibido,
+                    onChanged: (val) {
+                      setState(() => selectedLibido = val!);
+                    },
+                  ),
+                  SizedBox(height: 1.h),
+                  buildLabelTextField("Premature/Delayed ejaculation:",
+                      fontSize: questionFont),
+                  SizedBox(height: 1.h),
+                  buildRadioButtons(
+                    options: menstrualList,
+                    selectedValue: selectedEjaculation,
+                    onChanged: (val) {
+                      setState(() => selectedEjaculation = val!);
+                    },
+                  ),
+                  SizedBox(height: 1.h),
+                  buildLabelTextField("Pain or Burning post Coitus(Intercourse)?",
+                      fontSize: questionFont),
+                  CustomTextField(
+                    controller: painBurningPostCoitus,
+                    hintText: "Enter Your answer",
+                    borderType: TextFieldBorderType.underline,
+                    keyboardType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.next,
+                    validator: (value) {
+                      if (value!.isEmpty) {
+                        return 'Please Enter Your Answer';
+                      } else if (value.length < 2) {
+                        return emptyStringMsg;
+                      } else {
+                        return null;
+                      }
+                    },
+                  ),
+                  SizedBox(height: 2.h),
+                  buildLabelTextField(
+                      "Weight gain, sluggishness, or excessive sleep associated with low libido?",
+                      fontSize: questionFont),
+                  CustomTextField(
+                    controller: libidoController,
+                    hintText: "Enter Your answer",
+                    borderType: TextFieldBorderType.underline,
+                    keyboardType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.next,
+                    validator: (value) {
+                      if (value!.isEmpty) {
+                        return 'Please Enter Your Answer';
+                      } else if (value.length < 2) {
+                        return emptyStringMsg;
+                      } else {
+                        return null;
+                      }
+                    },
+                  ),
+                  SizedBox(height: 2.h),
+                  buildLabelTextField(
+                      "Abdominal or pelvic heaviness after meals or stress?",
+                      fontSize: questionFont),
+                  CustomTextField(
+                    controller: stressController,
+                    hintText: "Enter Your answer",
+                    borderType: TextFieldBorderType.underline,
+                    keyboardType: TextInputType.emailAddress,
+                    textInputAction: TextInputAction.next,
+                    validator: (value) {
+                      if (value!.isEmpty) {
+                        return 'Please Enter Your Answer';
+                      } else if (value.length < 2) {
+                        return emptyStringMsg;
+                      } else {
+                        return null;
+                      }
+                    },
+                  ),
+                ],
+              ),
+            ),
+          SizedBox(height: 4.h),
+        ],
+      ),
+    );
+  }
+
+  Widget buildRadioButtons({
+    required List<String> options,
+    required String selectedValue,
+    required ValueChanged<String?> onChanged,
+  }) {
+    return Wrap(
+      direction: Axis.horizontal,
+      spacing: 3.w,
+      runSpacing: 0,
+      children: options.map((option) {
+        final bool isSelected = option == selectedValue;
+
+        return InkWell(
+          onTap: () => onChanged(option),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Radio<String>(
+                value: option,
+                groupValue: selectedValue,
+                activeColor: gsecondaryColor,
+                onChanged: onChanged,
+              ),
+              Text(
+                option,
+                style: TextStyle(
+                  fontSize: isSelected ? fontSize13 : fontSize12,
+                  fontFamily: isSelected ? fontMedium : fontBook,
+                  color: isSelected ? gsecondaryColor : gHintTextColor,
+                ),
+              ),
+            ],
+          ),
+        );
+      }).toList(),
+    );
+  }
+
   buildWrapingCheckBox(CheckBoxSettings healthCheckBox) {
     return IntrinsicWidth(
       child: CheckboxListTile(
@@ -2083,6 +2381,20 @@ class _EvaluationFormPage2State extends State<EvaluationFormPage2> {
       hungerOther: hungerPatternController.text,
       bowelPattern: bowelPatternSelected,
       bowelPatterOther: bowelPatternController.text,
+      sexuallyActive:
+          userGender == "male" ? selectedMaleActive.toString() : selectedFemaleActive.toString(),
+      sexualDrive:
+          userGender == "male" ? selectedMaleDrive.toString() : selectedFemaleDrive.toString(),
+      afterCoitus:painCoitusController.text.toString(),
+      beforeCoitus: coitusPainController.text.toString(),
+      postCoitus: coitusBurningSensation.text.toString(),
+      lethargy: coitusLethargyDullness.text.toString(),
+      develop: coitusFrequentInfections.text.toString(),
+      libido: selectedLibido.toString(),
+      ejaculation: selectedEjaculation.toString(),
+      painCoitus: painBurningPostCoitus.text.toString(),
+      lowLibido: libidoController.text.toString(),
+      stress: stressController.text.toString(),
       part: "2",
     );
   }
@@ -2109,6 +2421,16 @@ class _EvaluationFormPage2State extends State<EvaluationFormPage2> {
     setState(() {
       isSubmitPressed = true;
     });
+
+    final endTime = DateTime.now();
+    final durationSeconds = endTime.difference(_startTime).inSeconds;
+
+    print("⏱ Eval 2 Viewed Duration: $durationSeconds seconds");
+
+    // call provider API
+    await Provider.of<DashboardProvider>(context, listen: false)
+        .submitGrr(context, "eval-2", durationSeconds.toString(), isEval: true);
+
     final res = await EvaluationFormService(repository: evalRepository)
         .submitEvaluationFormService(form, medicalReports);
     print("eval form response" + res.runtimeType.toString());
@@ -2119,9 +2441,12 @@ class _EvaluationFormPage2State extends State<EvaluationFormPage2> {
       });
       // _pref!.setString(AppConfig.EVAL_STATUS, "evaluation_done");
       // AppConfig().showSnackbar(context, result.message ?? '');
-      Navigator.push(context,
-          MaterialPageRoute(builder: (ctx) => widget.isWeb
-              ? const WebEvalScreen() : const EvaluationUploadReport()));
+      Navigator.push(
+          context,
+          MaterialPageRoute(
+              builder: (ctx) => widget.isWeb
+                  ? const WebEvalScreen()
+                  : const EvaluationUploadReport()));
       // Navigator.of(context).pushAndRemoveUntil(
       //   MaterialPageRoute(
       //       builder: (context) =>

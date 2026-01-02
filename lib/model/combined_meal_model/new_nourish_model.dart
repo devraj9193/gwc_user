@@ -12,16 +12,16 @@ class NewNourishModel {
     data = json['data'];
     totalDays = json['total_days'];
     mealNote = json['meal_note'];
-    value = json['value'] != null ? new ChildNourishModel.fromJson(json['value']) : null;
+    value = json['value'] != null ? ChildNourishModel.fromJson(json['value']) : null;
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
+    final Map<String, dynamic> data = <String, dynamic>{};
     data['data'] = this.data;
-    data['meal_note'] = this.mealNote;
-    data['total_days'] = this.totalDays;
-    if (this.value != null) {
-      data['value'] = this.value!.toJson();
+    data['meal_note'] = mealNote;
+    data['total_days'] = totalDays;
+    if (value != null) {
+      data['value'] = value!.toJson();
     }
     return data;
   }

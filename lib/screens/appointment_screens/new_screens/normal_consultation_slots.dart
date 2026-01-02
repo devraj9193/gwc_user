@@ -17,6 +17,7 @@ import '../../../utils/app_config.dart';
 import 'package:intl/intl.dart';
 import 'package:http/http.dart' as http;
 
+import '../../../utils/responsive_helper.dart';
 import '../../../widgets/button_widget.dart';
 import '../../../widgets/constants.dart';
 import '../../../widgets/widgets.dart';
@@ -48,6 +49,10 @@ class _NormalConsultationSlotsState extends State<NormalConsultationSlots> {
   bool showBookingProgress = false;
   final SharedPreferences _pref = AppConfig().preferences!;
 
+  String selectedLanguage = "English";
+  List<String> availableLanguages = [];
+  final langs = <String>{}; // 👈 Set for unique languages
+
   @override
   void initState() {
     super.initState();
@@ -73,14 +78,26 @@ class _NormalConsultationSlotsState extends State<NormalConsultationSlots> {
     if (res.runtimeType == UniqueSlotsModel) {
       UniqueSlotsModel result = res;
       setState(() {
+        newConsultationSlotList.clear();
         for (var e in result.uniqueSlots) {
           if (e.isShow != 0) {
             newConsultationSlotList.add(e);
-            print("slotsElement : ${newConsultationSlotList.length}");
+
+            final slotLangs = e.languages.toString().split(",");
+            langs.addAll(slotLangs.map((e) => e.trim()));
           }
         }
-        // newConsultationSlotList = result.uniqueSlots!;
+
+        // Instead of ["All", ...]
+        availableLanguages = langs.toList();
+
+        // 👇 Auto-select first language if list is not empty
+        if (availableLanguages.isNotEmpty) {
+          selectedLanguage = availableLanguages.first;
+        }
+
         isLoading = false;
+
         if (newConsultationSlotList.isEmpty) {
           slotErrorText = AppConfig.slotErrorText;
         }
@@ -103,10 +120,15 @@ class _NormalConsultationSlotsState extends State<NormalConsultationSlots> {
 
   @override
   Widget build(BuildContext context) {
-    return mainView();
-  }
+    final responsive = ResponsiveHelper(context);
 
-  mainView() {
+    final filteredSlots = newConsultationSlotList.where((slot) {
+      return slot.languages!
+          .split(",")
+          .map((e) => e.trim())
+          .contains(selectedLanguage);
+    }).toList();
+
     return Center(
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: 3.w),
@@ -124,50 +146,161 @@ class _NormalConsultationSlotsState extends State<NormalConsultationSlots> {
             ),
             buildNewChooseDay(),
             // buildChooseDay(),
-            Text(
-              "Choose Your Preferred Time",
-              style: TextStyle(
-                  fontFamily: kFontBold,
-                  color: eUser().mainHeadingColor,
-                  fontSize: 15.dp),
-            ),
-            SizedBox(height: 2.h),
-            SizedBox(
-              width: double.infinity,
-              child: (isLoading)
-                  ? Center(
-                      child: buildCircularIndicator(),
-                    )
-                  : (newConsultationSlotList.isEmpty)
-                      ? Center(
-                          child: Text(
-                            slotErrorText,
-                            style: TextStyle(
-                                fontFamily: kFontBold,
-                                color: gHintTextColor,
-                                fontSize: 13.dp),
-                          ),
-                        )
-                      : Wrap(
-                          alignment: WrapAlignment.center,
-                          runSpacing: 20,
-                          spacing: 20,
-                          children: [
-                            // ...list.map((e) => buildChooseTime(e)).toList(),
-                            ...newConsultationSlotList
-                                .map((e) => buildNewConsultationChooseTime(e))
-                                .toList()
-                          ],
+            (isLoading)
+                ? Center(
+                    child: buildCircularIndicator(),
+                  )
+                : Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      SizedBox(height: 2.h),
+                      Text(
+                        "Choose Language",
+                        style: TextStyle(
+                          fontFamily: kFontBold,
+                          color: eUser().mainHeadingColor,
+                          fontSize: 15.dp,
                         ),
-            ),
+                      ),
+                      SizedBox(height: 2.h),
+                      SingleChildScrollView(
+                        scrollDirection: Axis.horizontal,
+                        child: Row(
+                          children: availableLanguages.map((lang) {
+                            final isSelected = selectedLanguage == lang;
+
+                            return Padding(
+                              padding:
+                                  const EdgeInsets.symmetric(horizontal: 4.0),
+                              child: GestureDetector(
+                                onTap: () {
+                                  if (selectedLanguage != lang) {
+                                    showDialog(
+                                      context: context,
+                                      builder: (ctx) => AlertDialog(
+                                        title: Text(
+                                          "Confirm Language", // 👈 Heading
+                                          style: TextStyle(
+                                            fontFamily: kFontBold,
+                                            color: eUser().mainHeadingColor,
+                                            fontSize: 15.dp,
+                                          ),
+                                        ),
+                                        content: Text(
+                                          "Please confirm if you’d like to proceed with $lang.",
+                                          style: TextStyle(
+                                            fontFamily: kFontBook,
+                                            color: eUser().mainHeadingColor,
+                                            fontSize: 13.dp,
+                                          ),
+                                        ),
+                                        actions: [
+                                          ButtonWidget(
+                                            text: "OK",
+                                            onPressed: () {
+                                              Navigator.pop(ctx); // close popup
+                                              setState(() {
+                                                selectedLanguage =
+                                                    lang; // update after confirm
+                                              });
+                                            },
+                                            isLoading: false,
+                                            radius: 8,
+                                            buttonWidth: responsive.isMobile ? 10.w : 6.w,
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                  }
+                                },
+                                child: Container(
+                                  padding: EdgeInsets.symmetric(
+                                      horizontal: 2.w, vertical: 0.8.h),
+                                  decoration: BoxDecoration(
+                                    borderRadius: const BorderRadius.all(
+                                        Radius.circular(8)),
+                                    gradient: selectedLanguage == lang
+                                        ? LinearGradient(
+                                            begin: Alignment.topCenter,
+                                            end: Alignment.bottomCenter,
+                                            colors: [
+                                              gsecondaryColor.withOpacity(0.3),
+                                              gsecondaryColor.withOpacity(0.5),
+                                            ],
+                                          )
+                                        : null, // 👈 No gradient for unselected
+                                    color: selectedLanguage == lang
+                                        ? null
+                                        : gWhiteColor, // 👈 White for unselected
+                                    border: Border.all(
+                                      color: selectedLanguage == lang
+                                          ? Colors.transparent
+                                          : gGreyColor.withOpacity(0.4),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    lang,
+                                    style: TextStyle(
+                                      fontFamily:
+                                          isSelected ? kFontBook : kFontMedium,
+                                      color: isSelected
+                                          ? gWhiteColor
+                                          : eUser().mainHeadingColor,
+                                      fontSize: isSelected ? 13.dp : 12.dp,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            );
+                          }).toList(),
+                        ),
+                      ),
+                      SizedBox(height: 2.h),
+                      Text(
+                        "Choose Your Preferred Time",
+                        style: TextStyle(
+                            fontFamily: kFontBold,
+                            color: eUser().mainHeadingColor,
+                            fontSize: 15.dp),
+                      ),
+                      SizedBox(height: 2.h),
+                      SizedBox(
+                        width: double.infinity,
+                        child: (newConsultationSlotList.isEmpty)
+                            ? Center(
+                                child: Text(
+                                  slotErrorText,
+                                  style: TextStyle(
+                                      fontFamily: kFontBold,
+                                      color: gHintTextColor,
+                                      fontSize: 13.dp),
+                                ),
+                              )
+                            : Wrap(
+                                alignment: WrapAlignment.center,
+                                runSpacing: 20,
+                                spacing: 20,
+                                children: [
+                                  // ...list.map((e) => buildChooseTime(e)).toList(),
+                                  ...filteredSlots
+                                      .map((e) =>
+                                          buildNewConsultationChooseTime(e))
+                                      .toList()
+                                ],
+                              ),
+                      ),
+                    ],
+                  ),
+
             Center(
               child: Padding(
                 padding: EdgeInsets.only(top: 5.h, bottom: 2.h),
                 child: ButtonWidget(
                   onPressed: (isSelected.isEmpty || showBookingProgress)
                       ? () {
-                          AppConfig()
-                              .showSnackbar(context, 'Please select time');
+                          AppConfig().showSnackbar(
+                              context, 'Please select time',
+                              isError: true);
                         }
                       : () {
                           buildConfirm(
@@ -226,7 +359,6 @@ class _NormalConsultationSlotsState extends State<NormalConsultationSlots> {
             ),
           ),
         ),
-
       ),
     );
   }
@@ -298,7 +430,7 @@ class _NormalConsultationSlotsState extends State<NormalConsultationSlots> {
         .bookAppointmentService(
       date,
       slotTime,
-      selectedSlotsDoctorId,
+      selectedSlotsDoctorId,selectedLanguage,
       appointmentId: (widget.isReschedule) ? appointmentId : null,
     );
     print("bookAppointment : " + res.runtimeType.toString());

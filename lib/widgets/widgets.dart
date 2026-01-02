@@ -1,5 +1,4 @@
 import 'dart:io';
-
 import 'package:chewie/chewie.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
@@ -8,7 +7,7 @@ import 'package:image_cropper/image_cropper.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
-
+import '../screens/combined_meal_plan/tracker_widgets/crop_image_widget.dart';
 import 'constants.dart';
 import 'package:im_animations/im_animations.dart';
 
@@ -211,6 +210,7 @@ SnackbarController buildSnackBar(String title, String subTitle) {
 buildAppBar(VoidCallback func,
     {bool isBackEnable = true,
     bool showNotificationIcon = false,
+      bool backIconColor = false,
     VoidCallback? notificationOnTap,
     bool showHelpIcon = false,
     VoidCallback? helpOnTap,
@@ -239,7 +239,7 @@ buildAppBar(VoidCallback func,
               onTap: func,
               child: Icon(
                 Icons.arrow_back_ios,
-                color: gMainColor,
+                color: backIconColor ? gWhiteColor : gMainColor,
                 size: 3.5.h,
               ),
             ),
@@ -337,9 +337,10 @@ buildAppBar(VoidCallback func,
 }
 
 buildLabelTextField(String name,
-    {double? fontSize, double textScleFactor = 0.9, Key? key}) {
+    {double? fontSize, double textScaleFactor = 0.9, Key? key}) {
   return RichText(
       key: key,
+      // textAlign: TextAlign.center,
       text: TextSpan(
           text: name,
           style: TextStyle(
@@ -358,7 +359,7 @@ buildLabelTextField(String name,
               ),
             )
           ]),
-      textScaler: TextScaler.linear(textScleFactor));
+      textScaler: TextScaler.linear(textScaleFactor));
   // return Text(
   //   'Full Name:*',
   //   style: TextStyle(
@@ -426,7 +427,7 @@ bool checkIfSunday(String date) {
   return parsedDate.weekday == DateTime.sunday;
 }
 
-Future<CroppedFile?> cropSelectedImage(String filePath) async {
+Future<CroppedFile?> cropSelectedImage(String filePath, {BuildContext? context}) async {
   return await ImageCropper().cropImage(
     sourcePath: filePath,
     aspectRatio: const CropAspectRatio(ratioX: 1.0, ratioY: 1.0),
@@ -440,6 +441,20 @@ Future<CroppedFile?> cropSelectedImage(String filePath) async {
       IOSUiSettings(
         title: 'Cropper',
       ),
+      WebUiSettings(
+        context: context!,
+        center: true,
+        customDialogBuilder: (cropper, initCropper, crop, rotate, scale) {
+          return CropperDialog(
+            cropper: cropper,
+            initCropper: initCropper,
+            crop: crop,
+            rotate: rotate,
+            scale: scale,
+          );
+        },
+      ),
+      // WebUiSettings(context: context!,minContainerHeight: 5.h,center: true),
     ],
   );
 }

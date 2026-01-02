@@ -1083,13 +1083,12 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
                 controller: pinCodeController,
                 cursorColor: kPrimaryColor,
                 validator: (value) {
-                  if (value!.isEmpty) {
-                    return 'Please enter your Pin Code';
-                  } else if (value.length > 7) {
-                    return 'Please enter your valid Pin Code';
-                  } else {
-                    return null;
+                  if (value == null || value.isEmpty) {
+                    return 'Please enter a pincode';
+                  } else if (!RegExp(r'^[0-9]{6}$').hasMatch(value)) {
+                    return 'Pincode must be exactly 6 digits';
                   }
+                  return null;
                 },
                 onFieldSubmitted: (value) {
                   if (cityController.text.isEmpty) {
@@ -2821,6 +2820,16 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
       medication: medicationsController.text,
       holistic: holisticController.text,
       part: "1",
+      dateOfBirth: '',
+      birthOfTime: '',
+      lmp: '',
+      cycleLength: '',
+      cycleDuration: '',
+      clots: '',
+      cramps: '',
+      vaginal: '',
+      regularity: '',
+      obstetric: '',
     );
   }
 
@@ -3814,7 +3823,7 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
     // selectedUrinLooksList = List.from(
     //     (selectedUrinLooksList[0].split(',') as List).map((e) => e).toList());
     urineLookLikeValue = model.urineLookLike ?? '';
-        // selectedUrinLooksList.first;
+    // selectedUrinLooksList.first;
     // urinLooksList.forEach((element) {
     //   if(selectedUrinLooksList.any((element1) => element1 == element.title)){
     //     element.value = true;
@@ -3962,13 +3971,14 @@ class _PersonalDetailsScreenState extends State<PersonalDetailsScreen> {
     print(res);
     if (res.runtimeType == GetCountryDetailsModel) {
       GetCountryDetailsModel model = res as GetCountryDetailsModel;
-      if (model.response.postOffice.isNotEmpty) {
-        print(model.response.postOffice.first.state);
+      if (model.response!.postOffice!.isNotEmpty) {
+        print(model.response?.postOffice?.first.state);
         setState(() {
-          stateController.text = model.response.postOffice.first.state ?? '';
-          cityController.text = model.response.postOffice.first.district ?? '';
+          stateController.text = model.response?.postOffice?.first.state ?? '';
+          cityController.text =
+              model.response?.postOffice?.first.district ?? '';
           countryController.text =
-              model.response.postOffice.first.country ?? '';
+              model.response?.postOffice?.first.country ?? '';
         });
       }
     } else {

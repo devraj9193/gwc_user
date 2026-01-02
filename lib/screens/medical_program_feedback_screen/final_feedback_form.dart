@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';import 'package:get/get.dart';
+import 'package:gwc_customer_web/screens/medical_program_feedback_screen/program_feedback_form.dart';
 import '../../model/error_model.dart';
 import '../../model/new_user_model/register/register_model.dart';
 import '../../repository/api_service.dart';
@@ -203,7 +204,7 @@ class _FinalFeedbackFormState extends State<FinalFeedbackForm> {
                 programStatus = "I have successfully completed my program.";
                 programContinuesdStatus = 1;
                 Get.to(
-                  () => TCardPage(
+                  () => ProgramFeedbackForm(
                     programContinuesdStatus: programContinuesdStatus!,
                   ),
                 );
@@ -222,7 +223,7 @@ class _FinalFeedbackFormState extends State<FinalFeedbackForm> {
                         programStatus = value as String;
                         programContinuesdStatus = 1;
                         Get.to(
-                          () => TCardPage(
+                          () => ProgramFeedbackForm(
                             programContinuesdStatus: programContinuesdStatus!,
                           ),
                         );
@@ -361,32 +362,8 @@ class _FinalFeedbackFormState extends State<FinalFeedbackForm> {
       isLoading = true;
     });
     final res = await medicalFeedbackService?.submitProgramFeedbackService(
-      programStatus: programStatus,
-      changesAfterProgram: "",
-      otherChangesAfterProgram: "",
-      didProgramHeal: "",
-      stickToPlan: "",
-      mealPlanEasyToFollow: "",
-      yogaPlanEasyToFollow: "",
-      commentsOnMealYogaPlans: "",
-      programPositiveHighlights: "",
-      programNegativeHighlights: "",
-      infusions: "",
-      soups: "",
-      porridges: "",
-      podi: "",
-      kheer: "",
-      kitItemsImproveSuggestions: "",
-      supportFromDoctors: "",
-      supportInWhatsappGroup: "",
-      homeRemediesDuringProgram: "",
-      improvementAndSuggestions: "",
-      programImproveHealthAnotherWay: "",
-      briefTestimonial: "",
-      referProgram: "",
-      membership: "",
-       faceToFeedback: [],
-      reasonOfProgramDiscontinue: reasonOfProgramDiscontinue,
+
+       faceToFeedback: [], formDetails: {},
     );
 
     print("medicalFeedbackForm:$res");

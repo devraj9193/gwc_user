@@ -10,9 +10,9 @@ import '../../../repository/program_repository/program_repository.dart';
 import '../../../services/program_service/program_service.dart';
 import '../../../utils/app_config.dart';
 import '../../../widgets/constants.dart';
+import '../../../widgets/pdf_view.dart';
 import '../../../widgets/widgets.dart';
-import '../../profile_screens/my_yoga_screens/meal_plan_yoga_video.dart';
-import 'package:url_launcher/url_launcher.dart';
+import '../../combined_meal_plan/meal_plan_portrait_video.dart';
 
 class WebMyYoga extends StatefulWidget {
   const WebMyYoga({Key? key}) : super(key: key);
@@ -311,19 +311,29 @@ class _WebMyYogaState extends State<WebMyYoga> {
                                 if (lst.url.isNotEmpty) {
                                   if (format == "pdf") {
                                     print(lst.url);
-                                    if (await canLaunchUrl(
-                                        Uri.parse(lst.url ?? ''))) {
-                                      launch(lst.url ?? '');
-                                    } else {
-                                      // can't launch url, there is some error
-                                      throw "Could not launch ${lst.url}";
-                                    }
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => ReportsPdfViewScreen(
+                                          pdfUrl: lst.url,
+                                          title: lst.name ?? '',
+                                          videoType: "${lst.name}_pdf",
+                                        ),
+                                      ),
+                                    );
+                                    // if (await canLaunchUrl(
+                                    //     Uri.parse(lst.url ?? ''))) {
+                                    //   launch(lst.url ?? '');
+                                    // } else {
+                                    //   // can't launch url, there is some error
+                                    //   throw "Could not launch ${lst.url}";
+                                    // }
                                   } else {
                                     Navigator.of(context).push(
                                       MaterialPageRoute(
-                                        builder: (context) => MealPlanYogaVideo(
+                                        builder: (context) => MealPlanPortraitVideo(
                                           videoUrl: lst.url.toString(),
-                                          heading: lst.name.toString(),
+                                          heading: lst.name.toString(),videoType: lst.name.toString(),
                                         ),
                                       ),
                                     );
@@ -331,18 +341,18 @@ class _WebMyYogaState extends State<WebMyYoga> {
                                 } else if (lst.audioOnlyUrl.isNotEmpty) {
                                   Navigator.of(context).push(
                                     MaterialPageRoute(
-                                      builder: (context) => MealPlanYogaVideo(
+                                      builder: (context) => MealPlanPortraitVideo(
                                         videoUrl: lst.audioOnlyUrl.toString(),
-                                        heading: lst.name.toString(),
+                                        heading: lst.name.toString(),videoType: lst.name.toString(),
                                       ),
                                     ),
                                   );
                                 } else if (lst.videoOnlyUrl.isNotEmpty) {
                                   Navigator.of(context).push(
                                     MaterialPageRoute(
-                                      builder: (context) => MealPlanYogaVideo(
+                                      builder: (context) => MealPlanPortraitVideo(
                                         videoUrl: lst.videoOnlyUrl.toString(),
-                                        heading: lst.name.toString(),
+                                        heading: lst.name.toString(),videoType: lst.name.toString(),
                                       ),
                                     ),
                                   );
@@ -637,27 +647,38 @@ class _WebMyYogaState extends State<WebMyYoga> {
                       if (selectedIndex == 0) {
                         Navigator.of(context).push(
                           MaterialPageRoute(
-                            builder: (context) => MealPlanYogaVideo(
+                            builder: (context) => MealPlanPortraitVideo(
                               videoUrl: urls.audioOnlyUrl.toString(),
-                              heading: urls.name.toString(),
+                              heading: urls.name.toString(),videoType: urls.name.toString(),
                             ),
                           ),
                         );
                       } else if (selectedIndex == 1) {
                         if (format == "pdf") {
                           print(urls.url);
-                          if (await canLaunchUrl(Uri.parse(urls.url ?? ''))) {
-                            launch(urls.url ?? '');
-                          } else {
-                            // can't launch url, there is some error
-                            throw "Could not launch ${urls.url}";
-                          }
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => ReportsPdfViewScreen(
+                                pdfUrl: urls.url,
+                                title: urls.name ?? '',
+                                videoType: "${urls.name}_pdf",
+                              ),
+                            ),
+                          );
+                          // if (await canLaunchUrl(Uri.parse(urls.url ?? ''))) {
+                          //   launch(urls.url ?? '');
+                          // } else {
+                          //   // can't launch url, there is some error
+                          //   throw "Could not launch ${urls.url}";
+                          // }
                         } else {
                           Navigator.of(context).push(
                             MaterialPageRoute(
-                              builder: (context) => MealPlanYogaVideo(
+                              builder: (context) => MealPlanPortraitVideo(
                                 videoUrl: urls.url.toString(),
                                 heading: urls.name.toString(),
+                                videoType: urls.name.toString(),
                               ),
                             ),
                           );
@@ -665,9 +686,9 @@ class _WebMyYogaState extends State<WebMyYoga> {
                       } else if (selectedIndex == 2) {
                         Navigator.of(context).push(
                           MaterialPageRoute(
-                            builder: (context) => MealPlanYogaVideo(
+                            builder: (context) => MealPlanPortraitVideo(
                               videoUrl: urls.videoOnlyUrl.toString(),
-                              heading: urls.name.toString(),
+                              heading: urls.name.toString(),videoType: urls.name.toString(),
                             ),
                           ),
                         );

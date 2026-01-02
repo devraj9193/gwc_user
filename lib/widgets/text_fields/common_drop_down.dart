@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:dropdown_button2/dropdown_button2.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
-import 'package:gwc_shipping_web/controller/model/create_purchase_model/get_vendor_list_model.dart';
-import 'package:gwc_shipping_web/utils/constants.dart';
+
+import '../constants.dart';
 
 class CommonDropdown extends StatelessWidget {
   final String label;
   final String? value;
-  final List<VendorList>? items;
   final bool isVendor;
   final List<String>? priority;
   final ValueChanged<String?> onChanged;
@@ -24,7 +23,6 @@ class CommonDropdown extends StatelessWidget {
     Key? key,
     required this.label,
     required this.value,
-    this.items,
     required this.onChanged,
     this.priority,
     this.isFullBorder = false,
@@ -69,7 +67,7 @@ class CommonDropdown extends StatelessWidget {
           fontFamily: fontMedium,
         ),
         decoration: InputDecoration(
-          isDense: true,
+          isDense: false,
           contentPadding:
               EdgeInsets.symmetric(horizontal: 1.5.w, vertical: 1.3.h),
           border: getInputBorder(defaultColor, width),
@@ -112,21 +110,7 @@ class CommonDropdown extends StatelessWidget {
             color: gWhiteColor,
           ),
         ),
-        items: isVendor
-            ? items?.map((item) {
-                return DropdownMenuItem<String>(
-                  value: item.vendorName,
-                  child: Text(
-                    item.vendorName ?? '',
-                    style: TextStyle(
-                      fontSize: fontSize12,
-                      fontFamily: fontMedium,
-                      color: gBlackColor,
-                    ),
-                  ),
-                );
-              }).toList()
-            : priority?.map((item) {
+        items:  priority?.map((item) {
                 return DropdownMenuItem<String>(
                   value: item,
                   child: Text(

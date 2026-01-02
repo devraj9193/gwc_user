@@ -19,8 +19,8 @@ class ConsultationService extends ChangeNotifier{
     return await repository!.getPpcAppointmentSlotListRepo(selectedDate, doctorId);
   }
 
-  Future bookAppointmentService(String date, String slotTime,String doctorId, {String? appointmentId, bool isPostprogram = false}) async{
-    return await repository!.bookAppointmentSlotListRepo(date, slotTime, doctorId,appointmentId: appointmentId, isPostprogram: isPostprogram);
+  Future bookAppointmentService(String date, String slotTime,String doctorId, String language,{String? appointmentId, bool isPostprogram = false}) async{
+    return await repository!.bookAppointmentSlotListRepo(date, slotTime, doctorId,language,appointmentId: appointmentId, isPostprogram: isPostprogram);
   }
 
   Future joinWithKaleyra(String name, String joinUrl, String accessToken) async{

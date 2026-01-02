@@ -4,8 +4,7 @@ import 'package:carousel_slider/carousel_slider.dart';
 import 'package:easy_stepper/easy_stepper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_custom_clippers/flutter_custom_clippers.dart';
-import 'package:gwc_customer/screens/dashboard_screen.dart';
-import 'package:gwc_customer/screens/new_home_screens/program_progress.dart';
+import 'package:gwc_customer_web/screens/new_home_screens/program_progress.dart';
 import 'package:image_network/image_network.dart';
 import 'package:jwt_decode/jwt_decode.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -38,6 +37,7 @@ import '../appointment_screens/doctor_calender_time_screen.dart';
 import '../appointment_screens/doctor_slots_details_screen.dart';
 import '../combined_meal_plan/combined_meal_screen.dart';
 import '../cook_kit_shipping_screens/cook_kit_tracking.dart';
+import '../dashboard_screen.dart';
 import '../evalution_form/evaluation_get_details.dart';
 import '../feed_screens/feeds_details_screen.dart';
 import '../../model/error_model.dart';
@@ -126,9 +126,9 @@ class _NewHomeScreensState extends State<NewHomeScreens> {
 
   List<Feed> feedList = [];
 
-  List<Feed> feedsData = [];
-
   List<String> cardList = [];
+
+  List<Feed> feedsData = [];
 
    List<Feedbacks> testimonialList = [];
 
@@ -249,7 +249,7 @@ class _NewHomeScreensState extends State<NewHomeScreens> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
-              padding: EdgeInsets.only(left: 0.w, bottom: 1.h, top: 1.h),
+              padding: EdgeInsets.only(left: 3.w, bottom: 1.h, top: 1.h),
               child: buildAppBar(
                 () {},
                 badgeNotification: badgeNotification,
@@ -445,7 +445,7 @@ class _NewHomeScreensState extends State<NewHomeScreens> {
                         stream: null,
                         builder: (context, snapshot) {
                           final String subText =
-                              "${feedList[i].feed?.description}";
+                              "${feedList[i].feed.description}";
 
                           return GestureDetector(
                             onTap: () {
@@ -453,8 +453,7 @@ class _NewHomeScreensState extends State<NewHomeScreens> {
                                 context,
                                 MaterialPageRoute(
                                   builder: (_) => FeedsDetailsScreen(
-                                    feedsList: feedList[i],
-                                    isFeed: true,
+                                    profile: '', userName: '', userAddress: '', reelsImage: '', comments: '', description: '',
                                   ),
                                 ),
                               );
@@ -472,7 +471,6 @@ class _NewHomeScreensState extends State<NewHomeScreens> {
                                     curve: Curves.easeIn,
                                     onPointer: true,
                                     debugPrint: false,
-                                    fullScreen: false,
                                     fitAndroidIos: BoxFit.fill,
                                     fitWeb: BoxFitWeb.fill,
                                     borderRadius: BorderRadius.circular(15),
@@ -540,7 +538,6 @@ class _NewHomeScreensState extends State<NewHomeScreens> {
                                                 curve: Curves.easeIn,
                                                 onPointer: true,
                                                 debugPrint: false,
-                                                fullScreen: false,
                                                 fitAndroidIos: BoxFit.contain,
                                                 fitWeb: BoxFitWeb.fill,
                                                 borderRadius:
@@ -738,7 +735,7 @@ class _NewHomeScreensState extends State<NewHomeScreens> {
                           context,
                           MaterialPageRoute(
                             builder: (_) => FeedsDetailsScreen(
-                              feedbackList: testimonialList[i],
+                               profile: '', userName: '', userAddress: '', reelsImage: '', comments: '', description: '',
                             ),
                           ),
                         );
@@ -2522,7 +2519,7 @@ class _NewHomeScreensState extends State<NewHomeScreens> {
                   .push(
                     MaterialPageRoute(
                       builder: (context) =>
-                          CookKitTracking(currentStage: shippingStage ?? ''),
+                          CookKitTracking(currentStage: shippingStage ?? '', isForeign: '',),
                     ),
                   )
                   .then((value) => reloadUI());
@@ -2534,7 +2531,7 @@ class _NewHomeScreensState extends State<NewHomeScreens> {
                       builder: (context) => CookKitTracking(
                         awb_number:
                             _shippingApprovedModel?.value?.awbCode ?? '',
-                        currentStage: shippingStage!,
+                        currentStage: shippingStage!, isForeign: '',
                       ),
                     ),
                   )
@@ -2544,7 +2541,7 @@ class _NewHomeScreensState extends State<NewHomeScreens> {
                   .push(
                     MaterialPageRoute(
                       builder: (context) =>
-                          CookKitTracking(currentStage: shippingStage ?? ''),
+                          CookKitTracking(currentStage: shippingStage ?? '', isForeign: '',),
                     ),
                   )
                   .then((value) => reloadUI());

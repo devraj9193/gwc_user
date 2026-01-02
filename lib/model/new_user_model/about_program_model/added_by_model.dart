@@ -51,27 +51,27 @@ class AddedBy {
   AddedBy.fromJson(Map<String, dynamic> json) {
     id = json['id'];
     roleId = json['role_id'].toString();
-    name = json['name'];
-    fname = json['fname'];
-    lname = json['lname'];
-    email = json['email'];
-    emailVerifiedAt = json['email_verified_at'];
-    countryCode = json['country_code'];
-    phone = json['phone'];
-    gender = json['gender'];
-    profile = json['profile'];
-    address = json['address'];
-    otp = json['otp'];
-    deviceToken = json['device_token'];
-    deviceType = json['device_type'];
-    deviceId = json['device_id'];
-    age = json['age'];
-    pincode = json['pincode'];
+    name = json['name'].toString();
+    fname = json['fname'].toString();
+    lname = json['lname'].toString();
+    email = json['email'].toString();
+    emailVerifiedAt = json['email_verified_at'].toString();
+    countryCode = json['country_code'].toString();
+    phone = json['phone'].toString();
+    gender = json['gender'].toString();
+    profile = json['profile'].toString();
+    address = json['address'].toString();
+    otp = json['otp'].toString();
+    deviceToken = json['device_token'].toString();
+    deviceType = json['device_type'].toString();
+    deviceId = json['device_id'].toString();
+    age = json['age'].toString();
+    pincode = json['pincode'].toString();
     isActive = json['is_active'].toString();
-    addedBy = json['added_by'];
-    createdAt = json['created_at'];
-    updatedAt = json['updated_at'];
-    signupDate = json['signup_date'];
+    addedBy = json['added_by'].toString();
+    createdAt = json['created_at'].toString();
+    updatedAt = json['updated_at'].toString();
+    signupDate = json['signup_date'].toString();
   }
 
   Map<String, dynamic> toJson() {

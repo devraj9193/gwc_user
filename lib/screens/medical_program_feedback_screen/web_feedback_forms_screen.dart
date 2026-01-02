@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
 import 'package:gwc_customer_web/screens/medical_program_feedback_screen/post_gut_type_diagnosis.dart';
+import 'package:gwc_customer_web/screens/medical_program_feedback_screen/program_feedback_form.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../utils/app_config.dart';
 import '../../widgets/constants.dart';
 import '../../widgets/widgets.dart';
 import '../feed_screens/web_feed_screen.dart';
-import 'card_selection.dart';
 import 'medical_feedback_form.dart';
 
 class WebFeedbackFormsScreen extends StatefulWidget {
@@ -164,7 +164,7 @@ class _WebFeedbackFormsScreenState extends State<WebFeedbackFormsScreen> {
                         isFromWeb: true,
                       )
                     : selectedDetails == 2
-                        ? const TCardPage(
+                        ? const ProgramFeedbackForm(
                             programContinuesdStatus: 1,
                             isFromWeb: true,
                           )

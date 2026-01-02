@@ -9,6 +9,7 @@ import '../../../services/consultation_service/report_service.dart';
 import '../../../utils/app_config.dart';
 import '../../../widgets/button_widget.dart';
 import '../../../widgets/constants.dart';
+import '../../../widgets/pdf_view.dart';
 import '../../../widgets/show_photo_viewer.dart';
 import '../../../widgets/widgets.dart';
 import 'package:http/http.dart' as http;
@@ -18,9 +19,11 @@ import 'my_reports_screen.dart';
 
 class GetUserReports extends StatefulWidget {
   final List<ChildReportListModel> userReport;
+  final bool showUploadButton;
   const GetUserReports({
     Key? key,
     required this.userReport,
+    this.showUploadButton = false,
   }) : super(key: key);
 
   @override
@@ -39,7 +42,7 @@ class _GetUserReportsState extends State<GetUserReports> {
               Navigator.pop(context);
             },
           ),
-          actions: [
+          actions: widget.showUploadButton ? [] :[
             GestureDetector(
               onTap: () {
                 chooseFileUsingFilePicker();
@@ -127,11 +130,23 @@ class _GetUserReportsState extends State<GetUserReports> {
                           ),
                         );
                       } else {
-                        if (await canLaunchUrl(Uri.parse(url ?? ''))) {
-                          launch(url ?? '');
-                        } else {
-                          throw "Could not launch $url";
-                        }
+
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => ReportsPdfViewScreen(
+                              pdfUrl: url,
+                              title: "My Reports",
+                              videoType: "my_reports_pdf",
+                            ),
+                          ),
+                        );
+
+                        // if (await canLaunchUrl(Uri.parse(url ?? ''))) {
+                        //   launch(url ?? '');
+                        // } else {
+                        //   throw "Could not launch $url";
+                        // }
                         print("URL : $url");
                       }
                     }

@@ -143,7 +143,7 @@ class _PIPStackState extends State<PIPStack> with TickerProviderStateMixin {
               currentWindowWidth = maxWidth;
               currentWindowHeight = maxHeight;
               /// this is for initial video progress display
-              _checkState!.setValue(false);
+              // _checkState!.setValue(false);
             }
             return Column(
               mainAxisSize: MainAxisSize.max,

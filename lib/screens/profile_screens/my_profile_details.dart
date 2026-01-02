@@ -316,7 +316,7 @@ class _MyProfileDetailsState extends State<MyProfileDetails> {
                                           curve: Curves.easeIn,
                                           onPointer: true,
                                           debugPrint: false,
-                                          fullScreen: false,
+                                          // fullScreen: false,
                                           fitAndroidIos: BoxFit.cover,
                                           fitWeb: BoxFitWeb.cover,
                                           borderRadius:

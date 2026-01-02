@@ -1,5 +1,5 @@
 
-import 'package:gwc_customer/model/home_model/new_home_models/feedback_model.dart';
+import 'package:gwc_customer_web/model/home_model/new_home_models/feedback_model.dart';
 
 class Feed {
   List<String> image;

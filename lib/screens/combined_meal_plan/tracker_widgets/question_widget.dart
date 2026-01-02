@@ -19,8 +19,9 @@ class QuestionWidget extends StatelessWidget {
   Widget build(BuildContext context) {
     return IntrinsicWidth(
       child: Container(
+        width: double.maxFinite,
         padding: EdgeInsets.symmetric(horizontal: 5.w,vertical: 2.h,),
-        margin: EdgeInsets.symmetric(vertical: 2.h,horizontal: 5.w),
+        margin: EdgeInsets.symmetric(vertical: 4.h,horizontal: 5.w),
         decoration: BoxDecoration(
           color: gWhiteColor,
           boxShadow: [

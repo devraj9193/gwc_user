@@ -1,12 +1,12 @@
 class GetCountryDetailsModel {
-  int status;
-  int errorCode;
-  Response response;
+  int? status;
+  int? errorCode;
+  Response? response;
 
   GetCountryDetailsModel({
-    required this.status,
-    required this.errorCode,
-    required this.response,
+     this.status,
+     this.errorCode,
+     this.response,
   });
 
   factory GetCountryDetailsModel.fromJson(Map<String, dynamic> json) => GetCountryDetailsModel(
@@ -18,31 +18,31 @@ class GetCountryDetailsModel {
   Map<String, dynamic> toJson() => {
     "status": status,
     "errorCode": errorCode,
-    "response": response.toJson(),
+    "response": response?.toJson(),
   };
 }
 
 class Response {
-  String message;
-  String status;
-  List<PostOffice> postOffice;
+  String? message;
+  String? status;
+  List<PostOffice>? postOffice;
 
   Response({
-    required this.message,
-    required this.status,
-    required this.postOffice,
+     this.message,
+     this.status,
+     this.postOffice,
   });
 
   factory Response.fromJson(Map<String, dynamic> json) => Response(
-    message: json["Message"],
-    status: json["Status"],
+    message: json["Message"].toString(),
+    status: json["Status"].toString(),
     postOffice: List<PostOffice>.from(json["PostOffice"].map((x) => PostOffice.fromJson(x))),
   );
 
   Map<String, dynamic> toJson() => {
     "Message": message,
     "Status": status,
-    "PostOffice": List<dynamic>.from(postOffice.map((x) => x.toJson())),
+    "PostOffice": List<dynamic>.from(postOffice!.map((x) => x.toJson())),
   };
 }
 
@@ -79,9 +79,9 @@ class PostOffice {
       });
 
   PostOffice.fromJson(Map<String, dynamic> json) {
-    state = json['State'];
-    district = json['District'];
-    country = json['Country'];
+    state = json['State'].toString();
+    district = json['District'].toString();
+    country = json['Country'].toString();
     //
     // name = json['Name'];
     // description = json['Description'];

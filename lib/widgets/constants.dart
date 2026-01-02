@@ -1,6 +1,29 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_sizer/flutter_sizer.dart';const
-newDashboardGreenButtonColor = Color(0xffA7CB52);
+import 'package:flutter_sizer/flutter_sizer.dart';
+
+// --- NEW FONT SIZE --- //
+double fontSize20 = 20.dp;
+double fontSize19 = 19.dp;
+double fontSize18 = 18.dp;
+double fontSize17 = 17.dp;
+double fontSize16 = 16.dp;
+double fontSize15 = 15.dp;
+double fontSize14 = 14.dp;
+double fontSize13 = 13.dp;
+double fontSize12 = 12.dp;
+double fontSize11 = 11.dp;
+double fontSize10 = 10.dp;
+double fontSize09 = 9.dp;
+double fontSize08 = 8.dp;
+double fontSize07 = 7.dp;
+
+// --- NEW FONT --- //
+
+const String fontBold = "GothamBold";
+const String fontMedium = "GothamMedium";
+const String fontBook = "GothamBook";
+
+const newDashboardGreenButtonColor = Color(0xffA7CB52);
 const newDashboardLightGreyButtonColor = Color(0xffB9B4B4);
 
 const gPrimaryColor = Color(0xff4E7215);
@@ -21,28 +44,23 @@ const profileBackGroundColor = Color(0xffF8FAF9);
 
 const tabBarHintColor = Color(0xffBBBBBB);
 
-
-
 const gTextColor = gBlackColor;
 const gTapColor = Color(0xffF8FAFF);
 const gBackgroundColor = Color(0xffFAFAFA);
 const gSitBackBgColor = Color(0xffFFE889);
 
-
 const kPrimaryColor = Color(0xffBB0A36);
 const kSecondaryColor = Color(0xffFFF5F5);
 const kTextColor = Color(0xff000000);
 const kWhiteColor = Color(0xffFFFFFF);
+const gBgColor = Color(0xffF4F6F9);
 
 const kDividerColor = Color(0xff000029);
-
 
 const String kFontMedium = 'GothamMedium';
 const String kFontBook = 'GothamBook';
 const String kFontBold = 'GothamBold';
 const String kFontSensaBrush = 'SensaBrush';
-
-
 
 // new dashboard colors
 const kNumberCircleRed = Color(0xffEF8484);
@@ -55,8 +73,10 @@ const kBigCircleBg = Color(0xffF1F2F2);
 
 /// kBigCircleBorderRed : #EE1004
 const kBigCircleBorderRed = Color(0xffEE1004);
+
 /// kBigCircleBorderYellow : #FFD859
 const kBigCircleBorderYellow = Color(0xffFFD859);
+
 /// kBigCircleBorderGreen :  #4E7215
 const kBigCircleBorderGreen = Color(0xff4E7215);
 
@@ -122,6 +142,7 @@ TextStyle listSubHeading() {
     fontSize: subHeadingFont,
   );
 }
+
 TextStyle otherText() {
   return TextStyle(
     fontFamily: kFontBook,
@@ -139,7 +160,7 @@ TextStyle otherText9({Color? fontColor}) {
 }
 
 // existing user
-class eUser{
+class eUser {
   var kRadioButtonColor = gsecondaryColor;
   var threeBounceIndicatorColor = gWhiteColor;
 
@@ -147,7 +168,7 @@ class eUser{
   var mainHeadingFont = kFontBold;
   double mainHeadingFontSize = 15.dp;
 
-  var userFieldLabelColor =  gBlackColor;
+  var userFieldLabelColor = gBlackColor;
   var userFieldLabelFont = kFontMedium;
   double userFieldLabelFontSize = 15.dp;
   /*
@@ -155,11 +176,11 @@ class eUser{
   color: gHintTextColor,
   fontSize: 11.dp
    */
-  var userTextFieldColor =  gHintTextColor;
+  var userTextFieldColor = gHintTextColor;
   var userTextFieldFont = kFontBook;
   double userTextFieldFontSize = 13.dp;
 
-  var userTextFieldHintColor =  Colors.grey.withOpacity(0.5);
+  var userTextFieldHintColor = Colors.grey.withOpacity(0.5);
   var userTextFieldHintFont = kFontMedium;
   double userTextFieldHintFontSize = 13.dp;
 
@@ -169,7 +190,7 @@ class eUser{
   var fieldSuffixIconColor = gPrimaryColor;
   var fieldSuffixIconSize = 22;
 
-  var fieldSuffixTextColor =  gBlackColor.withOpacity(0.5);
+  var fieldSuffixTextColor = gBlackColor.withOpacity(0.5);
   var fieldSuffixTextFont = kFontMedium;
   double fieldSuffixTextFontSize = 8.dp;
 
@@ -184,25 +205,22 @@ class eUser{
   var buttonBorderColor = kLineColor;
   double buttonBorderWidth = 1;
 
-
-
   var buttonBorderRadius = 30.0;
 
-  var loginDummyTextColor =  Colors.black87;
+  var loginDummyTextColor = Colors.black87;
   var loginDummyTextFont = kFontBook;
   double loginDummyTextFontSize = 9.dp;
 
-  var anAccountTextColor =  gHintTextColor;
+  var anAccountTextColor = gHintTextColor;
   var anAccountTextFont = kFontMedium;
   double anAccountTextFontSize = 10.dp;
 
-  var loginSignupTextColor =  gsecondaryColor;
+  var loginSignupTextColor = gsecondaryColor;
   var loginSignupTextFont = kFontBold;
   double loginSignupTextFontSize = 10.5.dp;
-
 }
 
-class PPConstants{
+class PPConstants {
   final bgColor = Color(0xffFAFAFA).withOpacity(1);
 
   var kDayText = gBlackColor;
@@ -235,16 +253,17 @@ class PPConstants{
 
   /// this is for benefits answer
   var kBottomSheetBenefitsText = gBlackColor;
+
   /// this is for benefits answer
   double kBottomSheetBenefitsFontSize = 10.dp;
+
   /// this is for benefits answer
   var kBottomSheetBenefitsFont = kFontMedium;
 
   var threeBounceIndicatorColor = gWhiteColor;
 }
 
-
-class MealPlanConstants{
+class MealPlanConstants {
   var dayBorderColor = Color(0xFFE2E2E2);
   var dayBorderDisableColor = gHintTextColor;
   var dayTextColor = gBlackColor;
@@ -272,7 +291,6 @@ class MealPlanConstants{
 
   var benifitsFont = kFontBook;
   double benifitsFontSize = 10.dp;
-
 }
 
 buildTimeDate({DateTime? dateTime}) {

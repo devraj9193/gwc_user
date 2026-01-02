@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
 import 'package:gwc_customer_web/screens/evalution_form/web_eval_screens/web_eval_screen.dart';
 import 'package:http/http.dart' as http;
+import 'package:provider/provider.dart';
 
 import '../../model/dashboard_model/report_upload_model/report_upload_model.dart';
 import '../../model/error_model.dart';
@@ -15,6 +16,7 @@ import '../../model/evaluation_from_models/get_country_details_model.dart';
 import '../../model/evaluation_from_models/get_evaluation_model/child_get_evaluation_data_model.dart';
 import '../../model/evaluation_from_models/get_evaluation_model/get_evaluationdata_model.dart';
 import '../../model/profile_model/user_profile/user_profile_model.dart';
+import '../../providers/dashboard_provider.dart';
 import '../../repository/api_service.dart';
 import '../../repository/evaluation_form_repository/evanluation_form_repo.dart';
 import '../../repository/profile_repository/get_user_profile_repo.dart';
@@ -23,10 +25,12 @@ import '../../services/profile_screen_service/user_profile_service.dart';
 import '../../utils/app_config.dart';
 import '../../widgets/button_widget.dart';
 import '../../widgets/constants.dart';
+import '../../widgets/text_fields/common_drop_down.dart';
+import '../../widgets/text_fields/custom_date_text_field.dart';
 import '../../widgets/widgets.dart';
-import '../uvdesk/ticket_chat_screens/ticket_chat_screen.dart';
 import 'check_box_settings.dart';
 import 'package:gwc_customer_web/widgets/dart_extensions.dart';
+import 'package:intl/intl.dart';
 
 import 'evaluation_form_page2.dart';
 
@@ -45,9 +49,11 @@ class EvaluationFormPage1 extends StatefulWidget {
 
 class _EvaluationFormPage1State extends State<EvaluationFormPage1> {
   final _pref = AppConfig().preferences;
+  String userGender = "";
 
   final formKey1 = GlobalKey<FormState>();
   final formKey2 = GlobalKey<FormState>();
+  final formKey3 = GlobalKey<FormState>();
 
   bool ignoreFields = true;
 
@@ -63,6 +69,8 @@ class _EvaluationFormPage1State extends State<EvaluationFormPage1> {
   final ageKey = GlobalKey<FormState>();
   final genderKey = GlobalKey<FormState>();
   final professionKey = GlobalKey<FormState>();
+  final dateOfBirthKey = GlobalKey<FormState>();
+  final dateOfTimeKey = GlobalKey<FormState>();
   final flatKey = GlobalKey<FormState>();
   final addresskey = GlobalKey<FormState>();
   final pincodeKey = GlobalKey<FormState>();
@@ -128,6 +136,8 @@ class _EvaluationFormPage1State extends State<EvaluationFormPage1> {
   String emptyStringMsg = AppConfig().emptyStringMsg;
   String maritalStatus = "";
   String gender = "";
+  String? dateOfTime;
+  DateTime? dateOfBirth;
   String foodPreference = "";
   String tasteYouEnjoy = "";
   String mealsYouHaveADay = "";
@@ -155,6 +165,15 @@ class _EvaluationFormPage1State extends State<EvaluationFormPage1> {
   String urinationValue = "";
   String urineColorValue = "";
   String urineLookLikeValue = "";
+
+  final List<String> timeOfBirthOptions = [
+    '10am - 2pm',
+    '10pm -2am',
+    '6am - 10am',
+    '6pm - 10pm',
+    '2pm -6pm',
+    '2am - 6am',
+  ];
 
   final healthCheckBox1 = <CheckBoxSettings>[
     CheckBoxSettings(title: "Autoimmune Diseases"),
@@ -343,9 +362,36 @@ class _EvaluationFormPage1State extends State<EvaluationFormPage1> {
 
   List showMedicalReport = [];
 
+  ///menstrual and sexual history questions
+  final lmpController = TextEditingController();
+  final cycleLengthController = TextEditingController();
+  final cycleDurationController = TextEditingController();
+  final colorController = TextEditingController();
+  final obstetricController = TextEditingController();
+  String selectedClots = '';
+  String selectedCramps = '';
+  String selectedVaginal = '';
+  String selectedRegularity = '';
+
+  final menstrualList = [
+    "Yes",
+    "No",
+  ];
+
+  final regularityList = [
+    "Regular",
+    "Irregular",
+  ];
+
+  late DateTime _startTime;
+
   @override
   void initState() {
     super.initState();
+
+    // Start timer when entering screen
+    _startTime = DateTime.now();
+
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
       getProfileData();
     });
@@ -353,6 +399,11 @@ class _EvaluationFormPage1State extends State<EvaluationFormPage1> {
       setState(() {});
     });
     scrollController = ScrollController();
+
+    setState(() {
+      userGender = _pref?.getString(AppConfig.User_gender) ?? "";
+      debugPrint("User Gender : $userGender");
+    });
   }
 
   @override
@@ -411,6 +462,10 @@ class _EvaluationFormPage1State extends State<EvaluationFormPage1> {
 
       ChildGetEvaluationDataModel? model = model1.data;
 
+      final address1 = model?.patient?.user?.address ?? '';
+      final address2 = model?.patient?.address2 ?? '';
+      _pref?.setString(AppConfig.SHIPPING_ADDRESS, address1 + address2);
+
       childGetEvaluationDataModel = model;
 
       print('storing');
@@ -435,6 +490,16 @@ class _EvaluationFormPage1State extends State<EvaluationFormPage1> {
       pinCodeController.text = model?.patient?.user?.pincode ?? '';
       weightController.text = model?.weight ?? '';
       heightText = model?.height ?? '';
+      if (model?.dateOfBirth != null &&
+          model?.dateOfBirth != "null" &&
+          model!.dateOfBirth!.isNotEmpty) {
+        dateOfBirth = DateTime.parse(model.dateOfBirth!);
+      }
+      if (model?.timeOfBirth != null &&
+          model?.timeOfBirth != "null" &&
+          model!.timeOfBirth!.isNotEmpty) {
+        dateOfTime = model.timeOfBirth ?? '';
+      }
       if (heightText.isNotEmpty) {
         ft = int.tryParse(heightText.split(".").first) ?? -1;
         inches = int.tryParse(heightText.split(".").last) ?? -1;
@@ -571,6 +636,16 @@ class _EvaluationFormPage1State extends State<EvaluationFormPage1> {
           model?.anyMedicalIntervationDoneBeforeOther ?? '';
       medicationsController.text = model?.anyMedicationConsumeAtMoment ?? '';
       holisticController.text = model?.anyTherapiesHaveDoneBefore ?? '';
+      lmpController.text = model?.lmp ?? '';
+      cycleLengthController.text = model?.cycleLength ?? '';
+      cycleDurationController.text = model?.cycleDuration ?? '';
+      selectedClots = model?.anyClotsPresent?.capitalize() ?? '';
+      selectedCramps = model?.crampsDuringPeriods?.capitalize() ?? '';
+      selectedVaginal = model?.vaginalDischarge?.capitalize() ?? '';
+      colorController.text = model?.dischargeColour ?? '';
+      selectedRegularity = model?.regularity ?? '';
+      obstetricController.text = model?.obstetricHistory ?? '';
+
       // print(
       //     "model.medicalReport.runtimeType: ${model?.medicalReport!.split(',')}");
       // List list = jsonDecode(model?.medicalReport ?? '');
@@ -610,29 +685,29 @@ class _EvaluationFormPage1State extends State<EvaluationFormPage1> {
             child: SafeArea(
               child: Scaffold(
                 backgroundColor: Colors.transparent,
-                floatingActionButton: FloatingActionButton(
-                  onPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (_) => TicketChatScreen(
-                          userName: "${_pref?.getString(AppConfig.User_Name)}",
-                          thumbNail:
-                              "${_pref?.getString(AppConfig.User_Profile)}",
-                          ticketId:
-                              _pref?.getString(AppConfig.User_ticket_id) ?? '',
-                          subject: '',
-                          email: "${_pref?.getString(AppConfig.User_Email)}",
-                          ticketStatus: 1,
-                        ),
-                      ),
-                    );
-                  },
-                  backgroundColor: gsecondaryColor.withOpacity(0.7),
-                  child: const ImageIcon(
-                    AssetImage("assets/images/noun-chat-5153452.png"),
-                  ),
-                ),
+                // floatingActionButton: FloatingActionButton(
+                //   onPressed: () {
+                //     Navigator.push(
+                //       context,
+                //       MaterialPageRoute(
+                //         builder: (_) => TicketChatScreen(
+                //           userName: "${_pref?.getString(AppConfig.User_Name)}",
+                //           thumbNail:
+                //               "${_pref?.getString(AppConfig.User_Profile)}",
+                //           ticketId:
+                //               _pref?.getString(AppConfig.User_ticket_id) ?? '',
+                //           subject: '',
+                //           email: "${_pref?.getString(AppConfig.User_Email)}",
+                //           ticketStatus: 1,
+                //         ),
+                //       ),
+                //     );
+                //   },
+                //   backgroundColor: gsecondaryColor.withOpacity(0.7),
+                //   child: const ImageIcon(
+                //     AssetImage("assets/images/noun-chat-5153452.png"),
+                //   ),
+                // ),
                 body: showUI(context),
               ),
             ),
@@ -700,6 +775,7 @@ class _EvaluationFormPage1State extends State<EvaluationFormPage1> {
           children: [
             buildPersonalDetails(),
             buildHealthDetails(),
+            if (userGender.toLowerCase() == "female") buildMenstrualDetails(),
             Center(
               child: ButtonWidget(
                 onPressed: () {
@@ -791,47 +867,51 @@ class _EvaluationFormPage1State extends State<EvaluationFormPage1> {
           ),
           buildLabelTextField("First Name:",
               fontSize: questionFont, key: fNameKey),
-          TextFormField(
-            textCapitalization: TextCapitalization.words,
-            controller: fnameController,
-            cursorColor: kPrimaryColor,
-            validator: (value) {
-              if (value!.isEmpty || !RegExp(r"^[a-z A-Z]").hasMatch(value)) {
-                AppConfig().showSnackbar(
-                    context, "Please enter your First Name",
-                    isError: true, bottomPadding: 100);
-                return 'Please enter your First Name';
-              } else {
-                return null;
-              }
-            },
-            decoration: CommonDecoration.buildTextInputDecoration(
-                "Your answer", fnameController),
-            textInputAction: TextInputAction.next,
-            textAlign: TextAlign.start,
-            keyboardType: TextInputType.name,
+          IgnorePointer(
+            child: TextFormField(
+              textCapitalization: TextCapitalization.words,
+              controller: fnameController,
+              cursorColor: kPrimaryColor,
+              validator: (value) {
+                if (value!.isEmpty || !RegExp(r"^[a-z A-Z]").hasMatch(value)) {
+                  AppConfig().showSnackbar(
+                      context, "Please enter your First Name",
+                      isError: true, bottomPadding: 100);
+                  return 'Please enter your First Name';
+                } else {
+                  return null;
+                }
+              },
+              decoration: CommonDecoration.buildTextInputDecoration(
+                  "Your answer", fnameController),
+              textInputAction: TextInputAction.next,
+              textAlign: TextAlign.start,
+              keyboardType: TextInputType.name,
+            ),
           ),
           SizedBox(
             height: 2.h,
           ),
           buildLabelTextField("Last Name:",
               fontSize: questionFont, key: lNameKey),
-          TextFormField(
-            textCapitalization: TextCapitalization.words,
-            controller: lnameController,
-            cursorColor: kPrimaryColor,
-            validator: (value) {
-              if (value!.isEmpty || !RegExp(r"^[a-z A-Z]").hasMatch(value)) {
-                return 'Please enter your Last Name';
-              } else {
-                return null;
-              }
-            },
-            decoration: CommonDecoration.buildTextInputDecoration(
-                "Your answer", lnameController),
-            textInputAction: TextInputAction.next,
-            textAlign: TextAlign.start,
-            keyboardType: TextInputType.name,
+          IgnorePointer(
+            child: TextFormField(
+              textCapitalization: TextCapitalization.words,
+              controller: lnameController,
+              cursorColor: kPrimaryColor,
+              validator: (value) {
+                if (value!.isEmpty || !RegExp(r"^[a-z A-Z]").hasMatch(value)) {
+                  return 'Please enter your Last Name';
+                } else {
+                  return null;
+                }
+              },
+              decoration: CommonDecoration.buildTextInputDecoration(
+                  "Your answer", lnameController),
+              textInputAction: TextInputAction.next,
+              textAlign: TextAlign.start,
+              keyboardType: TextInputType.name,
+            ),
           ),
           SizedBox(
             height: 2.h,
@@ -1133,9 +1213,87 @@ class _EvaluationFormPage1State extends State<EvaluationFormPage1> {
               ],
             ),
           ),
-          SizedBox(
-            height: 2.h,
+          SizedBox(height: 2.h),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    buildLabelTextField('Date Of Birth:',
+                        fontSize: questionFont, key: dateOfBirthKey),
+                    SizedBox(height: 2.h),
+                    CustomTextField(
+                      height: 7.h,
+                      controller: TextEditingController(
+                        text: dateOfBirth != null
+                            ? DateFormat('dd/MM/yyyy').format(dateOfBirth!)
+                            : '',
+                      ),
+                      hintText: 'dd/mm/yyyy',
+                      validator: (val) {
+                        if (val == null || val.trim().isEmpty) {
+                          return 'Please Select a Date Of Birth';
+                        }
+                        return null;
+                      },
+                      onTap: () async {
+                        final DateTime now = DateTime.now();
+
+                        // latest allowed = current year - 10 years
+                        final DateTime lastDate =
+                            DateTime(now.year - 10, now.month, now.day);
+
+                        // earliest allowed = 100 years before lastDate
+                        final DateTime firstDate =
+                            DateTime(lastDate.year - 100, now.month, now.day);
+
+                        final DateTime? picked = await showDatePicker(
+                          context: context,
+                          initialDate: dateOfBirth ?? lastDate,
+                          firstDate: firstDate,
+                          lastDate: lastDate,
+                        );
+                        if (picked != null) {
+                          setState(() {
+                            dateOfBirth = picked;
+                          });
+                        }
+                      },
+                      suffixIcon: Icons.calendar_today,
+                      borderType: TextFieldBorderType.full,
+                    ),
+                  ],
+                ),
+              ),
+              SizedBox(width: 2.w),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    buildLabelTextField('Time Of Birth:',
+                        fontSize: questionFont, key: dateOfTimeKey),
+                    SizedBox(height: 1.h),
+                    CommonDropdown(
+                      label: 'Select Time Of Birth',
+                      value: dateOfTime,
+                      height: 6.h,
+                      priority: timeOfBirthOptions,
+                      isFullBorder: true,
+                      onChanged: (val) => setState(() => dateOfTime = val),
+                      validator: (val) {
+                        if (val == null || val.trim().isEmpty) {
+                          return 'Please Select a Time Of Birth';
+                        }
+                        return null;
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            ],
           ),
+          SizedBox(height: 2.h),
           buildLabelTextField('Profession',
               fontSize: questionFont, key: professionKey),
           TextFormField(
@@ -1155,9 +1313,7 @@ class _EvaluationFormPage1State extends State<EvaluationFormPage1> {
             textAlign: TextAlign.start,
             keyboardType: TextInputType.streetAddress,
           ),
-          SizedBox(
-            height: 2.h,
-          ),
+          SizedBox(height: 2.h),
           buildLabelTextField('Flat/House Number',
               fontSize: questionFont, key: flatKey),
           TextFormField(
@@ -1233,13 +1389,12 @@ class _EvaluationFormPage1State extends State<EvaluationFormPage1> {
               controller: pinCodeController,
               cursorColor: kPrimaryColor,
               validator: (value) {
-                if (value!.isEmpty) {
-                  return 'Please enter your Pin Code';
-                } else if (value.length > 7) {
-                  return 'Please enter your valid Pin Code';
-                } else {
-                  return null;
+                if (value == null || value.isEmpty) {
+                  return 'Please enter a pincode';
+                } else if (!RegExp(r'^[0-9]{6}$').hasMatch(value)) {
+                  return 'Pincode must be exactly 6 digits';
                 }
+                return null;
               },
               onFieldSubmitted: (value) {
                 if (cityController.text.isEmpty) {
@@ -1348,9 +1503,7 @@ class _EvaluationFormPage1State extends State<EvaluationFormPage1> {
             textAlign: TextAlign.start,
             keyboardType: TextInputType.streetAddress,
           ),
-          SizedBox(
-            height: 5.h,
-          ),
+          SizedBox(height: 5.h),
         ],
       ),
     );
@@ -1362,36 +1515,29 @@ class _EvaluationFormPage1State extends State<EvaluationFormPage1> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Text(
-                    "Health",
-                    textAlign: TextAlign.start,
-                    style: TextStyle(
-                        fontFamily: kFontBold,
-                        color: gBlackColor,
-                        fontSize: headingFont),
-                  ),
-                  SizedBox(
-                    width: 2.w,
-                  ),
-                  Expanded(
-                    child: Container(
-                      height: 1,
-                      color: kLineColor,
-                    ),
-                  ),
-                ],
+              Text(
+                "Health",
+                textAlign: TextAlign.start,
+                style: TextStyle(
+                    fontFamily: kFontBold,
+                    color: gBlackColor,
+                    fontSize: headingFont),
+              ),
+              SizedBox(
+                width: 2.w,
+              ),
+              Expanded(
+                child: Container(
+                  height: 1,
+                  color: kLineColor,
+                ),
               ),
             ],
           ),
-          SizedBox(
-            height: 3.h,
-          ),
+          SizedBox(height: 3.h),
           buildLabelTextField('Weight In Kgs',
               fontSize: questionFont, key: weightKey),
           TextFormField(
@@ -2543,6 +2689,178 @@ class _EvaluationFormPage1State extends State<EvaluationFormPage1> {
     );
   }
 
+  buildMenstrualDetails() {
+    return Form(
+      key: formKey3,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Text(
+                "Menstrual and sexual history Questions",
+                textAlign: TextAlign.start,
+                style: TextStyle(
+                    fontFamily: kFontBold,
+                    color: gBlackColor,
+                    fontSize: headingFont),
+              ),
+              SizedBox(width: 2.w),
+              Expanded(
+                child: Container(
+                  height: 1,
+                  color: kLineColor,
+                ),
+              ),
+            ],
+          ),
+          SizedBox(height: 3.h),
+          buildLabelTextField("LMP(Last date of menstrual period)",
+              fontSize: questionFont),
+          CustomTextField(
+            controller: lmpController,
+            hintText: "Enter Your answer",
+            borderType: TextFieldBorderType.underline,
+            keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.next,
+            validator: (value) {
+              if (value!.isEmpty) {
+                return 'Please Enter Your Answer';
+              } else if (value.length < 2) {
+                return emptyStringMsg;
+              } else {
+                return null;
+              }
+            },
+          ),
+          SizedBox(height: 2.h),
+          buildLabelTextField("Cycle length", fontSize: questionFont),
+          CustomTextField(
+            controller: cycleLengthController,
+            hintText: "Enter Your answer",
+            borderType: TextFieldBorderType.underline,
+            keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.next,
+            validator: (value) {
+              if (value!.isEmpty) {
+                return 'Please Enter Your Answer';
+              } else if (value.length < 2) {
+                return emptyStringMsg;
+              } else {
+                return null;
+              }
+            },
+          ),
+          SizedBox(height: 2.h),
+          buildLabelTextField("Cycle duration", fontSize: questionFont),
+          CustomTextField(
+            controller: cycleDurationController,
+            hintText: "Enter Your answer",
+            borderType: TextFieldBorderType.underline,
+            keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.next,
+            validator: (value) {
+              if (value!.isEmpty) {
+                return 'Please Enter Your Answer';
+              } else if (value.length < 2) {
+                return emptyStringMsg;
+              } else {
+                return null;
+              }
+            },
+          ),
+          SizedBox(height: 2.h),
+          buildLabelTextField("Any Clots present", fontSize: questionFont),
+          SizedBox(height: 1.h),
+          buildRadioButtons(
+            options: menstrualList,
+            selectedValue: selectedClots,
+            onChanged: (val) {
+              setState(() => selectedClots = val!);
+            },
+          ),
+          SizedBox(height: 1.h),
+          buildLabelTextField("Cramps during periods", fontSize: questionFont),
+          SizedBox(height: 1.h),
+          buildRadioButtons(
+            options: menstrualList,
+            selectedValue: selectedCramps,
+            onChanged: (val) {
+              setState(() => selectedCramps = val!);
+            },
+          ),
+          SizedBox(height: 1.h),
+          buildLabelTextField("Vaginal discharge", fontSize: questionFont),
+          SizedBox(height: 1.h),
+          buildRadioButtons(
+            options: menstrualList,
+            selectedValue: selectedVaginal,
+            onChanged: (val) {
+              setState(() => selectedVaginal = val!);
+            },
+          ),
+          SizedBox(height: 1.h),
+          if (selectedVaginal == "Yes")
+            Padding(
+              padding: EdgeInsets.only(left: 2.w),
+              child: buildLabelTextField("what is the colour",
+                  fontSize: questionFont),
+            ),
+          if (selectedVaginal == "Yes")
+            Padding(
+              padding: EdgeInsets.only(left: 2.w),
+              child: CustomTextField(
+                controller: colorController,
+                hintText: "Enter Your answer",
+                borderType: TextFieldBorderType.underline,
+                keyboardType: TextInputType.emailAddress,
+                textInputAction: TextInputAction.next,
+                validator: (value) {
+                  if (value!.isEmpty) {
+                    return 'Please Enter Your Answer';
+                  } else if (value.length < 2) {
+                    return emptyStringMsg;
+                  } else {
+                    return null;
+                  }
+                },
+              ),
+            ),
+          SizedBox(height: 2.h),
+          buildLabelTextField("Regularity", fontSize: questionFont),
+          SizedBox(height: 1.h),
+          buildRadioButtons(
+            options: regularityList,
+            selectedValue: selectedRegularity,
+            onChanged: (val) {
+              setState(() => selectedRegularity = val!);
+            },
+          ),
+          SizedBox(height: 1.h),
+          buildLabelTextField("Obstetric history", fontSize: questionFont),
+          CustomTextField(
+            controller: obstetricController,
+            hintText: "Enter Your answer",
+            borderType: TextFieldBorderType.underline,
+            keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.next,
+            validator: (value) {
+              if (value!.isEmpty) {
+                return 'Please Enter Your Answer';
+              } else if (value.length < 2) {
+                return emptyStringMsg;
+              } else {
+                return null;
+              }
+            },
+          ),
+          SizedBox(height: 4.h),
+        ],
+      ),
+    );
+  }
+
   bool validEmail(String email) {
     return RegExp(
             r"^[a-zA-Z0-9.a-zA-Z0-9.!#$%&'*+-/=?^_`{|}~]+@[a-zA-Z0-9]+\.[a-zA-Z]+")
@@ -3445,6 +3763,44 @@ class _EvaluationFormPage1State extends State<EvaluationFormPage1> {
     );
   }
 
+  Widget buildRadioButtons({
+    required List<String> options,
+    required String selectedValue,
+    required ValueChanged<String?> onChanged,
+  }) {
+    return Wrap(
+      direction: Axis.horizontal,
+      spacing: 3.w,
+      runSpacing: 0,
+      children: options.map((option) {
+        final bool isSelected = option == selectedValue;
+
+        return InkWell(
+          onTap: () => onChanged(option),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Radio<String>(
+                value: option,
+                groupValue: selectedValue,
+                activeColor: gsecondaryColor,
+                onChanged: onChanged,
+              ),
+              Text(
+                option,
+                style: TextStyle(
+                  fontSize: isSelected ? fontSize13 : fontSize12,
+                  fontFamily: isSelected ? fontMedium : fontBook,
+                  color: isSelected ? gsecondaryColor : gHintTextColor,
+                ),
+              ),
+            ],
+          ),
+        );
+      }).toList(),
+    );
+  }
+
   void addSelectedValuesToList() {
     addHealthCheck1();
     addHealthCheck2();
@@ -3620,13 +3976,14 @@ class _EvaluationFormPage1State extends State<EvaluationFormPage1> {
     print(res);
     if (res.runtimeType == GetCountryDetailsModel) {
       GetCountryDetailsModel model = res as GetCountryDetailsModel;
-      if (model.response.postOffice.isNotEmpty) {
-        print(model.response.postOffice.first.state);
+      if (model.response!.postOffice!.isNotEmpty) {
+        print(model.response?.postOffice?.first.state);
         setState(() {
-          stateController.text = model.response.postOffice.first.state ?? '';
-          cityController.text = model.response.postOffice.first.district ?? '';
+          stateController.text = model.response?.postOffice?.first.state ?? '';
+          cityController.text =
+              model.response?.postOffice?.first.district ?? '';
           countryController.text =
-              model.response.postOffice.first.country ?? '';
+              model.response?.postOffice?.first.country ?? '';
         });
       }
     } else {
@@ -3650,6 +4007,8 @@ class _EvaluationFormPage1State extends State<EvaluationFormPage1> {
       email: emailController.text,
       age: ageController.text,
       gender: gender,
+      dateOfBirth: dateOfBirth.toString(),
+      birthOfTime: dateOfTime.toString(),
       profession: professionController.text.capitalize(),
       address1: "No. " + address1Controller.text,
       address2: address2Controller.text,
@@ -3686,6 +4045,15 @@ class _EvaluationFormPage1State extends State<EvaluationFormPage1> {
           : '',
       medication: medicationsController.text,
       holistic: holisticController.text,
+      lmp: lmpController.text,
+      cycleLength: cycleLengthController.text,
+      cycleDuration: cycleDurationController.text,
+      clots: selectedClots,
+      cramps: selectedCramps,
+      vaginal: selectedVaginal,
+      regularity: selectedRegularity,
+      dischargeColour: colorController.text,
+      obstetric: obstetricController.text,
       part: "1",
     );
   }
@@ -3698,12 +4066,25 @@ class _EvaluationFormPage1State extends State<EvaluationFormPage1> {
     print(formKey1.currentState!.validate());
 
     if (formKey1.currentState!.validate() &&
-        formKey2.currentState!.validate()) {
+        formKey2.currentState!.validate()
+        // &&
+        // formKey3.currentState!.validate()
+    ) {
       print("if");
       if (maritalStatus == "") {
         Scrollable.ensureVisible(maritalKey.currentContext!,
             duration: const Duration(milliseconds: 1000));
         AppConfig().showSnackbar(context, "Please Select Marital Status",
+            isError: true, bottomPadding: 100);
+      } else if (dateOfBirth == null) {
+        Scrollable.ensureVisible(dateOfBirthKey.currentContext!,
+            duration: const Duration(milliseconds: 1000));
+        AppConfig().showSnackbar(context, "Please Select Date Of Birth",
+            isError: true, bottomPadding: 100);
+      } else if (dateOfTime == null || dateOfTime!.isEmpty) {
+        Scrollable.ensureVisible(dateOfTimeKey.currentContext!,
+            duration: const Duration(milliseconds: 1000));
+        AppConfig().showSnackbar(context, "Please Select Birth Of Time",
             isError: true, bottomPadding: 100);
       } else if (professionController.text.isEmpty) {
         Scrollable.ensureVisible(professionKey.currentContext!,
@@ -3836,6 +4217,7 @@ class _EvaluationFormPage1State extends State<EvaluationFormPage1> {
         }
         formKey1.currentState!.save();
         formKey2.currentState!.save();
+        // formKey3.currentState!.save();
 
         addSelectedValuesToList();
         EvaluationModelFormat1 eval1 = createFormMap();
@@ -3872,6 +4254,16 @@ class _EvaluationFormPage1State extends State<EvaluationFormPage1> {
         Scrollable.ensureVisible(maritalKey.currentContext!,
             duration: const Duration(milliseconds: 1000));
         AppConfig().showSnackbar(context, "Please Select Marital Status",
+            isError: true, bottomPadding: 100);
+      } else if (dateOfBirth == null) {
+        Scrollable.ensureVisible(dateOfBirthKey.currentContext!,
+            duration: const Duration(milliseconds: 1000));
+        AppConfig().showSnackbar(context, "Please Select Date Of Birth",
+            isError: true, bottomPadding: 100);
+      } else if (dateOfTime == null || dateOfTime!.isEmpty) {
+        Scrollable.ensureVisible(dateOfTimeKey.currentContext!,
+            duration: const Duration(milliseconds: 1000));
+        AppConfig().showSnackbar(context, "Please Select Birth Of Time",
             isError: true, bottomPadding: 100);
       } else if (professionController.text.isEmpty) {
         Scrollable.ensureVisible(professionKey.currentContext!,
@@ -4033,6 +4425,16 @@ class _EvaluationFormPage1State extends State<EvaluationFormPage1> {
     setState(() {
       isSubmitPressed = true;
     });
+
+    final endTime = DateTime.now();
+    final durationSeconds = endTime.difference(_startTime).inSeconds;
+
+    print("⏱ Eval 1 Viewed Duration: $durationSeconds seconds");
+
+    // call provider API
+    await Provider.of<DashboardProvider>(context, listen: false)
+        .submitGrr(context, "eval-1", durationSeconds.toString(), isEval: true);
+
     final res = await EvaluationFormService(repository: evalRepository)
         .submitEvaluationFormService(form, medicalReports);
     print("eval form response" + res.runtimeType.toString());
@@ -4052,9 +4454,10 @@ class _EvaluationFormPage1State extends State<EvaluationFormPage1> {
           //     evaluationModelFormat1: eval1,
           // )
           builder: (ctx) => widget.isWeb
-              ? const WebEvalScreen() : EvaluationFormPage2(
-            childGetEvaluationDataModel: childGetEvaluationDataModel,
-          ),
+              ? const WebEvalScreen()
+              : EvaluationFormPage2(
+                  childGetEvaluationDataModel: childGetEvaluationDataModel,
+                ),
           // const PersonalDetailsScreen2(
           //   // evaluationModelFormat1: eval1,
           //   // medicalReportList:

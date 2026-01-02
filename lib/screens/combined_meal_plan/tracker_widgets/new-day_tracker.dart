@@ -1,6 +1,11 @@
+import 'dart:async';
+import 'dart:io';
+import 'dart:ui';
+import 'dart:html' as html;
+
 import 'package:auto_orientation/auto_orientation.dart';
 import 'package:chewie/chewie.dart';
-import 'package:crop_your_image/crop_your_image.dart';
+// import 'package:crop_your_image/crop_your_image.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -13,6 +18,7 @@ import 'package:gwc_customer_web/screens/evalution_form/check_box_settings.dart'
 import 'package:gwc_customer_web/services/program_service/program_service.dart';
 import 'package:gwc_customer_web/utils/app_config.dart';
 import 'package:gwc_customer_web/widgets/constants.dart';
+import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
 import 'package:http/http.dart' as http;
@@ -25,6 +31,7 @@ import '../../../model/combined_meal_model/meal_plan_tracker_modl/send_meal_plan
 import '../../../widgets/button_widget.dart';
 import '../../combined_meal_plan/combined_meal_screen.dart';
 import 'chief_question_page.dart';
+import 'crop_image_widget.dart';
 import 'question_widget.dart';
 
 class NewDayTracker extends StatefulWidget {
@@ -2475,267 +2482,269 @@ class _NewDayTrackerState extends State<NewDayTracker> {
 
   Widget buildQuestion15(int index) {
     return StatefulBuilder(builder: (_, setstate) {
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          QuestionWidget(
-            question: "Tongue Picture -",
-            questionNo: "$index",
-            percentage: "1.0",
-          ),
-          SizedBox(height: 2.h),
-          croppedImage == null
-              ? GestureDetector(
-                  onTap: () async {
-                    // pickFromFile(setState, isMandatory: true);
-                    showChooserSheet(setstate, isMandatory: true);
-                  },
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(5),
-                      border: Border.all(
-                          color: gHintTextColor.withOpacity(0.3), width: 1),
-                    ),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.file_upload_outlined,
-                          color: gsecondaryColor,
-                          size: 2.5.h,
-                        ),
-                        const SizedBox(
-                          width: 4,
-                        ),
-                        Text(
-                          'Add File',
-                          style: TextStyle(
-                            fontSize: 10.dp,
-                            color: gsecondaryColor,
-                            fontFamily: "GothamMedium",
-                          ),
-                        )
-                      ],
-                    ),
-                  ),
-                )
-              : Column(
-                  children: [
-                    Container(
-                      // padding: const EdgeInsets.all(10),
+      return SingleChildScrollView(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            QuestionWidget(
+              question: "Tongue Picture -",
+              questionNo: "$index",
+              percentage: "1.0",
+            ),
+            SizedBox(height: 2.h),
+            imagePath == null
+                ? GestureDetector(
+                    onTap: () async {
+                      // pickFromFile(setState, isMandatory: true);
+                      showChooserSheet(setstate, isMandatory: true);
+                    },
+                    child: Container(
                       decoration: BoxDecoration(
-                        color: gWhiteColor,
-                        borderRadius: BorderRadius.circular(15),
-                        boxShadow: const [
-                          BoxShadow(
-                            color: Colors.black12,
-                            blurRadius: 10,
-                            spreadRadius: 2,
+                        borderRadius: BorderRadius.circular(5),
+                        border: Border.all(
+                            color: gHintTextColor.withOpacity(0.3), width: 1),
+                      ),
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 8, vertical: 4),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.file_upload_outlined,
+                            color: gsecondaryColor,
+                            size: 2.5.h,
                           ),
+                          const SizedBox(
+                            width: 4,
+                          ),
+                          Text(
+                            'Add File',
+                            style: TextStyle(
+                              fontSize: 10.dp,
+                              color: gsecondaryColor,
+                              fontFamily: "GothamMedium",
+                            ),
+                          )
                         ],
                       ),
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(15),
-                        child: Image.memory(
-                          croppedImage!,
-                          height: 25.h,
-                          width: 35.w,
-                          fit: BoxFit.fill,
+                    ),
+                  )
+                : Column(
+                    children: [
+                      Container(
+                        // padding: const EdgeInsets.all(10),
+                        decoration: BoxDecoration(
+                          color: gWhiteColor,
+                          borderRadius: BorderRadius.circular(15),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Colors.black12,
+                              blurRadius: 10,
+                              spreadRadius: 2,
+                            ),
+                          ],
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(15),
+                          child: Image.network(
+                            imagePath!,
+                            height: 25.h,
+                            width: 35.w,
+                            fit: BoxFit.fill,
+                          ),
                         ),
                       ),
-                    ),
-                    SizedBox(height: 4.h),
-                    Align(
-                      alignment: Alignment.bottomCenter,
-                      child: ButtonWidget(
-                        text: "Submit",
-                        onPressed: () {
-                          if (croppedImage == null) {
-                            AppConfig().showSnackbar(
-                                context, "Please Choose File",
-                                isError: true);
-                          } else {
-                            if (widget.phases == "1") {
-                              Map<String, String> m = {
-                                // "phase": "1",
-                                // "day": widget.day,
-                                "any_medications": selectedAnyMedicines,
-                                "medication_used":
-                                    anyMedicinesController.text.toString(),
-                                "follow_meal_plan": followYourMealPlan,
-                                "anything_missed_in_meal_plan":
-                                    missedAnythingMealPlanController.text
-                                        .toString(),
-                                "follow_yoga_modules": yogaModules,
-                                "missed_anything_in_yoga_plan":
-                                    missedAnythingYogaPlanController.text
-                                        .toString(),
-                                "sleep": sleep,
-                                "stool_formation": stoolInfo,
-                                "any_symptoms": symptomsStopping,
-                                "dazziness_symptoms": dizziness,
-                                "vomiting_symptoms": vomiting,
-                                "loose_motion_symptoms": looseMotion,
-                                "no_evacuation_symptoms": noEvacuation,
-                                "extreme_headache_symptoms": headache,
-                                "anxiety_symptoms": anxiety,
-                                "previous_symptoms":
-                                    additionalConcernsController.text
-                                        .toString(),
-                              };
-                              print("Map : $m");
-                              proceed(m, setstate);
-                            } else if (widget.phases == "4") {
-                              Map<String, String> m = {
-                                // "phone": widget.phone,
-                                // "phase": "4",
-                                // "day": widget.day,
-                                "any_medications": selectedAnyMedicines,
-                                "medication_used":
-                                    anyMedicinesController.text.toString(),
-                                "follow_meal_plan": followYourMealPlan,
-                                "anything_missed_in_meal_plan":
-                                    missedAnythingMealPlanController.text
-                                        .toString(),
-                                "follow_yoga_modules": yogaModules,
-                                "missed_anything_in_yoga_plan":
-                                    missedAnythingYogaPlanController.text
-                                        .toString(),
-                                "sleep": sleep,
-                                "stool_formation": stoolInfo,
-                                "general_health": generalHealth,
-                                "compare_yesterday": compareToYesterday,
-                                "dazziness_symptoms": dizziness,
-                                "vomiting_symptoms": vomiting,
-                                "loose_motion_symptoms": looseMotion,
-                                "no_evacuation_symptoms": noEvacuation,
-                                "extreme_headache_symptoms": headache,
-                                "anxiety_symptoms": anxiety,
-                                "nourish_signs[]":
-                                    selectedNourishSigns.join(","),
-                                "previous_symptoms":
-                                    additionalConcernsController.text
-                                        .toString(),
-                              };
-                              print("Map : $m");
-                              proceed(m, setstate);
+                      SizedBox(height: 4.h),
+                      Align(
+                        alignment: Alignment.bottomCenter,
+                        child: ButtonWidget(
+                          text: "Submit",
+                          onPressed: () {
+                            if (imagePath == null) {
+                              AppConfig().showSnackbar(
+                                  context, "Please Choose File",
+                                  isError: true);
                             } else {
-                              Map<String, String> m = {
-                                // "phone": widget.phone,
-                                // "phase": widget.phases == "2" ? "2" : "3",
-                                // "day": widget.day,
-                                "any_medications": selectedAnyMedicines,
-                                "medication_used":
-                                    anyMedicinesController.text.toString(),
-                                "follow_meal_plan": followYourMealPlan,
-                                "anything_missed_in_meal_plan":
-                                    missedAnythingMealPlanController.text
-                                        .toString(),
-                                "follow_yoga_modules": yogaModules,
-                                "missed_anything_in_yoga_plan":
-                                    missedAnythingYogaPlanController.text
-                                        .toString(),
-                                "sleep": sleep,
-                                "stool_formation": stoolInfo,
-                                "general_health": generalHealth,
-                                "compare_yesterday": compareToYesterday,
-                                "dazziness_symptoms": dizziness,
-                                "vomiting_symptoms": vomiting,
-                                "loose_motion_symptoms": looseMotion,
-                                "no_evacuation_symptoms": noEvacuation,
-                                "extreme_headache_symptoms": headache,
-                                "anxiety_symptoms": anxiety,
-                                "part2_symptoms[]":
-                                    selectedSymptomsPart2.join(","),
-                                "part3_symptoms[]":
-                                    selectedSymptomsPart3.join(","),
-                                "healing_signs[]":
-                                    selectedNourishSigns.join(","),
-                                "previous_symptoms":
-                                    additionalConcernsController.text
-                                        .toString(),
-                              };
-                              print("Map : $m");
-                              proceed(m, setstate);
+                              if (widget.phases == "1") {
+                                Map<String, String> m = {
+                                  // "phase": "1",
+                                  // "day": widget.day,
+                                  "any_medications": selectedAnyMedicines,
+                                  "medication_used":
+                                      anyMedicinesController.text.toString(),
+                                  "follow_meal_plan": followYourMealPlan,
+                                  "anything_missed_in_meal_plan":
+                                      missedAnythingMealPlanController.text
+                                          .toString(),
+                                  "follow_yoga_modules": yogaModules,
+                                  "missed_anything_in_yoga_plan":
+                                      missedAnythingYogaPlanController.text
+                                          .toString(),
+                                  "sleep": sleep,
+                                  "stool_formation": stoolInfo,
+                                  "any_symptoms": symptomsStopping,
+                                  "dazziness_symptoms": dizziness,
+                                  "vomiting_symptoms": vomiting,
+                                  "loose_motion_symptoms": looseMotion,
+                                  "no_evacuation_symptoms": noEvacuation,
+                                  "extreme_headache_symptoms": headache,
+                                  "anxiety_symptoms": anxiety,
+                                  "previous_symptoms":
+                                      additionalConcernsController.text
+                                          .toString(),
+                                };
+                                print("Map : $m");
+                                proceed(m, setstate);
+                              } else if (widget.phases == "4") {
+                                Map<String, String> m = {
+                                  // "phone": widget.phone,
+                                  // "phase": "4",
+                                  // "day": widget.day,
+                                  "any_medications": selectedAnyMedicines,
+                                  "medication_used":
+                                      anyMedicinesController.text.toString(),
+                                  "follow_meal_plan": followYourMealPlan,
+                                  "anything_missed_in_meal_plan":
+                                      missedAnythingMealPlanController.text
+                                          .toString(),
+                                  "follow_yoga_modules": yogaModules,
+                                  "missed_anything_in_yoga_plan":
+                                      missedAnythingYogaPlanController.text
+                                          .toString(),
+                                  "sleep": sleep,
+                                  "stool_formation": stoolInfo,
+                                  "general_health": generalHealth,
+                                  "compare_yesterday": compareToYesterday,
+                                  "dazziness_symptoms": dizziness,
+                                  "vomiting_symptoms": vomiting,
+                                  "loose_motion_symptoms": looseMotion,
+                                  "no_evacuation_symptoms": noEvacuation,
+                                  "extreme_headache_symptoms": headache,
+                                  "anxiety_symptoms": anxiety,
+                                  "nourish_signs[]":
+                                      selectedNourishSigns.join(","),
+                                  "previous_symptoms":
+                                      additionalConcernsController.text
+                                          .toString(),
+                                };
+                                print("Map : $m");
+                                proceed(m, setstate);
+                              } else {
+                                Map<String, String> m = {
+                                  // "phone": widget.phone,
+                                  // "phase": widget.phases == "2" ? "2" : "3",
+                                  // "day": widget.day,
+                                  "any_medications": selectedAnyMedicines,
+                                  "medication_used":
+                                      anyMedicinesController.text.toString(),
+                                  "follow_meal_plan": followYourMealPlan,
+                                  "anything_missed_in_meal_plan":
+                                      missedAnythingMealPlanController.text
+                                          .toString(),
+                                  "follow_yoga_modules": yogaModules,
+                                  "missed_anything_in_yoga_plan":
+                                      missedAnythingYogaPlanController.text
+                                          .toString(),
+                                  "sleep": sleep,
+                                  "stool_formation": stoolInfo,
+                                  "general_health": generalHealth,
+                                  "compare_yesterday": compareToYesterday,
+                                  "dazziness_symptoms": dizziness,
+                                  "vomiting_symptoms": vomiting,
+                                  "loose_motion_symptoms": looseMotion,
+                                  "no_evacuation_symptoms": noEvacuation,
+                                  "extreme_headache_symptoms": headache,
+                                  "anxiety_symptoms": anxiety,
+                                  "part2_symptoms[]":
+                                      selectedSymptomsPart2.join(","),
+                                  "part3_symptoms[]":
+                                      selectedSymptomsPart3.join(","),
+                                  "healing_signs[]":
+                                      selectedNourishSigns.join(","),
+                                  "previous_symptoms":
+                                      additionalConcernsController.text
+                                          .toString(),
+                                };
+                                print("Map : $m");
+                                proceed(m, setstate);
+                              }
                             }
-                          }
-                        },
-                        isLoading: showProgress,
-                        buttonWidth: 20.w,
-                        radius: 10,
+                          },
+                          isLoading: showProgress,
+                          buttonWidth: 20.w,
+                          radius: 10,
+                        ),
                       ),
-                    ),
-                    SizedBox(height: 1.h),
-                  ],
-                ),
-          // ...mandatoryFileFormatList.map((e) {
-          //   return IntrinsicWidth(
-          //     child: Container(
-          //       padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 1.h),
-          //       margin: EdgeInsets.symmetric(vertical: 1.h, horizontal: 0.w),
-          //       height: 7.h,
-          //       decoration: BoxDecoration(
-          //         color: gWhiteColor,
-          //         borderRadius: BorderRadius.circular(15),
-          //         boxShadow: [
-          //           BoxShadow(
-          //             color: Colors.grey.withOpacity(0.5),
-          //             blurRadius: 3,
-          //             offset: const Offset(2, 3),
-          //           ),
-          //         ],
-          //       ),
-          //       child: Row(
-          //         children: [
-          //           Expanded(
-          //             child: Text(
-          //               e.path.split("/").last,
-          //               textAlign: TextAlign.start,
-          //               maxLines: 2,
-          //               overflow: TextOverflow.ellipsis,
-          //               style: TextStyle(
-          //                 fontFamily: kFontBold,
-          //                 fontSize: 11.dp,
-          //               ),
-          //             ),
-          //           ),
-          //           SizedBox(width: 2.w),
-          //           GestureDetector(
-          //             onTap: () {
-          //               print("delete");
-          //
-          //               setstate(() {
-          //                 mandatoryFileFormatList.removeAt(0);
-          //               });
-          //             },
-          //             child: const Icon(
-          //               Icons.delete_outline_outlined,
-          //               color: gMainColor,
-          //             ),
-          //           ),
-          //         ],
-          //       ),
-          //     ),
-          //   );
-          //   // buildMandatoryFileList(e, index, setstate,
-          //   //   isMandatory: true);
-          // }),
-          // (mandatoryFileFormatList.isEmpty)
-          //     ? const SizedBox()
-          //     : ListView.builder(
-          //         itemCount: mandatoryFileFormatList.length,
-          //         shrinkWrap: true,
-          //         scrollDirection: Axis.vertical,
-          //         physics: const ScrollPhysics(),
-          //         itemBuilder: (context, index) {
-          //           final file = mandatoryFileFormatList[index];
-          //           return buildMandatoryFileList(file, index, setstate,
-          //               isMandatory: true);
-          //         },
-          //       ),
-        ],
+                      SizedBox(height: 1.h),
+                    ],
+                  ),
+            // ...mandatoryFileFormatList.map((e) {
+            //   return IntrinsicWidth(
+            //     child: Container(
+            //       padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 1.h),
+            //       margin: EdgeInsets.symmetric(vertical: 1.h, horizontal: 0.w),
+            //       height: 7.h,
+            //       decoration: BoxDecoration(
+            //         color: gWhiteColor,
+            //         borderRadius: BorderRadius.circular(15),
+            //         boxShadow: [
+            //           BoxShadow(
+            //             color: Colors.grey.withOpacity(0.5),
+            //             blurRadius: 3,
+            //             offset: const Offset(2, 3),
+            //           ),
+            //         ],
+            //       ),
+            //       child: Row(
+            //         children: [
+            //           Expanded(
+            //             child: Text(
+            //               e.path.split("/").last,
+            //               textAlign: TextAlign.start,
+            //               maxLines: 2,
+            //               overflow: TextOverflow.ellipsis,
+            //               style: TextStyle(
+            //                 fontFamily: kFontBold,
+            //                 fontSize: 11.dp,
+            //               ),
+            //             ),
+            //           ),
+            //           SizedBox(width: 2.w),
+            //           GestureDetector(
+            //             onTap: () {
+            //               print("delete");
+            //
+            //               setstate(() {
+            //                 mandatoryFileFormatList.removeAt(0);
+            //               });
+            //             },
+            //             child: const Icon(
+            //               Icons.delete_outline_outlined,
+            //               color: gMainColor,
+            //             ),
+            //           ),
+            //         ],
+            //       ),
+            //     ),
+            //   );
+            //   // buildMandatoryFileList(e, index, setstate,
+            //   //   isMandatory: true);
+            // }),
+            // (mandatoryFileFormatList.isEmpty)
+            //     ? const SizedBox()
+            //     : ListView.builder(
+            //         itemCount: mandatoryFileFormatList.length,
+            //         shrinkWrap: true,
+            //         scrollDirection: Axis.vertical,
+            //         physics: const ScrollPhysics(),
+            //         itemBuilder: (context, index) {
+            //           final file = mandatoryFileFormatList[index];
+            //           return buildMandatoryFileList(file, index, setstate,
+            //               isMandatory: true);
+            //         },
+            //       ),
+          ],
+        ),
       );
     });
   }
@@ -3027,37 +3036,167 @@ class _NewDayTrackerState extends State<NewDayTracker> {
         });
   }
 
+  // For storing the blob URL for web
+
+  // Future<void> _pickImage(
+  //   ImageSource source,
+  //   Function setstate,
+  // ) async {
+  //   final ImagePicker picker = ImagePicker();
+  //   final XFile? image = await picker.pickImage(source: source);
+  //
+  //   if (image != null) {
+  //     // int fileSizeInBytes = await image.length();
+  //     // int maxSizeInBytes = 2 * 1024 * 1024; // 2MB in bytes
+  //     //
+  //     // if (fileSizeInBytes > maxSizeInBytes) {
+  //     //   AppConfig().showSnackbar(context, "File size exceeds 2MB! Please choose a smaller file.",isError: true);
+  //     //   return;
+  //     // }
+  //     await _cropImage(image);
+  //     // final imageBytes = await image.readAsBytes();
+  //     // Uint8List? cropped =
+  //     // await _showCropperDialog(context, imageBytes, setstate);
+  //     // if (cropped != null) {
+  //     //   setstate(() {
+  //     //     croppedImage = cropped;
+  //     //   });
+  //     // }
+  //   }
+  // }
+
+  // Crop the selected image
+
   Uint8List? croppedImage;
-  final CropController cropController = CropController();
+  String? imagePath;
+  final ImagePicker _picker = ImagePicker();
 
+  // Pick an image from the gallery
   Future<void> _pickImage(
-      ImageSource source,
-      Function setstate,
-      ) async {
-    final ImagePicker picker = ImagePicker();
-    final XFile? image = await picker.pickImage(source: source);
-
-    if (image != null) {
-      int fileSizeInBytes = await image.length();
-      int maxSizeInBytes = 2 * 1024 * 1024; // 2MB in bytes
-
-      if (fileSizeInBytes > maxSizeInBytes) {
-        AppConfig().showSnackbar(context, "File size exceeds 2MB! Please choose a smaller file.",isError: true);
-        return;
-      }
-
-      final imageBytes = await image.readAsBytes();
-      Uint8List? cropped =
-      await _showCropperDialog(context, imageBytes, setstate);
-      if (cropped != null) {
-        setstate(() {
-          croppedImage = cropped;
-        });
-      }
+    ImageSource source,
+    Function setstate,
+  ) async {
+    final XFile? pickedFile = await _picker.pickImage(source: source);
+    if (pickedFile != null) {
+      await _cropImage(pickedFile, setstate);
     }
   }
 
-  // Future<void> _pickImage(
+  Future<void> _cropImage(XFile imageFile, Function setstate) async {
+    final CroppedFile? croppedFile = await ImageCropper().cropImage(
+      sourcePath: imageFile.path,
+      aspectRatio:
+          const CropAspectRatio(ratioX: 40, ratioY: 40), // Custom aspect ratio
+      uiSettings: [
+        WebUiSettings(
+          context: context,
+          customDialogBuilder: (cropper, initCropper, crop, rotate, scale) {
+            return CropperDialog(
+              cropper: cropper,
+              initCropper: initCropper,
+              crop: crop,
+              rotate: rotate,
+              scale: scale,
+            );
+          },
+        )
+      ],
+    );
+
+    print("Image : $croppedFile");
+    print("Image : $kIsWeb");
+
+    if (croppedFile != null) {
+      // Read the cropped image as bytes
+      final Uint8List croppedImageBytes = await getUint8ListFromUrl(croppedFile.path);
+
+      print("Compressed Image Size: ${croppedImageBytes.lengthInBytes} bytes");
+
+      // Compress the cropped image
+      // final compressedImage = await compressImageToBelow1MB(croppedImageBytes);
+
+      setstate(() {
+        croppedImage = croppedImageBytes;
+        imagePath = croppedFile.path;
+      });
+      //
+       print("Compressed Image Size: ${croppedImage?.lengthInBytes} bytes");
+
+    }
+  }
+
+  Future<Uint8List> getUint8ListFromUrl(String url) async {
+    try {
+      final response = await http.get(Uri.parse(url));
+
+      if (response.statusCode == 200) {
+        // Return the bytes from the response body
+        return response.bodyBytes;
+      } else {
+        throw Exception('Failed to load image');
+      }
+    } catch (e) {
+      throw Exception('Error fetching image: $e');
+    }
+  }
+
+  Future<Uint8List?> compressImageToBelow1MB(Uint8List imageBytes) async {
+    final imageElement = html.ImageElement();
+
+    // Load image from Uint8List
+    final completer = Completer<void>();
+    imageElement.onLoad.listen((e) => completer.complete());
+    imageElement.src = html.Blob([imageBytes]).toString();
+
+    await completer.future; // Wait for the image to load
+
+    int width = imageElement.width ?? 0;
+    int height = imageElement.height ?? 0;
+
+    // Create canvas to draw the image
+    final canvas = html.CanvasElement(width: width, height: height);
+    final ctx = canvas.context2D;
+
+    // Resize and compress image iteratively until it's below 1MB
+    double quality = 0.7;
+    double scaleFactor = 0.8;
+    Uint8List? compressedUint8List;
+
+    while (compressedUint8List == null || compressedUint8List.length > 1000000) {
+      // Resize the image based on scaleFactor
+      final resizedWidth = (width * scaleFactor).toInt();
+      final resizedHeight = (height * scaleFactor).toInt();
+
+      // Clear the canvas and redraw with the new dimensions
+      canvas.width = resizedWidth;
+      canvas.height = resizedHeight;
+      ctx.clearRect(0, 0, resizedWidth, resizedHeight); // Clear canvas before redrawing
+      ctx.drawImageScaled(imageElement, 0, 0, resizedWidth, resizedHeight);
+
+      // Compress image using the canvas and reduce quality incrementally
+      final compressedDataUrl = canvas.toDataUrl('image/jpeg', quality);
+
+      // Convert compressed Data URL to Uint8List
+      final compressedBytes = await html.HttpRequest.request(
+        compressedDataUrl,
+        responseType: 'arraybuffer',
+      );
+
+      compressedUint8List = compressedBytes.response as Uint8List;
+
+      // Reduce scaleFactor and quality for next iteration if needed
+      scaleFactor *= 0.9; // Reduce size further by scaling down
+      quality -= 0.1; // Lower the quality to compress more
+      if (quality < 0.3) {
+        break; // Stop reducing quality if it's too low
+      }
+    }
+
+    print('Final compressed image size: ${compressedUint8List.length}');
+    return compressedUint8List;
+  }
+
+ // Future<void> _pickImage(
   //   ImageSource source,
   //   Function setstate,
   // ) async {
@@ -3076,69 +3215,69 @@ class _NewDayTrackerState extends State<NewDayTracker> {
   //   }
   // }
 
-  Future<Uint8List?> _showCropperDialog(
-      BuildContext context, Uint8List imageBytes, Function setstate) async {
-    return await showDialog<Uint8List?>(
-      context: context,
-      barrierDismissible: false, // Prevent dismissing by clicking outside
-      builder: (BuildContext context) {
-        bool _isCropping =
-            false; // Track the cropping status to show a progress indicator
-        return AlertDialog(
-          contentPadding: const EdgeInsets.all(10),
-          shape: const RoundedRectangleBorder(
-            borderRadius: BorderRadius.all(Radius.circular(20.0)),
-          ),
-          content: SizedBox(
-            width: double.maxFinite,
-            height: MediaQuery.of(context).size.height * 0.6,
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Text('Crop Image',
-                    style: TextStyle(fontWeight: FontWeight.bold)),
-                const SizedBox(height: 10),
-                Expanded(
-                  child: Crop(
-                    image: imageBytes,
-                    controller: cropController,
-                    onCropped: (croppedImage) {
-                      setState(() {
-                        _isCropping = false;
-                      });
-                      Navigator.of(context)
-                          .pop(croppedImage); // Return cropped image
-                    },
-                    onStatusChanged: (CropStatus status) {
-                      setState(() {
-                        _isCropping = (status == CropStatus.cropping);
-                      });
-                    },
-                  ),
-                ),
-                const SizedBox(height: 20),
-                if (_isCropping)
-                  const CircularProgressIndicator() // Show loader while cropping
-                else
-                  ElevatedButton(
-                    onPressed: () {
-                      // Call the crop function here
-                      cropController.crop();
-                      if (croppedImage != null) {
-                        setState(() {
-                          Navigator.of(context).pop(croppedImage);
-                        });
-                      }
-                    },
-                    child: const Text("Crop and Return"),
-                  ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
+  // Future<Uint8List?> _showCropperDialog(
+  //     BuildContext context, Uint8List imageBytes, Function setstate) async {
+  //   return await showDialog<Uint8List?>(
+  //     context: context,
+  //     barrierDismissible: false, // Prevent dismissing by clicking outside
+  //     builder: (BuildContext context) {
+  //       bool _isCropping =
+  //           false; // Track the cropping status to show a progress indicator
+  //       return AlertDialog(
+  //         contentPadding: const EdgeInsets.all(10),
+  //         shape: const RoundedRectangleBorder(
+  //           borderRadius: BorderRadius.all(Radius.circular(20.0)),
+  //         ),
+  //         content: SizedBox(
+  //           width: double.maxFinite,
+  //           height: MediaQuery.of(context).size.height * 0.6,
+  //           child: Column(
+  //             mainAxisSize: MainAxisSize.min,
+  //             children: [
+  //               const Text('Crop Image',
+  //                   style: TextStyle(fontWeight: FontWeight.bold)),
+  //               const SizedBox(height: 10),
+  //               Expanded(
+  //                 child: Crop(
+  //                   image: imageBytes,
+  //                   controller: cropController,
+  //                   onCropped: (croppedImage) {
+  //                     setState(() {
+  //                       _isCropping = false;
+  //                     });
+  //                     Navigator.of(context   )
+  //                         .pop(croppedImage); // Return cropped image
+  //                   },
+  //                   onStatusChanged: (CropStatus status) {
+  //                     setState(() {
+  //                       _isCropping = (status == CropStatus.cropping);
+  //                     });
+  //                   },
+  //                 ),
+  //               ),
+  //               const SizedBox(height: 20),
+  //               if (_isCropping)
+  //                 const CircularProgressIndicator() // Show loader while cropping
+  //               else
+  //                 ElevatedButton(
+  //                   onPressed: () {
+  //                     // Call the crop function here
+  //                     cropController.crop();
+  //                     if (croppedImage != null) {
+  //                       setState(() {
+  //                         Navigator.of(context).pop(croppedImage);
+  //                       });
+  //                     }
+  //                   },
+  //                   child: const Text("Crop and Return"),
+  //                 ),
+  //             ],
+  //           ),
+  //         ),
+  //       );
+  //     },
+  //   );
+  // }
 
   void proceed(Map m, setstate) async {
     setstate(() {
@@ -3228,6 +3367,8 @@ class _NewDayTrackerState extends State<NewDayTracker> {
                 nourishSigns: selectedNourishSigns.join(","),
                 previousSymptoms: additionalConcernsController.text.toString(),
               );
+
+    print("croppedImage: $croppedImage");
 
     final result = await ProgramService(repository: repository)
         .submitMealPlanTrackerService(model, croppedImage!);

@@ -8,7 +8,7 @@ class NetworkService {
 
   static String? getHeaderToken() {
     if (_prefs != null) {
-      final token = _prefs?.getString("token");
+      final token = _prefs?.getString(AppConfig().BEARER_TOKEN);
       if (token != null && token.isNotEmpty) {
         return "Bearer $token";
       }
@@ -76,7 +76,7 @@ class NetworkService {
       debugPrint("POST Status: ${response.statusCode}");
       debugPrint("POST Response: ${response.body}");
 
-      if (response.statusCode == 201) {
+      if (response.statusCode == 201 || response.statusCode == 200) {
         return jsonDecode(response.body);
       } else {
         throw Exception('POST request failed: ${response.statusCode}');

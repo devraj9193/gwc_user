@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_sizer/flutter_sizer.dart';import 'package:syncfusion_flutter_charts/charts.dart';
+import 'package:flutter_sizer/flutter_sizer.dart';
+import 'package:syncfusion_flutter_charts/charts.dart';
 import 'package:syncfusion_flutter_gauges/gauges.dart';
 import 'package:http/http.dart' as http;
-
 import '../../../model/error_model.dart';
 import '../../../repository/api_service.dart';
 import '../../../widgets/constants.dart';
@@ -274,14 +274,14 @@ class _MealPlanProgressState extends State<MealPlanProgress> {
   void changedDetoxIndex(String index) {
     setState(() {
       selectedDetoxDay = index;
-      print("selectedDay : $selectedDetoxDay");
+      debugPrint("selectedDay : $selectedDetoxDay");
     });
   }
 
   void changedHealingIndex(String index) {
     setState(() {
       selectedHealingDay = index;
-      print("selectedDay : $selectedHealingDay");
+      debugPrint("selectedDay : $selectedHealingDay");
     });
   }
 
@@ -577,7 +577,6 @@ class _MealPlanProgressState extends State<MealPlanProgress> {
     // "14",
     // "15",
   ];
-
 
   buildHealingMeasurements() {
     return Padding(

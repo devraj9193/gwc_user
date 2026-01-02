@@ -1,4 +1,3 @@
-import 'detox_healing_common_model/child_detox_details.dart';
 import 'detox_healing_common_model/detox_healing_model.dart';
 
 class ChildDetoxModel {
@@ -44,12 +43,12 @@ class ChildDetoxModel {
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['is_detox_completed'] = this.isDetoxCompleted;
-    data['is_healing_completed'] = this.isHealingCompleted;
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['is_detox_completed'] = isDetoxCompleted;
+    data['is_healing_completed'] = isHealingCompleted;
 
 
-    data['current_day'] = this.currentDay;
+    data['current_day'] = currentDay;
     if (details != null) {
       data['details'] = details!;
     }

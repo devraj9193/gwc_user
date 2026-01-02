@@ -210,7 +210,7 @@ class _ChooseYourProblemScreenState extends State<ChooseYourProblemScreen> {
                                           curve: Curves.easeIn,
                                           onPointer: true,
                                           debugPrint: false,
-                                          fullScreen: false,
+                                          // fullScreen: false,
                                           fitAndroidIos: BoxFit.cover,
                                           fitWeb: BoxFitWeb.contain,
                                           borderRadius: BorderRadius.circular(10),

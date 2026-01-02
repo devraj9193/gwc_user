@@ -26,6 +26,7 @@ class UniqueSlot {
   int isBooked;
   String slot;
   int isPriority;
+  String? languages;
   int isShow;
   int userId;
   int doctorId;
@@ -35,6 +36,7 @@ class UniqueSlot {
     required this.slot,
     required this.isPriority,
     required this.isShow,
+    this.languages,
     required this.userId,
     required this.doctorId,
   });
@@ -44,6 +46,7 @@ class UniqueSlot {
     slot: json["slot"],
     isPriority: json["is_priority"],
     isShow: json["is_show"],
+    languages: json['languages'].toString(),
     userId: json["user_id"],
     doctorId: json["doctor_id"],
   );
@@ -53,6 +56,7 @@ class UniqueSlot {
     "slot": slot,
     "is_priority": isPriority,
     "is_show": isShow,
+    'languages':languages,
     "user_id": userId,
     "doctor_id": doctorId,
   };

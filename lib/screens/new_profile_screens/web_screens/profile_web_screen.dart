@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
+import 'package:gwc_customer_web/screens/new_profile_screens/my_order_screens/my_order_screen.dart';
 import 'package:gwc_customer_web/screens/new_profile_screens/web_screens/web_faq_screen.dart';
 import 'package:gwc_customer_web/screens/new_profile_screens/web_screens/web_feedback_screen.dart';
 import 'package:gwc_customer_web/screens/new_profile_screens/web_screens/web_get_eval.dart';
@@ -10,7 +11,7 @@ import 'package:gwc_customer_web/screens/new_profile_screens/web_screens/web_ter
 import 'package:gwc_customer_web/widgets/constants.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../utils/app_config.dart';
-
+import '../../evalution_form/get_eval/get_eval_Screen.dart';
 
 class ProfileWebScreen extends StatefulWidget {
   const ProfileWebScreen({Key? key}) : super(key: key);
@@ -43,26 +44,38 @@ class _ProfileWebScreenState extends State<ProfileWebScreen> {
     ),
     UserModels(
       id: 4,
+      title: "My Orders",
+      isIcon: true,
+      icons: Icons.location_on_outlined,
+    ),
+    UserModels(
+      id: 5,
       title: "Feedback",
       isIcon: true,
       icons: Icons.reviews_outlined,
     ),
     UserModels(
-      id: 5,
+      id: 6,
       title: "My Yoga's",
       isIcon: true,
       icons: Icons.self_improvement,
     ),
     UserModels(
-      id: 6,
+      id: 7,
       title: "FAQ",
       image: "assets/images/Group 2747.png",
     ),
     UserModels(
-      id: 7,
+      id: 8,
       title: "Terms & Conditions",
       image: "assets/images/Group 2748.png",
     ),
+    // UserModels(
+    //   id: 9,
+    //   title: "Courses",
+    //   isIcon: true,
+    //   icons: Icons.video_file_outlined,
+    // ),
     // UserModels(
     //   id: 8,
     //   title: "Chat Support",
@@ -86,7 +99,7 @@ class _ProfileWebScreenState extends State<ProfileWebScreen> {
             Expanded(
               flex: 2,
               child: Container(
-                margin: EdgeInsets.symmetric(vertical: 2.h, horizontal: 3.w),
+                margin: EdgeInsets.symmetric(vertical: 2.h, horizontal: 1.5.w),
                 padding: EdgeInsets.symmetric(horizontal: 0.w, vertical: 2.h),
                 decoration: BoxDecoration(
                   color: gWhiteColor,
@@ -249,7 +262,7 @@ class _ProfileWebScreenState extends State<ProfileWebScreen> {
             Expanded(
               flex: 5,
               child: Container(
-                margin: EdgeInsets.only(top: 2.h, bottom: 2.h, right: 2.w),
+                margin: EdgeInsets.only(top: 2.h, bottom: 2.h, right: 1.5.w),
                 padding: EdgeInsets.symmetric(horizontal: 0.w, vertical: 0.h),
                 decoration: BoxDecoration(
                   color: gWhiteColor,
@@ -265,18 +278,20 @@ class _ProfileWebScreenState extends State<ProfileWebScreen> {
                 child: selectedDetails == 1
                     ? const WebProfileDetailsScreen()
                     : selectedDetails == 2
-                        ? const WebGetEval()
+                        ? const GetEvalScreen()
                         : selectedDetails == 3
                             ? const WebMyReports()
                             : selectedDetails == 4
-                                ? const WebFeedbackScreen()
+                                ? const MyOrderScreen()
                                 : selectedDetails == 5
-                                    ? const WebMyYoga()
+                                    ? const WebFeedbackScreen()
                                     : selectedDetails == 6
-                                        ? const WebFaqScreen()
+                                        ? const WebMyYoga()
                                         : selectedDetails == 7
-                                            ? const WebTerms()
-                                            : const SizedBox(),
+                                            ? const WebFaqScreen()
+                                            : selectedDetails == 8
+                                                ? const WebTerms()
+                                                : const SizedBox(),
               ),
             ),
           ],

@@ -15,15 +15,14 @@ Api used:
  */
 
 import 'dart:convert';
-import 'dart:ui';
+import 'dart:ui' as ui;
 
 import 'package:auto_orientation/auto_orientation.dart';
-import 'package:easy_scroll_to_index/easy_scroll_to_index.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:get/get.dart';
 import 'package:gwc_customer_web/model/program_model/program_days_model/child_program_day.dart';
-import 'package:gwc_customer_web/screens/combined_meal_plan/video_player/yoga_video_screen.dart';
+import 'package:gwc_customer_web/screens/combined_meal_plan/tracker_widgets/new_tracker_screen.dart';
 import 'package:gwc_customer_web/screens/combined_meal_plan/widgets/thumbnail_widget.dart';
 import 'package:lottie/lottie.dart';
 import 'package:provider/provider.dart';
@@ -32,10 +31,8 @@ import 'package:simple_tooltip/simple_tooltip.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
 import 'package:http/http.dart' as http;
 import 'package:video_player/video_player.dart';
-import 'package:cached_network_image/cached_network_image.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:chewie/chewie.dart';
-import 'package:url_launcher/url_launcher.dart';
 import '../../model/combined_meal_model/detox_nourish_model/child_detox_model.dart';
 import '../../model/combined_meal_model/detox_nourish_model/detox_healing_common_model/child_meal_plan_details_model1.dart';
 import '../../model/combined_meal_model/detox_nourish_model/detox_healing_common_model/detox_healing_model.dart';
@@ -51,17 +48,16 @@ import '../../services/vlc_service/check_state.dart';
 import '../../utils/app_config.dart';
 import '../../widgets/constants.dart';
 import '../../widgets/open_alert_box.dart';
+import '../../widgets/pdf_view.dart';
 import '../../widgets/pip_package.dart';
 import '../../widgets/unfocus_widget.dart';
 import '../../widgets/video/normal_video.dart';
 import '../../widgets/widgets.dart';
 import '../dashboard_screen.dart';
 import '../prepratory plan/new/meal_plan_recipe_details.dart';
-import '../profile_screens/my_yoga_screens/meal_plan_yoga_video.dart';
 import '../program_plans/meal_pdf.dart';
 import 'combined_meal_screen.dart';
 import 'meal_plan_portrait_video.dart';
-import 'tracker_widgets/new-day_tracker.dart';
 
 class HealingPlanScreen extends StatefulWidget {
   final String? transStage;
@@ -95,7 +91,7 @@ class HealingPlanScreen extends StatefulWidget {
 }
 
 class _HealingPlanScreenState extends State<HealingPlanScreen> {
-  final _pref = AppConfig().preferences;
+  // final _pref = AppConfig().preferences;
   final GlobalKey<FormState> formKey = GlobalKey<FormState>();
   TextEditingController commentController = TextEditingController();
 
@@ -213,7 +209,7 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
   String videoName = '';
   String mealTime = '';
 
-  final _scrollController = ScrollToIndexController();
+  // final _scrollController = ScrollToIndexController();
 
   // *******************************************************
 
@@ -285,7 +281,7 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
                         fontSize: subHeadingFont,
                         fontFamily: kFontBook,
                         height: 1.4),
-                    textAlign: TextAlign.justify,
+                    textAlign: TextAlign.center,
                   ),
                   SizedBox(
                     height: 1.h,
@@ -308,7 +304,7 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
                                 border: Border.all(color: gMainColor, width: 1),
                               ),
                               child: Text(
-                                'Fill Day${dayNumber}',
+                                'Fill Day$dayNumber',
                                 style: TextStyle(
                                   fontFamily: kFontMedium,
                                   color: gWhiteColor,
@@ -335,7 +331,7 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
                                 border: Border.all(color: gMainColor, width: 1),
                               ),
                               child: Text(
-                                'Go to - Day${dayNumber}',
+                                'Go to - Day$dayNumber',
                                 style: TextStyle(
                                   fontFamily: kFontMedium,
                                   color: gWhiteColor,
@@ -509,7 +505,7 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
                         fontSize: subHeadingFont,
                         fontFamily: kFontBook,
                         height: 1.4),
-                    textAlign: TextAlign.justify,
+                    textAlign: TextAlign.center,
                   ),
                   SizedBox(
                     height: 1.h,
@@ -519,7 +515,8 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
                       setState(() {
                         Navigator.of(context).push(
                           MaterialPageRoute(
-                            builder: (context) => CombinedPrepMealTransScreen(
+                            builder: (context) =>
+                                const CombinedPrepMealTransScreen(
                               stage: 1,
                             ),
                           ),
@@ -651,7 +648,8 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
                     showShimmer = true;
                     selectedDay = int.parse(listData[index].dayNumber!);
                     isDayCompleted = listData[index].isCompleted == 1;
-                    isTrackerSubmitted = listData[index].isTrackerSubmitted == 1;
+                    isTrackerSubmitted =
+                        listData[index].isTrackerSubmitted == 1;
                     commentController.clear();
                   });
                   print("isDayCompleted: $isDayCompleted");
@@ -733,7 +731,8 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
                         showShimmer = true;
                         selectedDay = int.parse(listData[index].dayNumber!);
                         isDayCompleted = listData[index].isCompleted == 1;
-                        isTrackerSubmitted = listData[index].isTrackerSubmitted == 1;
+                        isTrackerSubmitted =
+                            listData[index].isTrackerSubmitted == 1;
                         commentController.clear();
                       });
                       print(presentDay);
@@ -748,7 +747,8 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
                           showShimmer = true;
                           selectedDay = int.parse(listData[index].dayNumber!);
                           isDayCompleted = listData[index].isCompleted == 1;
-                          isTrackerSubmitted = listData[index].isTrackerSubmitted == 1;
+                          isTrackerSubmitted =
+                              listData[index].isTrackerSubmitted == 1;
                           commentController.clear();
                         });
                         print("isDayCompleted: $isDayCompleted");
@@ -945,7 +945,10 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
     return IgnorePointer(
       ignoring: widget.showBlur,
       child: Center(
-        child: SizedBox(width: MediaQuery.of(context).size.shortestSide > 600 ? 50.w : double.maxFinite,
+        child: SizedBox(
+          width: MediaQuery.of(context).size.shortestSide > 600
+              ? 50.w
+              : double.maxFinite,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -1078,16 +1081,23 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
                 child: Container(
                   padding: EdgeInsets.only(top: 2.h, left: 2.w),
                   height: 6.h,
-                  child: EasyScrollToIndex(
-                    controller: _scrollController, // ScrollToIndexController
+                  child: ListView.builder(
                     itemCount: listData.length,
-                    itemWidth: 4.w,
-                    itemHeight: 4.h,
                     scrollDirection: Axis.horizontal,
                     itemBuilder: (BuildContext context, int index) {
                       return dayItems(index);
                     },
                   ),
+                  // EasyScrollToIndex(
+                  //   controller: _scrollController, // ScrollToIndexController
+                  //   itemCount: listData.length,
+                  //   itemWidth: 4.w,
+                  //   itemHeight: 4.h,
+                  //   scrollDirection: Axis.horizontal,
+                  //   itemBuilder: (BuildContext context, int index) {
+                  //     return dayItems(index);
+                  //   },
+                  // ),
                 ),
               ),
               //     ],
@@ -1127,8 +1137,8 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
   mainView() {
     return ImageFiltered(
       imageFilter: (widget.showBlur)
-          ? ImageFilter.blur(sigmaX: 5, sigmaY: 5)
-          : ImageFilter.blur(sigmaX: 0, sigmaY: 0),
+          ? ui.ImageFilter.blur(sigmaX: 5, sigmaY: 5)
+          : ui.ImageFilter.blur(sigmaX: 0, sigmaY: 0),
       child: Padding(
         padding: EdgeInsets.symmetric(horizontal: 3.w),
         child: Column(
@@ -1137,7 +1147,8 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             SizedBox(height: 2.h),
-            Row(mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Text(
                   // "Day ${widget.day} Meal Plan",
@@ -1150,33 +1161,34 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
                       fontSize: eUser().mainHeadingFontSize),
                 ),
                 (widget.mealNote == "null" || widget.mealNote == "")
-                    ? const SizedBox() : GestureDetector(
-                  onTap: () {
-                    print("meal note : ${widget.mealNote}");
-                    Future.delayed(const Duration(seconds: 0))
-                        .then((value) {
-                      return showMoreBenefitsTextSheet(widget.mealNote,
-                          isMealNote: true);
-                    });
-                  },
-                  child: Container(
-                    padding: EdgeInsets.symmetric(
-                        vertical: 1.h, horizontal: 3.w),
-                    decoration: BoxDecoration(
-                      color: gsecondaryColor,
-                      borderRadius: BorderRadius.circular(8),
-                      border: Border.all(color: gMainColor, width: 1),
-                    ),
-                    child: Text(
-                      'Important Note',
-                      style: TextStyle(
-                        fontFamily: kFontMedium,
-                        color: gWhiteColor,
-                        fontSize: 13.dp,
+                    ? const SizedBox()
+                    : GestureDetector(
+                        onTap: () {
+                          print("meal note : ${widget.mealNote}");
+                          Future.delayed(const Duration(seconds: 0))
+                              .then((value) {
+                            return showMoreBenefitsTextSheet(widget.mealNote,
+                                isMealNote: true);
+                          });
+                        },
+                        child: Container(
+                          padding: EdgeInsets.symmetric(
+                              vertical: 1.h, horizontal: 3.w),
+                          decoration: BoxDecoration(
+                            color: gsecondaryColor,
+                            borderRadius: BorderRadius.circular(8),
+                            border: Border.all(color: gMainColor, width: 1),
+                          ),
+                          child: Text(
+                            'Important Note',
+                            style: TextStyle(
+                              fontFamily: kFontMedium,
+                              color: gWhiteColor,
+                              fontSize: 13.dp,
+                            ),
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                ),
               ],
             ),
             // not showing these when we came from slide screen
@@ -1193,161 +1205,170 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
                 child: Text(
                   (presentDay == 0)
                       ? 'Your Healing will start from tomorrow'
-                      : 'Day ${presentDay} of Day ${totalDays}',
+                      : 'Day $presentDay of Day $totalDays',
                   style: TextStyle(
                       fontFamily: kFontMedium,
                       color: eUser().mainHeadingColor,
                       fontSize: 12.dp),
                 ),
               ),
-            if (presentDay != 0)
-              Visibility(
-                visible: (statusList.isNotEmpty &&
-                        statusList.values.any((element) => element
-                            .toString()
-                            .toLowerCase()
-                            .contains('unfollowed'))) ||
-                    !widget.viewDay1Details,
-                child: IgnorePointer(
-                  ignoring: isDayCompleted == true,
-                  child: Container(
-                    height: 15.h,
-                    margin:
-                        EdgeInsets.symmetric(horizontal: 0.w, vertical: 1.h),
-                    padding: EdgeInsets.symmetric(horizontal: 3.w),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(5),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.grey.withOpacity(0.3),
-                          blurRadius: 20,
-                          offset: const Offset(2, 10),
-                        ),
-                      ],
-                    ),
-                    child: TextFormField(
-                      controller: commentController,
-                      cursorColor: gPrimaryColor,
-                      onEditingComplete: () {
-                        Map<String, dynamic> storeMealDataLocally = {
-                          "selected_meal": statusList.toString(),
-                          "comments": commentController.text
-                        };
-                        _pref!.setString(AppConfig.STORE_MEAL_DATA,
-                            json.encode(storeMealDataLocally));
-                      },
-                      style: TextStyle(
-                          fontFamily: "GothamBook",
-                          color: gTextColor,
-                          fontSize: 11.dp),
-                      decoration: InputDecoration(
-                        suffixIcon: commentController.text.isEmpty ||
-                                isDayCompleted != null
-                            ? SizedBox()
-                            : InkWell(
-                                onTap: () {
-                                  commentController.clear();
-                                },
-                                child: const Icon(
-                                  Icons.close,
-                                  color: gTextColor,
-                                ),
-                              ),
-                        hintText: "Comments",
-                        border: InputBorder.none,
-                        hintStyle: TextStyle(
-                          fontFamily: "GothamBook",
-                          color: gTextColor,
-                          fontSize: 9.dp,
-                        ),
-                      ),
-                      textInputAction: TextInputAction.next,
-                      textAlign: TextAlign.start,
-                      keyboardType: TextInputType.emailAddress,
-                    ),
-                  ),
-                ),
-              ),
-            if (presentDay != 0)
-              Visibility(
-                visible: (isDayCompleted == false && isTrackerSubmitted == false),
-                // buttonVisibility(),
-                child: Center(
-                  child: IntrinsicWidth(
-                    child: GestureDetector(
-                      onTap:isSent ? null :
-                          // (){
-                          //   print("statusList.length: ${statusList.length}");
-                          //   print("lst.length ${lst.length}");
-                          //
-                          // },
-                          (statusList.length != lst.length)
-                              ? () => AppConfig().showSnackbar(context,
-                                  "Please complete the Meal Plan Status",
-                                  isError: true)
-                              // : (statusList.values.any((element) => element.toString().toLowerCase() == 'unfollowed') && commentController.text.isEmpty)
-                              // ? () => AppConfig().showSnackbar(context, "Please Mention the comments why you unfollowed?", isError: true)
-                              : () {
-                                  // print("this one $presentDay");
-                                  // for (int i = 0; i < presentDay!; i++) {
-                                  //   print(presentDay);
-                                  //   if (listData[i].isCompleted == 0 &&
-                                  //       i + 1 != selectedDay!) {
-                                  //     AppConfig().showSnackbar(context,
-                                  //         "Please Complete Day ${listData[i].dayNumber}",
-                                  //         isError: true);
-                                  //     break;
-                                  //   } else if (listData[i].isCompleted == 1) {
-                                  //     print("completed already");
-                                  //   } else if (i + 1 == presentDay ||
-                                  //       i + 1 == selectedDay) {
-                                  //     print("u can access $presentDay");
-                                      sendData();
-                                  //     break;
-                                  //   } else {
-                                  //     print("u r trying else");
-                                  //   }
-                                  // }
-                                },
-                      child: Container(
-                        margin: EdgeInsets.symmetric(vertical: 2.h),
-                        padding: EdgeInsets.symmetric(
-                            horizontal: 5.w, vertical: 1.5.h),
-                        // width:
-                        //     btnText.length > 22 ? 75.w : 60.w,
-                        // height: 5.h,
-                        decoration: BoxDecoration(
-                          color: (statusList.length == lst.length)
-                              ? eUser().buttonColor
-                              : tableHeadingBg,
-                          borderRadius:
-                              BorderRadius.circular(eUser().buttonBorderRadius),
-                          // border: Border.all(color: eUser().buttonBorderColor,
-                          //     width: eUser().buttonBorderWidth),
-                        ),
-                        child: Center(
-                          child: isSent
-                              ? buildThreeBounceIndicator(color: gWhiteColor)
-                              :Text(
-                            btnText,
-                            // 'Proceed to Day $proceedToDay',
-                            style: TextStyle(
-                              fontFamily: eUser().buttonTextFont,
-                              color: eUser().buttonTextColor,
-                              // color: (statusList.length != lst.length) ? gPrimaryColor : gMainColor,
-                              fontSize: eUser().buttonTextSize,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
+            // if (presentDay != 0)
+            //   Visibility(
+            //     visible: (statusList.isNotEmpty &&
+            //             statusList.values.any((element) => element
+            //                 .toString()
+            //                 .toLowerCase()
+            //                 .contains('unfollowed'))) ||
+            //         !widget.viewDay1Details,
+            //     child: IgnorePointer(
+            //       ignoring: isDayCompleted == true,
+            //       child: Container(
+            //         height: 15.h,
+            //         margin:
+            //             EdgeInsets.symmetric(horizontal: 0.w, vertical: 1.h),
+            //         padding: EdgeInsets.symmetric(horizontal: 3.w),
+            //         decoration: BoxDecoration(
+            //           color: Colors.white,
+            //           borderRadius: BorderRadius.circular(5),
+            //           boxShadow: [
+            //             BoxShadow(
+            //               color: Colors.grey.withOpacity(0.3),
+            //               blurRadius: 20,
+            //               offset: const Offset(2, 10),
+            //             ),
+            //           ],
+            //         ),
+            //         child: TextFormField(
+            //           controller: commentController,
+            //           cursorColor: gPrimaryColor,
+            //           onEditingComplete: () {
+            //             Map<String, dynamic> storeMealDataLocally = {
+            //               "selected_meal": statusList.toString(),
+            //               "comments": commentController.text
+            //             };
+            //             // _pref!.setString(AppConfig.STORE_MEAL_DATA,
+            //             //     json.encode(storeMealDataLocally));
+            //           },
+            //           style: TextStyle(
+            //               fontFamily: "GothamBook",
+            //               color: gTextColor,
+            //               fontSize: 11.dp),
+            //           decoration: InputDecoration(
+            //             suffixIcon: commentController.text.isEmpty ||
+            //                     isDayCompleted != null
+            //                 ? SizedBox()
+            //                 : InkWell(
+            //                     onTap: () {
+            //                       commentController.clear();
+            //                     },
+            //                     child: const Icon(
+            //                       Icons.close,
+            //                       color: gTextColor,
+            //                     ),
+            //                   ),
+            //             hintText: "Comments",
+            //             border: InputBorder.none,
+            //             hintStyle: TextStyle(
+            //               fontFamily: "GothamBook",
+            //               color: gTextColor,
+            //               fontSize: 9.dp,
+            //             ),
+            //           ),
+            //           textInputAction: TextInputAction.next,
+            //           textAlign: TextAlign.start,
+            //           keyboardType: TextInputType.emailAddress,
+            //         ),
+            //       ),
+            //     ),
+            //   ),
+            // if (presentDay != 0)
+            //   Visibility(
+            //     visible:
+            //         (isDayCompleted == false && isTrackerSubmitted == false),
+            //     // buttonVisibility(),
+            //     child: Center(
+            //       child: IntrinsicWidth(
+            //         child: GestureDetector(
+            //           onTap: isSent
+            //               ? null
+            //               :
+            //               // (){
+            //               //   print("statusList.length: ${statusList.length}");
+            //               //   print("lst.length ${lst.length}");
+            //               //
+            //               // },
+            //               (statusList.length != lst.length)
+            //                   ? () => AppConfig().showSnackbar(context,
+            //                       "Please complete the Meal Plan Status",
+            //                       isError: true)
+            //                   // : (statusList.values.any((element) => element.toString().toLowerCase() == 'unfollowed') && commentController.text.isEmpty)
+            //                   // ? () => AppConfig().showSnackbar(context, "Please Mention the comments why you unfollowed?", isError: true)
+            //                   : () {
+            //                       // print("this one $presentDay");
+            //                       // for (int i = 0; i < presentDay!; i++) {
+            //                       //   print(presentDay);
+            //                       //   if (listData[i].isCompleted == 0 &&
+            //                       //       i + 1 != selectedDay!) {
+            //                       //     AppConfig().showSnackbar(context,
+            //                       //         "Please Complete Day ${listData[i].dayNumber}",
+            //                       //         isError: true);
+            //                       //     break;
+            //                       //   } else if (listData[i].isCompleted == 1) {
+            //                       //     print("completed already");
+            //                       //   } else if (i + 1 == presentDay ||
+            //                       //       i + 1 == selectedDay) {
+            //                       //     print("u can access $presentDay");
+            //                       sendData();
+            //                       //     break;
+            //                       //   } else {
+            //                       //     print("u r trying else");
+            //                       //   }
+            //                       // }
+            //                     },
+            //           child: Container(
+            //             margin: EdgeInsets.symmetric(vertical: 2.h),
+            //             padding: EdgeInsets.symmetric(
+            //                 horizontal: 5.w, vertical: 1.5.h),
+            //             // width:
+            //             //     btnText.length > 22 ? 75.w : 60.w,
+            //             // height: 5.h,
+            //             decoration: BoxDecoration(
+            //               color: (statusList.length == lst.length)
+            //                   ? eUser().buttonColor
+            //                   : tableHeadingBg,
+            //               borderRadius:
+            //                   BorderRadius.circular(eUser().buttonBorderRadius),
+            //               // border: Border.all(color: eUser().buttonBorderColor,
+            //               //     width: eUser().buttonBorderWidth),
+            //             ),
+            //             child: Center(
+            //               child: isSent
+            //                   ? buildThreeBounceIndicator(color: gWhiteColor)
+            //                   : Text(
+            //                       btnText,
+            //                       // 'Proceed to Day $proceedToDay',
+            //                       style: TextStyle(
+            //                         fontFamily: eUser().buttonTextFont,
+            //                         color: eUser().buttonTextColor,
+            //                         // color: (statusList.length != lst.length) ? gPrimaryColor : gMainColor,
+            //                         fontSize: eUser().buttonTextSize,
+            //                       ),
+            //                     ),
+            //             ),
+            //           ),
+            //         ),
+            //       ),
+            //     ),
+            //   ),
             Visibility(
-              visible: (isDayCompleted == true && isTrackerSubmitted == false),
-              // buttonVisibility(),
+              visible: (selectedDay! > presentDay!)
+                  ? false // ❌ future day → hide
+                  : (selectedDay == presentDay)
+                  ? (isTrackerSubmitted == false
+                  // && DateTime.now().hour >= 18
+              ) // ✅ today after 6 PM
+                  : (isTrackerSubmitted ==
+                  false), // ✅ past day if not submitted
               child: Center(
                 child: IntrinsicWidth(
                   child: GestureDetector(
@@ -1355,7 +1376,7 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (ctx) => NewDayTracker(
+                          builder: (ctx) => NewTrackerScreen(
                             phases: "3",
                             proceedProgramDayModel: SubmitMealPlanTrackerModel(
                               day: selectedDay.toString(),
@@ -1374,11 +1395,12 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
                       //     btnText.length > 22 ? 75.w : 60.w,
                       // height: 5.h,
                       decoration: BoxDecoration(
-                        color: (statusList.length == lst.length)
-                            ? eUser().buttonColor
-                            : tableHeadingBg,
+                        color: eUser().buttonColor,
+                        // (statusList.length == lst.length)
+                        //     ? eUser().buttonColor
+                        //     : tableHeadingBg,
                         borderRadius:
-                        BorderRadius.circular(eUser().buttonBorderRadius),
+                            BorderRadius.circular(eUser().buttonBorderRadius),
                         // border: Border.all(color: eUser().buttonBorderColor,
                         //     width: eUser().buttonBorderWidth),
                       ),
@@ -1386,15 +1408,15 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
                         child: isSent
                             ? buildThreeBounceIndicator(color: gWhiteColor)
                             : Text(
-                          "Tracker",
-                          // 'Proceed to Day $proceedToDay',
-                          style: TextStyle(
-                            fontFamily: eUser().buttonTextFont,
-                            color: eUser().buttonTextColor,
-                            // color: (statusList.length != lst.length) ? gPrimaryColor : gMainColor,
-                            fontSize: eUser().buttonTextSize,
-                          ),
-                        ),
+                                "Tracker",
+                                // 'Proceed to Day $proceedToDay',
+                                style: TextStyle(
+                                  fontFamily: eUser().buttonTextFont,
+                                  color: eUser().buttonTextColor,
+                                  // color: (statusList.length != lst.length) ? gPrimaryColor : gMainColor,
+                                  fontSize: eUser().buttonTextSize,
+                                ),
+                              ),
                       ),
                     ),
                   ),
@@ -1402,7 +1424,8 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
               ),
             ),
             Visibility(
-              visible: (isDayCompleted == true && isTrackerSubmitted == true),
+              visible: isTrackerSubmitted == true,
+              // (isDayCompleted == true && isTrackerSubmitted == true),
               // (!buttonVisibility() &&
               //     ((presentDay ?? 0) >= (selectedDay ?? 1)) &&
               //     !widget.viewDay1Details),
@@ -1416,8 +1439,8 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Container(
-                            padding: EdgeInsets.all(5),
-                            decoration: BoxDecoration(
+                            padding: const EdgeInsets.all(5),
+                            decoration: const BoxDecoration(
                                 color: gPrimaryColor, shape: BoxShape.circle),
                             child: Center(
                               child: Icon(
@@ -1430,7 +1453,7 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
                           SizedBox(width: 1.w),
                           Text(
                             // "Day ${widget.day} Meal Plan",
-                            "Day ${selectedDay} Submitted",
+                            "Day $selectedDay Submitted",
                             style: TextStyle(
                                 fontFamily: eUser().mainHeadingFont,
                                 color: gTextColor,
@@ -1657,9 +1680,7 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.symmetric(
-              vertical: 8,
-            ),
+            padding: const EdgeInsets.symmetric(vertical: 8),
             child: Text(
               dayTime,
               style: TextStyle(
@@ -1673,13 +1694,10 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
           ...value.map((e) {
 
             final a = e.recipeVideoUrl;
-
             final file = a?.split(".").last;
-
             String format = file.toString();
 
             print("video : $format");
-
             print("indexs : ${value.indexOf(e)}");
 
             String ben = (e.benefits != null || e.benefits != "")
@@ -1688,429 +1706,119 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
 
             print("benefits : ${e.name} ${ben.length}");
 
+            Widget thumbnail = ThumbnailWidget(
+              mealName: e.mealTypeName,
+              thumbnail: (e.flavours != null && e.flavours!.isNotEmpty)
+                  ? e.flavours!.first.thumbnail ?? e.itemImage
+                  : e.itemImage,
+              type: e.type,
+              func: e.type == 'item'
+                  ? (e.howToPrepare == null)
+                  ? () => AppConfig().showSnackbar(context, "No Recipe Found", isError: true, bottomPadding: 10)
+                  : () {
+                setState(() => showToolTip = false);
+                format == "mp4" || format == "mp3"
+                    ? Get.to(() => MealPlanPortraitVideo(
+                  videoUrl: e.recipeVideoUrl ?? '',
+                  heading: (e.mealTypeName?.isEmpty ?? true) ? e.name ?? '' : e.mealTypeName!,
+                  videoType: (e.mealTypeName?.isEmpty ?? true) ? e.name ?? '' : e.mealTypeName!,
+                ))
+                    : Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => MealPlanRecipeDetails(mealPlanRecipe: e, isFromProgram: true),
+                  ),
+                );
+              }
+                  : () => showVideo(e),
+            );
+
             return Column(
               children: [
                 Container(
                   height: 140,
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Stack(
                         clipBehavior: Clip.none,
                         children: [
-                          // (value.indexOf(e) == 0) &&
-                                  mealPlanData1.values.toList().indexWhere(
-                                          (element) => element == value) ==
-                                      1
-                              ? SimpleTooltip(
-                                  borderColor: gWhiteColor,
-                                  maxWidth: 50.w,
-                                  ballonPadding: EdgeInsets.symmetric(
-                                      horizontal: 1.w, vertical: 0.5.h),
-                                  arrowTipDistance: -10,
-                                  arrowLength: 10,
-                                  arrowBaseWidth: 10,
-                                  // targetCenter: const Offset(3,4),
-                                  tooltipTap: () {
-                                    setState(() {
-                                      showToolTip = false;
-                                    });
-                                  },
-                                  animationDuration: const Duration(seconds: 3),
-                                  show: showToolTip,
-                                  tooltipDirection: TooltipDirection.up,
-                                  child: ThumbnailWidget(
-                                    mealName: e.mealTypeName,
-                                    thumbnail: e.itemImage,
-                                    type: e.type,
-                                    func: e.type == 'item'
-                                        ? (e.howToPrepare == null)
-                                        ? () {
-                                      AppConfig().showSnackbar(
-                                          context, "No Recipe Found",
-                                          isError: true,
-                                          bottomPadding: 10);
-                                    }
-                                        : () {
-                                      setState(() {
-                                        showToolTip = false;
-                                      });
-                                      format == "mp4"
-                                          ? Get.to(
-                                            () =>
-                                            MealPlanPortraitVideo(
-                                              videoUrl:
-                                              e.recipeVideoUrl ??
-                                                  '',
-                                              heading: e.mealTypeName ==
-                                                  "null" ||
-                                                  e.mealTypeName ==
-                                                      ""
-                                                  ? e.name ?? ''
-                                                  : e.mealTypeName ??
-                                                  '',
-                                            ),
-                                      )
-                                          : Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context) =>
-                                              MealPlanRecipeDetails(
-                                                mealPlanRecipe: e,
-                                                isFromProgram: true,
-                                              ),
-                                        ),
-                                      );
-                                    }
-                                        : () => showVideo(e),
-                                  ),
-                                  content: Text(
-                                    "Tap here for Recipe",
-                                    style: TextStyle(
-                                        fontSize:
-                                            PPConstants().topViewSubFontSize,
-                                        fontFamily:
-                                            MealPlanConstants().mealNameFont,
-                                        color: gHintTextColor),
-                                  ),
-                                )
-                              : ThumbnailWidget(
-                                    mealName: e.mealTypeName,
-                                    thumbnail: e.itemImage,
-                                    type: e.type,
-                                    func: e.type == 'item'
-                                        ? (e.howToPrepare == null)
-                                        ? () {
-                                      AppConfig().showSnackbar(
-                                          context, "No Recipe Found",
-                                          isError: true,
-                                          bottomPadding: 10);
-                                    }
-                                        : () {
-                                      setState(() {
-                                        showToolTip = false;
-                                      });
-                                      format == "mp4"
-                                          ? Get.to(
-                                            () =>
-                                            MealPlanPortraitVideo(
-                                              videoUrl:
-                                              e.recipeVideoUrl ??
-                                                  '',
-                                              heading: e.mealTypeName ==
-                                                  "null" ||
-                                                  e.mealTypeName ==
-                                                      ""
-                                                  ? e.name ?? ''
-                                                  : e.mealTypeName ??
-                                                  '',
-                                            ),
-                                      )
-                                          : Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (context) =>
-                                              MealPlanRecipeDetails(
-                                                mealPlanRecipe: e,
-                                                isFromProgram: true,
-                                              ),
-                                        ),
-                                      );
-                                    }
-                                        : () => showVideo(e),
-                                  ),
+                          thumbnail,
                         ],
                       ),
                       SizedBox(width: 1.5.w),
                       Expanded(
                         child: Column(
-                          // mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Visibility(
-                              visible:
-                                  e.subTitle != null || e.subTitle!.isNotEmpty,
+                              visible: e.subTitle != null || e.subTitle!.isNotEmpty,
                               child: Text(
                                 e.subTitle ?? "* Must Have",
                                 style: TextStyle(
-                                  fontSize:
-                                      MealPlanConstants().mustHaveFontSize,
+                                  fontSize: MealPlanConstants().mustHaveFontSize,
                                   fontFamily: MealPlanConstants().mustHaveFont,
                                   color: MealPlanConstants().mustHaveTextColor,
                                 ),
                               ),
                             ),
-                            SizedBox(
-                              height: 5,
+                            SizedBox(height: 0.5.h),
+                            Text(
+                              (e.flavours != null && e.flavours!.isNotEmpty)
+                                  ? (e.flavours!.first.finalMealName ?? '')
+                                  : ((e.mealTypeName == "null" || e.mealTypeName!.isEmpty)
+                                  ? (e.name ?? '')
+                                  : (e.mealTypeName ?? '')),
+                              style: TextStyle(
+                                fontSize: MealPlanConstants().mealNameFontSize,
+                                fontFamily: MealPlanConstants().mealNameFont,
+                                color: gHintTextColor,
+                              ),
                             ),
-                            e.mealTypeName == "null" || e.mealTypeName == ""
-                                ? Text(
-                                    e.name ?? '',
-                                    style: TextStyle(
-                                        fontSize: MealPlanConstants()
-                                            .mealNameFontSize,
-                                        fontFamily:
-                                            MealPlanConstants().mealNameFont,
-                                        color: gHintTextColor),
-                                  )
-                                : Text(
-                                    e.mealTypeName ?? '',
-                                    style: TextStyle(
-                                        fontSize: MealPlanConstants()
-                                            .mealNameFontSize,
-                                        fontFamily:
-                                            MealPlanConstants().mealNameFont,
-                                        color: gHintTextColor),
-                                  ),
-                            // Text(e.mealTime ?? "B/W 6-8am",
-                            //   style: TextStyle(
-                            //       fontSize: 9.dp,
-                            //       fontFamily: kFontMedium
-                            //   ),
-                            // ),
-                            // SizedBox(
-                            //   height: 8,
-                            // ),
                             SizedBox(height: 1.5.h),
-                            e.type == "item"
-                                ? (e.benefits != null || e.benefits != "")
-                                    ? RichText(
-                                        textAlign: TextAlign.start,
-                                        text: TextSpan(
-                                          children: [
-                                            TextSpan(
-                                              text: ben.substring(
-                                                      0,
-                                                      int.parse(
-                                                          "${(ben.length * 0.208).toInt()}")) +
-                                                  "...",
-                                              style: TextStyle(
-                                                  height: 1.6,
-                                                  fontFamily: kFontBook,
-                                                  color:
-                                                      eUser().mainHeadingColor,
-                                                  fontSize:
-                                                      bottomSheetSubHeadingSFontSize),
-                                            ),
-                                            WidgetSpan(
-                                              child: InkWell(
-                                                mouseCursor:
-                                                    SystemMouseCursors.click,
-                                                onTap: () {
-                                                  showMoreBenefitsTextSheet(
-                                                      e.benefits ?? '');
-                                                },
-                                                child: Text(
-                                                  "read more",
-                                                  style: TextStyle(
-                                                      height: 1.6,
-                                                      fontFamily: kFontBook,
-                                                      color: gsecondaryColor,
-                                                      fontSize:
-                                                          bottomSheetSubHeadingSFontSize),
-                                                ),
-                                              ),
-                                            )
-                                          ],
-                                        ),
-                                        textScaler: TextScaler.linear(0.85),
-                                      )
-                                    // Row(
-                                    //         children: [
-                                    //           Expanded(
-                                    //             child: Text(
-                                    //               e.benefits?.split(" \n*").first ??
-                                    //                   '',
-                                    //               style: TextStyle(
-                                    //                   fontFamily:
-                                    //                       eUser().userTextFieldFont,
-                                    //                   height: 1.2,
-                                    //                   color:
-                                    //                       eUser().userTextFieldColor,
-                                    //                   fontSize: 14.dp),
-                                    //             ),
-                                    //
-                                    //           ),
-                                    //           WidgetSpan(
-                                    //             child: InkWell(
-                                    //               mouseCursor: SystemMouseCursors.click,
-                                    //               onTap: () {},
-                                    //               child: Text(
-                                    //                 "more",
-                                    //                 style: TextStyle(
-                                    //                     height: 1.3,
-                                    //                     fontFamily: kFontBook,
-                                    //                     color: gsecondaryColor,
-                                    //                     fontSize:
-                                    //                     bottomSheetSubHeadingSFontSize),
-                                    //               ),
-                                    //             ),
-                                    //           )
-                                    //         ],
-                                    //       )
-                                    // Expanded(
-                                    //         child: SingleChildScrollView(
-                                    //           child: Column(
-                                    //             mainAxisSize: MainAxisSize.min,
-                                    //             children: [
-                                    //               ...e.benefits!
-                                    //                   .split('* ')
-                                    //                   .map((element) {
-                                    //                 if (element.isNotEmpty) {
-                                    //                   return Row(
-                                    //                     crossAxisAlignment:
-                                    //                         CrossAxisAlignment.start,
-                                    //                     children: [
-                                    //                       Padding(
-                                    //                         padding: EdgeInsets.only(
-                                    //                             top: 0.3.h),
-                                    //                         child: Icon(
-                                    //                           Icons.circle_sharp,
-                                    //                           color: gGreyColor,
-                                    //                           size: 1.h,
-                                    //                         ),
-                                    //                       ),
-                                    //                       SizedBox(width: 0.5.w),
-                                    //                       Expanded(
-                                    //                         child: Text(
-                                    //                           element ?? '',
-                                    //                           style: TextStyle(
-                                    //                               fontFamily: eUser()
-                                    //                                   .userTextFieldFont,
-                                    //                               height: 1.2,
-                                    //                               color: eUser()
-                                    //                                   .userTextFieldColor,
-                                    //                               fontSize: eUser()
-                                    //                                   .userTextFieldHintFontSize),
-                                    //                         ),
-                                    //                       ),
-                                    //                     ],
-                                    //                   );
-                                    //                 } else {
-                                    //                   return const SizedBox();
-                                    //                 }
-                                    //               })
-                                    //             ],
-                                    //           ),
-                                    //         ),
-                                    //       )
-                                    : const SizedBox()
-                                : const SizedBox(),
-                            SizedBox(
-                              height: 4,
-                            ),
+                            // e.type == "item"
+                            //     ? (e.benefits != null || e.benefits != "")
+                            //     ? RichText(
+                            //   textAlign: TextAlign.start,
+                            //   text: TextSpan(
+                            //     children: [
+                            //       TextSpan(
+                            //         text: ben.substring(
+                            //             0,
+                            //             int.parse(
+                            //                 "${(ben.length * 0.208).toInt()}")) +
+                            //             "...",
+                            //         style: TextStyle(
+                            //             height: 1.6,
+                            //             fontFamily: kFontBook,
+                            //             color: eUser().mainHeadingColor,
+                            //             fontSize: bottomSheetSubHeadingSFontSize),
+                            //       ),
+                            //       WidgetSpan(
+                            //         child: InkWell(
+                            //           mouseCursor: SystemMouseCursors.click,
+                            //           onTap: () {
+                            //             showMoreBenefitsTextSheet(e.benefits ?? '');
+                            //           },
+                            //           child: Text(
+                            //             "read more",
+                            //             style: TextStyle(
+                            //                 height: 1.6,
+                            //                 fontFamily: kFontBook,
+                            //                 color: gsecondaryColor,
+                            //                 fontSize: bottomSheetSubHeadingSFontSize),
+                            //           ),
+                            //         ),
+                            //       )
+                            //     ],
+                            //   ),
+                            //   textScaler: TextScaler.linear(0.85),
+                            // )
+                            //     : const SizedBox()
+                            //     : const SizedBox(),
+                            SizedBox(height: 4),
                           ],
-                        ),
-                      ),
-                      Visibility(
-                        visible: !widget.viewDay1Details,
-                        child: GestureDetector(
-                          onTap: () {
-                            print(selectedDay);
-                            print(presentDay);
-                            // if (
-                            // !buttonVisibility() &&
-                            //     ((presentDay ?? 0) >=
-                            //         (selectedDay ?? 1)) &&
-                            //     !widget.viewDay1Details) {
-                            //   return;
-                            // } else {
-                            showFollowedSheet(e);
-                            // }
-
-                            // if(presentDay == selectedDay){
-                            // }
-
-                            // print(
-                            //   value.indexWhere((element) {
-                            //     print(element.name);
-                            //     print(e.name);
-                            //     return element.name == e.name;
-                            //   }),
-                            // );
-                          },
-                          child: (statusList.isNotEmpty &&
-                                  statusList.containsKey(e.itemId) &&
-                                  statusList[e.itemId] == list[0])
-                              ? Align(
-                                  alignment: Alignment.topCenter,
-                                  child: Container(
-                                    padding: EdgeInsets.symmetric(
-                                        horizontal: 6, vertical: 4),
-                                    decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(
-                                            eUser().buttonBorderRadius),
-                                        color: gPrimaryColor),
-                                    child: Row(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Text(
-                                          'Followed',
-                                          style: TextStyle(
-                                              fontSize: 10.dp,
-                                              fontFamily: kFontMedium,
-                                              color: gWhiteColor),
-                                        ),
-                                        Image.asset(
-                                          'assets/images/followed2.png',
-                                          width: 20,
-                                          height: 20,
-                                        )
-                                      ],
-                                    ),
-                                  ),
-                                )
-                              : (statusList.isNotEmpty &&
-                                      statusList.containsKey(e.itemId) &&
-                                      statusList[e.itemId] == list[1])
-                                  ? Align(
-                                      alignment: Alignment.topCenter,
-                                      child: Container(
-                                        padding: EdgeInsets.symmetric(
-                                            horizontal: 6, vertical: 4),
-                                        decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(
-                                                eUser().buttonBorderRadius),
-                                            color: gsecondaryColor),
-                                        child: Row(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Text(
-                                              'Missed It',
-                                              style: TextStyle(
-                                                  fontSize: 10.dp,
-                                                  fontFamily: kFontMedium,
-                                                  color: gWhiteColor),
-                                            ),
-                                            Image.asset(
-                                              'assets/images/unfollowed.png',
-                                              width: 20,
-                                              height: 20,
-                                            )
-                                          ],
-                                        ),
-                                      ),
-                                    )
-                                  : Align(
-                                      alignment: Alignment.bottomCenter,
-                                      child: Container(
-                                        padding: EdgeInsets.symmetric(
-                                            horizontal: 10, vertical: 8),
-                                        decoration: BoxDecoration(
-                                            borderRadius: BorderRadius.circular(
-                                                eUser().buttonBorderRadius),
-                                            color: Colors.grey),
-                                        child: Text(
-                                          'Status',
-                                          style: TextStyle(
-                                              fontSize: 10.dp,
-                                              fontFamily: kFontMedium,
-                                              color: gWhiteColor),
-                                        ),
-                                      ),
-                                    ),
                         ),
                       ),
                     ],
@@ -2123,6 +1831,7 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
         ],
       ));
     });
+
     return _data;
   }
 
@@ -2720,8 +2429,8 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
         "selected_meal": statusList.toString(),
         "comments": commentController.text
       };
-      _pref!.setString(
-          AppConfig.STORE_MEAL_DATA, json.encode(storeMealDataLocally));
+      // _pref!.setString(
+      //     AppConfig.STORE_MEAL_DATA, json.encode(storeMealDataLocally));
       print(statusList[id].runtimeType);
     });
   }
@@ -2893,7 +2602,7 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
       patientMealTracking: tracking,
       comment: commentController.text.isEmpty ? "" : commentController.text,
       day: selectedDay.toString(),
-      mealPlanType:"2",
+      mealPlanType: "2",
     );
     List dummy = [];
     model.patientMealTracking!.forEach((element) {
@@ -2902,8 +2611,7 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
     print('dummy: $dummy');
 
     final result = await ProgramService(repository: repository)
-        .submitMealPlanService(
-        model);
+        .submitMealPlanService(model);
 
     print("result: $result");
 
@@ -2911,13 +2619,11 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
       setState(() {
         isSent = false;
       });
-      final _pref = AppConfig().preferences;
-      final trackerUrl = _pref!.getString(AppConfig().trackerVideoUrl);
 
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (ctx) => NewDayTracker(
+          builder: (ctx) => NewTrackerScreen(
             phases: "3",
             proceedProgramDayModel: model,
             trackerVideoLink: widget.trackerVideoLink,
@@ -2973,7 +2679,7 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
 
   showVideo(ChildMealPlanDetailsModel1 e) async {
     print("url : ${e.url!.split('.').last}");
-    if (e.url!.split('.').last == "mp4") {
+    if (e.url!.split('.').last == "mp4" || e.url!.split('.').last == "mp3") {
       // setState(() {
       //   isEnabled = !isEnabled;
       //   videoName = e.name!;
@@ -2982,10 +2688,11 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
       Navigator.push(
           context,
           MaterialPageRoute(
-              builder: (ctx) => YogaVideoPlayer(
-                videoUrl: e.url ?? '',
-                heading: e.name ?? '',
-              )));
+              builder: (ctx) => MealPlanPortraitVideo(
+                    videoUrl: e.url ?? '',
+                    heading: e.name ?? '',
+                videoType: e.name ?? '',
+                  )));
 
       // YogaVideoPlayer(
       //   url: e.url.toString(),
@@ -2994,12 +2701,24 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
       // initVideoView(e.url);
     } else {
       print(e.url);
-      if (await canLaunchUrl(Uri.parse(e.url ?? ''))) {
-        launch(e.url ?? '');
-      } else {
-        // can't launch url, there is some error
-        throw "Could not launch ${e.url}";
-      }
+
+      Navigator.push(
+        context,
+        MaterialPageRoute(
+          builder: (_) => ReportsPdfViewScreen(
+            pdfUrl: e.url ?? '',
+            title: e.name ?? '',
+            videoType: "${e.name}_pdf",
+          ),
+        ),
+      );
+
+      // if (await canLaunchUrl(Uri.parse(e.url ?? ''))) {
+      //       //   launch(e.url ?? '');
+      //       // } else {
+      //       //   // can't launch url, there is some error
+      //       //   throw "Could not launch ${e.url}";
+      //       // }
       // setState(() {
       //   isEnabled = !isEnabled;
       //   videoName = e.name!;
@@ -3391,7 +3110,8 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
     if (_chkDetoxPlan.isDetoxCompleted == "1") {
       for (int i = 0; i < detoxPresentDay; i++) {
         print("healing present days : ${listDetoxDay[i].isTrackerSubmitted}");
-        if (listDetoxDay[i].isTrackerSubmitted == 0 && i + 1 == detoxSelectedDay) {
+        if (listDetoxDay[i].isTrackerSubmitted == 0 &&
+            i + 1 == detoxSelectedDay) {
           WidgetsBinding.instance.addPostFrameCallback((_) {
             print("Healing Pop Up");
             setState(() {
@@ -3570,15 +3290,17 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
     _childDetoxModel!.details!.forEach((key, value) {
       print("value==> $key $value");
       DetoxHealingModel _model = value as DetoxHealingModel;
-      listData.add(ChildProgramDayModel(
+      listData.add(
+        ChildProgramDayModel(
           dayNumber: _model.programDay,
           isCompleted: (_model.isDayCompleted != "")
               ? int.parse(_model.isDayCompleted!)
               : 0,
-        isTrackerSubmitted: (_model.isTrackerSubmitted != "")
-            ? int.parse(_model.isTrackerSubmitted!)
-            : 0,
-      ),);
+          isTrackerSubmitted: (_model.isTrackerSubmitted != "")
+              ? int.parse(_model.isTrackerSubmitted!)
+              : 0,
+        ),
+      );
     });
 
     getMealFromDay(presentDay!);

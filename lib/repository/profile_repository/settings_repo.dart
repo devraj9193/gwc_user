@@ -18,6 +18,10 @@ class SettingsRepository{
     return await apiClient.getFaqListApi();
   }
 
+  Future getMyOrdersRepo(String phone) async{
+    return await apiClient.getMyOrdersApi(phone);
+  }
+
   // ********** call support kaleyra ***************
 
   Future getAccessTokenRepo(String kaleyraUID) async{

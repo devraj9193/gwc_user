@@ -583,7 +583,7 @@ class _PpcConsBookingScreenState extends State<PpcConsBookingScreen> {
             curve: Curves.easeIn,
             onPointer: true,
             debugPrint: false,
-            fullScreen: false,
+            // fullScreen: false,
             fitAndroidIos: BoxFit.cover,
             fitWeb: BoxFitWeb.cover,
             borderRadius: BorderRadius.circular(70),
@@ -1187,7 +1187,7 @@ class _PpcConsBookingScreenState extends State<PpcConsBookingScreen> {
     });
     print(widget.isPostProgram);
     final res = await ConsultationService(repository: repository)
-        .bookAppointmentService(date, slotTime, selectedSlotsDoctorId,
+        .bookAppointmentService(date, slotTime, selectedSlotsDoctorId,"",
             appointmentId: (widget.isReschedule) ? appointmentId : null,
             isPostprogram: widget.isPostProgram);
     print("bookAppointment : " + res.runtimeType.toString());

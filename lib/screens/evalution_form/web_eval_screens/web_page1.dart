@@ -2203,13 +2203,13 @@ class _WebPage1State extends State<WebPage1> {
     print(res);
     if (res.runtimeType == GetCountryDetailsModel) {
       GetCountryDetailsModel model = res as GetCountryDetailsModel;
-      if (model.response.postOffice.isNotEmpty) {
-        print(model.response.postOffice.first.state);
+      if (model.response!.postOffice!.isNotEmpty) {
+        print(model.response?.postOffice?.first.state);
         setState(() {
-          stateController.text = model.response.postOffice.first.state ?? '';
-          cityController.text = model.response.postOffice.first.district ?? '';
+          stateController.text = model.response?.postOffice?.first.state ?? '';
+          cityController.text = model.response?.postOffice?.first.district ?? '';
           countryController.text =
-              model.response.postOffice.first.country ?? '';
+              model.response?.postOffice?.first.country ?? '';
         });
       }
     } else {
@@ -3153,7 +3153,14 @@ class _WebPage1State extends State<WebPage1> {
           : '',
       medication: medicationsController.text,
       holistic: holisticController.text,
-      part: "1",
+      part: "1", dateOfBirth: '', birthOfTime: '', lmp: '',
+      cycleLength: '',
+      cycleDuration: '',
+      clots: '',
+      cramps: '',
+      vaginal: '',
+      regularity: '',
+      obstetric: '',
     );
   }
 

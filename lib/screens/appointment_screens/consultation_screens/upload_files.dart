@@ -42,7 +42,7 @@ import 'package:http/http.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
-import 'package:url_launcher/url_launcher.dart';
+// import 'package:url_launcher/url_launcher.dart';
 import 'dart:io';
 import '../../../model/dashboard_model/report_upload_model/child_report_list_model.dart';
 import '../../../model/dashboard_model/report_upload_model/report_list_model.dart';
@@ -53,6 +53,7 @@ import '../../../repository/consultation_repository/get_report_repository.dart';
 import '../../../services/consultation_service/report_service.dart';
 import '../../../utils/app_config.dart';
 import '../../../widgets/constants.dart';
+import '../../../widgets/pdf_view.dart';
 import '../../../widgets/widgets.dart';
 import 'package:http/http.dart' as http;
 import 'package:async/async.dart';
@@ -1182,15 +1183,27 @@ class _UploadFilesState extends State<UploadFiles>
                                       "prescription"), onTap: () async {
                                   if (doctorRequestedReports[index]
                                           .reportType ==
-                                      "prescription") {
-                                    if (!await launchUrl(Uri.parse(
-                                        doctorRequestedReports[index]
-                                            .report
-                                            .toString()))) {
-// Navigator.pop(context);
-                                      throw Exception(
-                                          'Could not launch ${doctorRequestedReports[index].report.toString()}');
-                                    }
+                                      "Prescription") {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => ReportsPdfViewScreen(
+                                          pdfUrl: doctorRequestedReports[index]
+                                              .report
+                                              .toString(),
+                                          title: "prescription",
+                                          videoType: "prescription_pdf",
+                                        ),
+                                      ),
+                                    );
+//                                     if (!await launchUrl(Uri.parse(
+//                                         doctorRequestedReports[index]
+//                                             .report
+//                                             .toString()))) {
+// // Navigator.pop(context);
+//                                       throw Exception(
+//                                           'Could not launch ${doctorRequestedReports[index].report.toString()}');
+//                                     }
                                     // Navigator.push(
                                     //   context,
                                     //   MaterialPageRoute(
@@ -2083,13 +2096,23 @@ class _UploadFilesState extends State<UploadFiles>
                                     ),
                                   );
                                 } else {
-                                  if (await canLaunchUrl(
-                                      Uri.parse(url ?? ''))) {
-                                    launch(url ?? '');
-                                  } else {
-                                    // can't launch url, there is some error
-                                    throw "Could not launch $url";
-                                  }
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) => ReportsPdfViewScreen(
+                                        pdfUrl: url,
+                                        title: "My Reports",
+                                        videoType: "my_reports_pdf",
+                                      ),
+                                    ),
+                                  );
+                                  // if (await canLaunchUrl(
+                                  //     Uri.parse(url ?? ''))) {
+                                  //   launch(url ?? '');
+                                  // } else {
+                                  //   // can't launch url, there is some error
+                                  //   throw "Could not launch $url";
+                                  // }
                                   print("URL : $url");
                                 }
                               }
@@ -2192,13 +2215,25 @@ class _UploadFilesState extends State<UploadFiles>
                                     "prescription"
                                 ? GestureDetector(
                                     onTap: () async {
-                                      if (!await launchUrl(Uri.parse(
-                                          doctorRequestedReports[index]
-                                              .report
-                                              .toString()))) {
-                                        throw Exception(
-                                            'Could not launch ${doctorRequestedReports[index].report.toString()}');
-                                      }
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) => ReportsPdfViewScreen(
+                                            pdfUrl: doctorRequestedReports[index]
+                                                .report
+                                                .toString(),
+                                            title: "Prescription",
+                                            videoType: "prescription_pdf",
+                                          ),
+                                        ),
+                                      );
+                                      // if (!await launchUrl(Uri.parse(
+                                      //     doctorRequestedReports[index]
+                                      //         .report
+                                      //         .toString()))) {
+                                      //   throw Exception(
+                                      //       'Could not launch ${doctorRequestedReports[index].report.toString()}');
+                                      // }
                                     },
                                     child: Container(
                                       margin: EdgeInsets.symmetric(
@@ -2311,13 +2346,25 @@ class _UploadFilesState extends State<UploadFiles>
                                   "mr_report"
                               ? GestureDetector(
                                   onTap: () async {
-                                    if (!await launchUrl(Uri.parse(
-                                        doctorRequestedReports[index]
-                                            .report
-                                            .toString()))) {
-                                      throw Exception(
-                                          'Could not launch ${doctorRequestedReports[index].report.toString()}');
-                                    }
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => ReportsPdfViewScreen(
+                                          pdfUrl: doctorRequestedReports[index]
+                                              .report
+                                              .toString(),
+                                          title: "Mr Report",
+                                          videoType: "mr_pdf",
+                                        ),
+                                      ),
+                                    );
+                                    // if (!await launchUrl(Uri.parse(
+                                    //     doctorRequestedReports[index]
+                                    //         .report
+                                    //         .toString()))) {
+                                    //   throw Exception(
+                                    //       'Could not launch ${doctorRequestedReports[index].report.toString()}');
+                                    // }
                                   },
                                   child: Container(
                                     margin: EdgeInsets.symmetric(
@@ -2429,14 +2476,26 @@ class _UploadFilesState extends State<UploadFiles>
                                     "gut_guide"
                                 ? GestureDetector(
                                     onTap: () async {
-                                      if (!await launchUrl(Uri.parse(
-                                          doctorRequestedReports[index]
-                                              .report
-                                              .toString()))) {
-// Navigator.pop(context);
-                                        throw Exception(
-                                            'Could not launch ${doctorRequestedReports[index].report.toString()}');
-                                      }
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) => ReportsPdfViewScreen(
+                                            pdfUrl: doctorRequestedReports[index]
+                                                .report
+                                                .toString(),
+                                            title: "Gut Guide",
+                                            videoType: "gut_guide_pdf",
+                                          ),
+                                        ),
+                                      );
+//                                       if (!await launchUrl(Uri.parse(
+//                                           doctorRequestedReports[index]
+//                                               .report
+//                                               .toString()))) {
+// // Navigator.pop(context);
+//                                         throw Exception(
+//                                             'Could not launch ${doctorRequestedReports[index].report.toString()}');
+//                                       }
                                     },
                                     child: Container(
                                       margin: EdgeInsets.symmetric(
@@ -2550,14 +2609,26 @@ class _UploadFilesState extends State<UploadFiles>
                                     "program_end_report_user"
                                 ? GestureDetector(
                                     onTap: () async {
-                                      if (!await launchUrl(Uri.parse(
-                                          doctorRequestedReports[index]
-                                              .report
-                                              .toString()))) {
-// Navigator.pop(context);
-                                        throw Exception(
-                                            'Could not launch ${doctorRequestedReports[index].report.toString()}');
-                                      }
+                                      Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (_) => ReportsPdfViewScreen(
+                                            pdfUrl: doctorRequestedReports[index]
+                                                .report
+                                                .toString(),
+                                            title: "Program End Report",
+                                            videoType: "program_end_report_pdf",
+                                          ),
+                                        ),
+                                      );
+//                                       if (!await launchUrl(Uri.parse(
+//                                           doctorRequestedReports[index]
+//                                               .report
+//                                               .toString()))) {
+// // Navigator.pop(context);
+//                                         throw Exception(
+//                                             'Could not launch ${doctorRequestedReports[index].report.toString()}');
+//                                       }
                                     },
                                     child: Container(
                                       margin: EdgeInsets.symmetric(

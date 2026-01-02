@@ -496,7 +496,7 @@ class _PpcConsultationSlotsState extends State<PpcConsultationSlots> {
       showBookingProgress = true;
     });
     final res = await ConsultationService(repository: repository)
-        .bookAppointmentService(date, slotTime, selectedSlotsDoctorId,
+        .bookAppointmentService(date, slotTime, selectedSlotsDoctorId,"",
             appointmentId: (widget.isReschedule) ? appointmentId : null,
             isPostprogram: true);
     print("bookAppointment : " + res.runtimeType.toString());

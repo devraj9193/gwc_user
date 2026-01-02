@@ -719,7 +719,6 @@ class _ProgramProgressState extends State<ProgramProgress> {
                             curve: Curves.easeIn,
                             onPointer: true,
                             debugPrint: false,
-                            fullScreen: false,
                             fitAndroidIos: BoxFit.cover,
                             fitWeb: BoxFitWeb.contain,
                             borderRadius: BorderRadius.circular(100),

@@ -17,6 +17,8 @@ var shipRocketTrackingApiUrl =
 
 var shippingApiUrl = "${AppConfig().shipRocket_AWB_URL}/courier/track/awb";
 
+var shipRocketChkServiceAbilityApiUrl = "${AppConfig().shipRocket_AWB_URL}/courier/serviceability/";
+
 var shoppingListApiUrl =
     "${AppConfig().BASE_URL}/api/getData/get_shopping_list";
 
@@ -53,6 +55,9 @@ var getEvaluationDataUrl =
 
 var getDashboardDataUrl =
     "${AppConfig().BASE_URL}/api/getData/get_dashboard_data";
+
+var submitGrrVideoDurationUrl =
+    "${AppConfig().BASE_URL}/api/submitForm/postUserVideoLogs";
 
 var getUserProfileUrl = "${AppConfig().BASE_URL}/api/user";
 
@@ -156,7 +161,11 @@ var rewardPointsStagesUrl =
 
 var faqListUrl = "${AppConfig().BASE_URL}/api/getDataList/faq_list";
 
+var myOrderUrl = "${AppConfig().BASE_URL}/api/postData/getAdditionalPackedOrders?phone=";
+
 // var submitStatusTrackerUrl = "${AppConfig().BASE_URL}/api/submitData/patient_meal_tracking";
+var getNewHomeDetailsUrl =
+    "${AppConfig().BASE_URL}/api/getData/getHomeData";
 
 var getHomeDetailsUrl =
     "${AppConfig().BASE_URL}/api/getDataList/user_stages_data";

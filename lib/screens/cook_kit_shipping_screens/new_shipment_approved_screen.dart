@@ -9,6 +9,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../model/error_model.dart';
 import '../../model/evaluation_from_models/get_country_details_model.dart';
+import '../../model/ship_track_model/service_ability_model.dart';
 import '../../model/ship_track_model/sipping_approve_model.dart';
 import '../../model/ship_track_model/user_address_model/get_user_address_model.dart';
 import '../../model/ship_track_model/user_address_model/send_user_address_model.dart';
@@ -20,6 +21,7 @@ import '../../services/shipping_service/ship_track_service.dart';
 import '../../utils/app_config.dart';
 import '../../widgets/button_widget.dart';
 import '../../widgets/widgets.dart';
+import '../gut_list_screens/new_dashboard_stages.dart';
 
 class NewShipmentApprovedScreen extends StatefulWidget {
   final String isForeign;
@@ -35,6 +37,7 @@ class NewShipmentApprovedScreen extends StatefulWidget {
 
 class _NewShipmentApprovedScreenState extends State<NewShipmentApprovedScreen> {
   final SharedPreferences _pref = AppConfig().preferences!;
+  bool hasShownPopup = false;
 
   DateTime selectedDate = DateTime.now();
   String fullAddress = "";
@@ -73,16 +76,21 @@ class _NewShipmentApprovedScreenState extends State<NewShipmentApprovedScreen> {
 
         getUserAddress = model;
 
-        String? pho = getUserAddress?.data?.user?.phone2 ==
-                getUserAddress?.data?.user?.phone
-            ? getUserAddress?.data?.user?.phone
-            : getUserAddress?.data?.user?.phone2;
+        String? pho;
+
+        if (getUserAddress?.data?.user?.phone2 == getUserAddress?.data?.user?.phone) {
+          pho = getUserAddress?.data?.user?.phone;
+        } else if (getUserAddress?.data?.user?.phone2 == "null" ||
+            getUserAddress!.data!.user!.phone2!.isEmpty) {
+          pho = getUserAddress?.data?.user?.phone;
+        } else {
+          pho = getUserAddress?.data?.user?.phone2;
+        }
 
         fullAddress =
             "${getUserAddress?.data?.user?.address}, ${getUserAddress?.data?.address2}, ${getUserAddress?.data?.city}, ${getUserAddress?.data?.state}, ${getUserAddress?.data?.country} - ${getUserAddress?.data?.user?.pincode}.\nMob : $pho";
 
-        phoneController =
-            TextEditingController(text:pho);
+        phoneController = TextEditingController(text: pho);
 
         address1Controller =
             TextEditingController(text: getUserAddress?.data?.user?.address);
@@ -96,6 +104,9 @@ class _NewShipmentApprovedScreenState extends State<NewShipmentApprovedScreen> {
             TextEditingController(text: getUserAddress?.data?.state);
         countryController =
             TextEditingController(text: getUserAddress?.data?.country);
+
+        chkServiceAbility(getUserAddress?.data?.user?.pincode ?? '');
+        // chkServiceAbility('110070');
       });
     } else {
       ErrorModel model = result as ErrorModel;
@@ -105,6 +116,52 @@ class _NewShipmentApprovedScreenState extends State<NewShipmentApprovedScreen> {
       showAddress = false;
     });
     print(result);
+  }
+
+  int etd = 0;
+
+  chkServiceAbility(String pincode) async {
+    final result = await ShipTrackService(repository: repository)
+        .shipRocketChkServiceAbilityService(pincode);
+    print("shippingTracker: $result");
+
+    if (result.runtimeType == GetServiceAbilityModel) {
+      GetServiceAbilityModel data = result;
+      setState(() {
+        // // Extracting the minimum estimated delivery days
+        // int? days = data.data?.availableCourierCompanies
+        //     .map((e) => int.tryParse(e.estimatedDeliveryDays ?? "0") ?? 0)
+        //     .where((days) => days >= 0) // Filtering out negative values
+        //     .fold<int>(999999, (prev, curr) => curr < prev ? curr : prev);
+        //
+        // // If no valid values found, default to 0
+        // days = days == 999999 ? 0 : days;
+        //
+        // print("Lowest Estimated Delivery Days: $days");
+        // etd = (days! + 1);
+        // print("ETD : $etd");
+
+        // Extracting the maximum estimated delivery days
+        int? days = data.data?.availableCourierCompanies
+            .map((e) => int.tryParse(e.estimatedDeliveryDays ?? "0") ?? 0)
+            .where((days) => days >= 0) // Filtering out negative values
+            .fold<int>(0, (prev, curr) => curr > prev ? curr : prev);
+
+        // If no valid values found, default to 0
+        days = (days == 0) ? 0 : days;
+
+        print("Highest Estimated Delivery Days: $days");
+
+        etd = (days! + 1);
+        print("ETD : $etd");
+      });
+    } else {
+      ErrorModel error = result as ErrorModel;
+      if (error.message!.contains("Token has expired")) {
+        print("called ship rocket token from cook kit tracking");
+        GutList().myAppState.getShipRocketToken();
+      }
+    }
   }
 
   @override
@@ -267,6 +324,22 @@ class _NewShipmentApprovedScreenState extends State<NewShipmentApprovedScreen> {
                                                 horizontal: 5.w, vertical: 2.h),
                                             child: buildChooseDay(),
                                           ),
+                                          etd != 0
+                                              ? Padding(
+                                                  padding: EdgeInsets.symmetric(
+                                                      horizontal: 5.w,
+                                                      vertical: 1.h),
+                                                  child: Text(
+                                                    "Estimated Delivery : ${etd.toString()} Days",
+                                                    style: TextStyle(
+                                                      fontFamily: kFontMedium,
+                                                      color: eUser()
+                                                          .mainHeadingColor,
+                                                      fontSize: 15.dp,
+                                                    ),
+                                                  ),
+                                                )
+                                              : const SizedBox(),
                                           Padding(
                                             padding: EdgeInsets.symmetric(
                                                 horizontal: 5.w, vertical: 1.h),
@@ -306,17 +379,7 @@ class _NewShipmentApprovedScreenState extends State<NewShipmentApprovedScreen> {
                                                 SizedBox(height: 1.h),
                                                 widget.isForeign.isEmpty
                                                     ? const SizedBox()
-                                                    : Text(
-                                                        'Please enter an Indian Mobile Number and Address to  ship your kit.',
-                                                        style: TextStyle(
-                                                          height: 1.3,
-                                                          fontFamily:
-                                                              kFontMedium,
-                                                          color:
-                                                              gsecondaryColor,
-                                                          fontSize: 12.dp,
-                                                        ),
-                                                      ),
+                                                    : buildForeignText(),
                                                 Center(
                                                   child: Padding(
                                                     padding:
@@ -326,7 +389,8 @@ class _NewShipmentApprovedScreenState extends State<NewShipmentApprovedScreen> {
                                                       onPressed: () async {
                                                         print(
                                                             "Selected Date : $selectedDate");
-
+                                                        print(
+                                                            "Foriegn : ${widget.isForeign}");
                                                         if (!isNotToday(
                                                             selectedDate)) {
                                                           AppConfig().showSnackbar(
@@ -334,22 +398,36 @@ class _NewShipmentApprovedScreenState extends State<NewShipmentApprovedScreen> {
                                                               "Please Select Date",
                                                               isError: true);
                                                         } else {
-                                                          if (widget
-                                                                  .isForeign ==
-                                                              "1") {
-                                                            bool? confirm =
-                                                                await _showConfirmationDialog(
-                                                                    context);
-                                                            if (confirm ==
-                                                                true) {
-                                                              // Perform the API call
-                                                              sendApproveStatus(
-                                                                  "yes");
-                                                            }
+                                                          if (widget.isForeign ==
+                                                                  '1' &&
+                                                              !hasShownPopup) {
+                                                            showPopupDialog(
+                                                                isForeign: widget
+                                                                        .isForeign ==
+                                                                    '1');
+                                                            hasShownPopup =
+                                                                true;
                                                           } else {
+                                                            print("Call Api");
                                                             sendApproveStatus(
                                                                 "yes");
                                                           }
+                                                          // if (widget
+                                                          //         .isForeign ==
+                                                          //     "1") {
+                                                          //   bool? confirm =
+                                                          //       await _showConfirmationDialog(
+                                                          //           context);
+                                                          //   if (confirm ==
+                                                          //       true) {
+                                                          //     // Perform the API call
+                                                          //     sendApproveStatus(
+                                                          //         "yes");
+                                                          //   }
+                                                          // } else {
+                                                          //   sendApproveStatus(
+                                                          //       "yes");
+                                                          // }
                                                         }
                                                       },
                                                       text: 'Submit',
@@ -375,6 +453,18 @@ class _NewShipmentApprovedScreenState extends State<NewShipmentApprovedScreen> {
           );
   }
 
+  buildForeignText() {
+    return Text(
+      'Please enter an Indian Mobile Number and Address to  ship your kit.',
+      style: TextStyle(
+        height: 1.3,
+        fontFamily: kFontMedium,
+        color: gsecondaryColor,
+        fontSize: 12.dp,
+      ),
+    );
+  }
+
   bool isNotToday(DateTime selectedDate) {
     final now = DateTime.now();
     return !(selectedDate.year == now.year &&
@@ -383,10 +473,16 @@ class _NewShipmentApprovedScreenState extends State<NewShipmentApprovedScreen> {
   }
 
   buildChooseDay() {
+    print("ETD : $etd");
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 3.5.w, vertical: 2.h),
       child: HorizontalDatePicker(
-        begin: DateTime.now().add(const Duration(days: 6)),
+        begin: (() {
+          DateTime initialDate = DateTime.now().add(Duration(days: etd));
+          return initialDate.weekday == DateTime.sunday
+              ? initialDate.add(const Duration(days: 1))
+              : initialDate;
+        })(),
         end: DateTime.now().add(const Duration(days: 30)),
         itemCount: 26,
         itemSpacing: 20,
@@ -548,7 +644,7 @@ class _NewShipmentApprovedScreenState extends State<NewShipmentApprovedScreen> {
     });
   }
 
-  showPopupDialog() async {
+  showPopupDialog({bool isForeign = false}) async {
     return await showDialog(
       context: context,
       barrierDismissible: false,
@@ -558,14 +654,21 @@ class _NewShipmentApprovedScreenState extends State<NewShipmentApprovedScreen> {
           return AlertDialog(
             shape: const RoundedRectangleBorder(
                 borderRadius: BorderRadius.all(Radius.circular(10.0))),
-            title: Text(
-              'Address : ',
-              style: TextStyle(
-                fontFamily: kFontBold,
-                height: 1.5,
-                color: eUser().mainHeadingColor,
-                fontSize: 15.dp,
-              ),
+            title: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                isForeign ? buildForeignText() : const SizedBox(),
+                SizedBox(height: 1.h),
+                Text(
+                  'Address : ',
+                  style: TextStyle(
+                    fontFamily: kFontBold,
+                    height: 1.5,
+                    color: eUser().mainHeadingColor,
+                    fontSize: 15.dp,
+                  ),
+                ),
+              ],
             ),
             content: SingleChildScrollView(
               child: Form(
@@ -702,13 +805,19 @@ class _NewShipmentApprovedScreenState extends State<NewShipmentApprovedScreen> {
                         controller: pinCodeController,
                         cursorColor: kPrimaryColor,
                         validator: (value) {
-                          if (value!.isEmpty) {
-                            return 'Please enter your Pin Code';
-                          } else if (value.length > 7) {
-                            return 'Please enter your valid Pin Code';
-                          } else {
-                            return null;
+                          if (value == null || value.isEmpty) {
+                            return 'Please enter a pincode';
+                          } else if (!RegExp(r'^[0-9]{6}$').hasMatch(value)) {
+                            return 'Pincode must be exactly 6 digits';
                           }
+                          return null;
+                          // if (value!.isEmpty) {
+                          //   return 'Please enter your Pin Code';
+                          // } else if (value.length > 7) {
+                          //   return 'Please enter your valid Pin Code';
+                          // } else {
+                          //   return null;
+                          // }
                         },
                         onFieldSubmitted: (value) {
                           if (cityController.text.isEmpty) {
@@ -906,13 +1015,14 @@ class _NewShipmentApprovedScreenState extends State<NewShipmentApprovedScreen> {
     print(res);
     if (res.runtimeType == GetCountryDetailsModel) {
       GetCountryDetailsModel model = res as GetCountryDetailsModel;
-      if (model.response.postOffice.isNotEmpty) {
-        print(model.response.postOffice.first.state);
+      if (model.response!.postOffice!.isNotEmpty) {
+        print(model.response?.postOffice?.first.state);
         setState(() {
-          stateController.text = model.response.postOffice.first.state ?? '';
-          cityController.text = model.response.postOffice.first.district ?? '';
+          stateController.text = model.response?.postOffice?.first.state ?? '';
+          cityController.text =
+              model.response?.postOffice?.first.district ?? '';
           countryController.text =
-              model.response.postOffice.first.country ?? '';
+              model.response?.postOffice?.first.country ?? '';
         });
       }
     } else {
@@ -1188,4 +1298,10 @@ class _NewShipmentApprovedScreenState extends State<NewShipmentApprovedScreen> {
             ),
     );
   }
+
+  final ShipTrackRepository repository = ShipTrackRepository(
+    apiClient: ApiClient(
+      httpClient: http.Client(),
+    ),
+  );
 }

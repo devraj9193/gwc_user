@@ -12,17 +12,21 @@ import '../../widgets/widgets.dart';
 import '../appointment_screens/consultation_screens/upload_files.dart';
 import '../evalution_form/evaluation_form_screen.dart';
 import '../evalution_form/evaluation_get_details.dart';
+import '../../sample.dart';
+import '../evalution_form/get_eval/get_eval_Screen.dart';
 import '../help_screens/help_screen.dart';
 import '../medical_program_feedback_screen/card_selection.dart';
+import '../medical_program_feedback_screen/program_feedback_form.dart';
 import '../notification_screen.dart';
 import '../profile_screens/call_support_method.dart';
 import '../profile_screens/faq_screens/faq_screen.dart';
 import '../profile_screens/terms_conditions_screen.dart';
 import '../uvdesk/ticket_chat_screens/ticket_chat_screen.dart';
 import 'package:url_launcher/url_launcher.dart';
-
 import 'feedback_screen/feedback_screen.dart';
 import 'get_evaluation_screen/get_evaluation_screen.dart';
+import 'gut_reset_reflection_screens/gut_reset_reflection_screen.dart';
+import 'my_order_screens/my_order_screen.dart';
 
 class NewProfileScreen extends StatefulWidget {
   final bool? showBadge;
@@ -160,7 +164,9 @@ class _NewProfileScreenState extends State<NewProfileScreen> {
                                                   Navigator.of(context).push(
                                                     MaterialPageRoute(
                                                       builder: (context) =>
-                                                          const GetEvaluationScreen(),
+                                                          const GetEvalScreen(
+                                                              isDash: true),
+                                                      // const GetEvaluationScreen(),
                                                     ),
                                                   );
                                                 },
@@ -177,7 +183,7 @@ class _NewProfileScreenState extends State<NewProfileScreen> {
                                                   Navigator.of(context).push(
                                                     MaterialPageRoute(
                                                       builder: (context) =>
-                                                      // const TCardPage(programContinuesdStatus: 1,)
+                                                          // const TCardPage(programContinuesdStatus: 1,)
                                                           const MyReportsScreen(),
                                                     ),
                                                   );
@@ -230,6 +236,19 @@ class _NewProfileScreenState extends State<NewProfileScreen> {
                                     showIcon: true,
                                   ),
                                   profileTile(
+                                    "assets/images/Group 2753.png",
+                                    "My Orders",
+                                    () {
+                                      Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder: (context) =>
+                                              const MyOrderScreen(),
+                                        ),
+                                      );
+                                    },
+                                    showIcon: true,
+                                  ),
+                                  profileTile(
                                       "assets/images/Group 2747.png", "FAQ",
                                       () {
                                     Navigator.of(context).push(
@@ -247,16 +266,19 @@ class _NewProfileScreenState extends State<NewProfileScreen> {
                                       ),
                                     );
                                   }),
-                                  // profileTile(
-                                  //     "assets/images/coins.png", "My Rewards",
-                                  //     () {
-                                  //   Navigator.of(context).push(
-                                  //     MaterialPageRoute(
-                                  //       builder: (context) =>
-                                  //           const RewardScreen(),
-                                  //     ),
-                                  //   );
-                                  // }),
+                                  Visibility(
+                                    visible: kDebugMode,
+                                    child: profileTile(
+                                        "assets/images/coins.png", "My Rewards",
+                                        () {
+                                      Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                              builder: (context) =>
+                                                  const ProgramFeedbackForm(
+                                                      programContinuesdStatus:
+                                                          1)));
+                                    }),
+                                  ),
                                   Visibility(
                                       visible: kDebugMode,
                                       child: profileTile(
@@ -266,7 +288,7 @@ class _NewProfileScreenState extends State<NewProfileScreen> {
                                         Navigator.of(context).push(
                                           MaterialPageRoute(
                                             builder: (context) =>
-                                                // const EvaluationUploadReport(),
+                                                // const ScratchCardScreen(),
                                                 const EvaluationFormScreen(),
                                           ),
                                         );

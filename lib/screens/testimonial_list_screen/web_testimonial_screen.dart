@@ -36,10 +36,7 @@ class _WebTestimonialScreenState extends State<WebTestimonialScreen> {
       itemBuilder: (context, index) {
         return webView(
           userProfile: widget.feedbackList[index].addedBy?.profile ?? '',
-          feedbackTime: DateFormat('dd MMM yyyy , hh:mm a').format(
-              DateTime.parse(
-                      widget.feedbackList[index].addedBy?.createdAt ?? '')
-                  .toLocal()),
+          feedbackTime: widget.feedbackList[index].addedBy?.createdAt ?? '',
           feedbackUser: widget.feedbackList[index].addedBy?.name ?? '',
           feedback: widget.feedbackList[index].feedback,
           imagePath: (widget.feedbackList[index].file == null)
@@ -78,6 +75,10 @@ class _WebTestimonialScreenState extends State<WebTestimonialScreen> {
     String? imagePath,
     String? rating,
   }) {
+    String formattedTime = feedbackTime == "null"
+        ? ""
+        : DateFormat('dd MMM yyyy , hh:mm a')
+            .format(DateTime.parse(feedbackTime ?? '').toLocal());
     return Container(
       height: 35.h,
       margin: EdgeInsets.symmetric(vertical: 2.h, horizontal: 0.w),
@@ -124,13 +125,15 @@ class _WebTestimonialScreenState extends State<WebTestimonialScreen> {
                       style: TextStyle(
                           fontSize: 15.dp, fontFamily: kFontBold, height: 1.5),
                     ),
-                    Text(
-                      feedbackTime ?? '',
-                      style: TextStyle(
-                          fontSize: 12.5.dp,
-                          fontFamily: kFontBook,
-                          height: 1.5),
-                    ),
+                    formattedTime.isEmpty
+                        ? const SizedBox()
+                        : Text(
+                            formattedTime,
+                            style: TextStyle(
+                                fontSize: 12.5.dp,
+                                fontFamily: kFontBook,
+                                height: 1.5),
+                          ),
                     buildRating(
                       double.parse(
                         rating.toString(),
@@ -139,7 +142,6 @@ class _WebTestimonialScreenState extends State<WebTestimonialScreen> {
                   ],
                 ),
               ),
-
             ],
           ),
           SizedBox(height: 1.h),

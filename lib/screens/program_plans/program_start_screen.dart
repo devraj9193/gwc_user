@@ -1139,7 +1139,8 @@ class _ProgramPlanScreenState extends State<ProgramPlanScreen> {
                 text: "Yes",
                 isLoading: false,
                 radius: 5,
-                buttonWidth: 15.w,
+                buttonWidth: MediaQuery.of(context).size.shortestSide > 600
+                    ? 7.w : 15.w,
               ),
               // GestureDetector(
               //   onTap: () async {
@@ -1171,7 +1172,8 @@ class _ProgramPlanScreenState extends State<ProgramPlanScreen> {
                 text: "No",
                 isLoading: false,
                 radius: 5,
-                buttonWidth: 15.w,
+                buttonWidth: MediaQuery.of(context).size.shortestSide > 600
+                    ? 7.w : 15.w,
                 color: gWhiteColor,
                 textColor: gsecondaryColor,
               ),
@@ -1198,7 +1200,7 @@ class _ProgramPlanScreenState extends State<ProgramPlanScreen> {
               // ),
             ],
           ),
-          SizedBox(height: 1.h)
+          SizedBox(height: 3.h)
         ],
       ),
       bottomSheetHeight: 75.h,

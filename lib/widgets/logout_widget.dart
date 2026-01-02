@@ -56,19 +56,27 @@ class _LogoutWidgetState extends State<LogoutWidget> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               ButtonWidget(
-                onPressed: () => logOut(),
+                onPressed: () async {
+                  logOut();
+                  return;
+                },
                 text: "Yes",
                 isLoading: false,
                 radius: 5,
-                buttonWidth: 15.w,
+                buttonWidth: MediaQuery.of(context).size.shortestSide > 600
+                    ? 7.w : 15.w,
               ),
               SizedBox(width: 5.w),
               ButtonWidget(
-                onPressed: () => Navigator.pop(context),
+                onPressed: () async {
+                  Navigator.pop(context);
+                  return;
+                },
                 text: "No",
                 isLoading: false,
                 radius: 5,
-                buttonWidth: 15.w,
+                buttonWidth: MediaQuery.of(context).size.shortestSide > 600
+                    ? 7.w : 15.w,
                 color: gWhiteColor,
                 textColor: gsecondaryColor,
               ),

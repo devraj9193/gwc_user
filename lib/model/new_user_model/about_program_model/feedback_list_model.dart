@@ -23,25 +23,25 @@ class FeedbackList {
     id = json['id'];
     rating = json['rating'];
     feedback = json['feedback'];
-    file = json['file'] != null ? json['file'] : null;
+    file = json['file'];
     addedBy = json['added_by'] != null
-        ? new AddedBy.fromJson(json['added_by'])
+        ? AddedBy.fromJson(json['added_by'])
         : null;
     createdAt = json['created_at'];
     updatedAt = json['updated_at'];
   }
 
   Map<String, dynamic> toJson() {
-    final Map<String, dynamic> data = new Map<String, dynamic>();
-    data['id'] = this.id;
-    data['rating'] = this.rating;
-    data['feedback'] = this.feedback;
-    data['file'] = this.file;
-    if (this.addedBy != null) {
-      data['added_by'] = this.addedBy!.toJson();
+    final Map<String, dynamic> data = <String, dynamic>{};
+    data['id'] = id;
+    data['rating'] = rating;
+    data['feedback'] = feedback;
+    data['file'] = file;
+    if (addedBy != null) {
+      data['added_by'] = addedBy!.toJson();
     }
-    data['created_at'] = this.createdAt;
-    data['updated_at'] = this.updatedAt;
+    data['created_at'] = createdAt;
+    data['updated_at'] = updatedAt;
     return data;
   }
 }

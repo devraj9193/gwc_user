@@ -3,7 +3,6 @@
 #
 
 list(APPEND FLUTTER_PLUGIN_LIST
-  emoji_picker_flutter
   file_selector_linux
   platform_device_id_linux
   stories_for_flutter

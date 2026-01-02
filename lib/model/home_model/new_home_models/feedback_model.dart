@@ -2,7 +2,7 @@
 class Feedbacks {
   int? id;
   String? rating;
-  List<String>? file;
+  // List<String>? file;
   String? feedback;
   AddedBy? addedBy;
   int? display;
@@ -12,7 +12,7 @@ class Feedbacks {
   Feedbacks({
      this.id,
      this.rating,
-     this.file,
+     // this.file,
      this.feedback,
      this.addedBy,
      this.display,
@@ -23,7 +23,7 @@ class Feedbacks {
   factory Feedbacks.fromJson(Map<String, dynamic> json) => Feedbacks(
     id: json["id"],
     rating: json["rating"].toString(),
-    file: List<String>.from(json["file"].map((x) => x)),
+    // file: List<String>.from(json["file"].map((x) => x)),
     feedback: json["feedback"].toString(),
     addedBy: AddedBy.fromJson(json["added_by"]),
     display: json["display"],
@@ -34,7 +34,7 @@ class Feedbacks {
   Map<String, dynamic> toJson() => {
     "id": id,
     "rating": rating,
-    "file": List<dynamic>.from(file!.map((x) => x)),
+    // "file": List<dynamic>.from(file!.map((x) => x)),
     "feedback": feedback,
     "added_by": addedBy?.toJson(),
     "display": display,

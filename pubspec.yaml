@@ -40,6 +40,8 @@ dependencies:
   reviews_slider: ^2.0.0
   cupertino_icons: ^1.0.2
 
+  device_preview: ^1.2.0
+
   easy_date_timeline: ^1.1.3
   crop_your_image: any
 
@@ -51,12 +53,12 @@ dependencies:
   convex_bottom_bar: ^3.0.0
   badges: ^3.1.2
 
-  get: ^4.6.1
+  get: any
   flutter_svg: ^2.0.7
   date_picker_timeline: any
   file_picker: any
   rxdart: ^0.27.5
-  lottie: ^2.6.0
+  lottie: any
   http: any
   platform_device_id: ^1.0.1
   slide_to_confirm: ^1.1.0
@@ -72,6 +74,7 @@ dependencies:
   #  flutter_zoom_sdk: ^1.1.0+4
   im_animations: ^0.1.2
   syncfusion_flutter_pdfviewer: 22.2.12
+#  pdf_viewer_minimal: any
   image_picker: ^1.0.7
   jwt_decode: ^0.3.1
   pip_view: ^0.9.7
@@ -88,7 +91,7 @@ dependencies:
 
   #  ticket & chat
   grouped_list: any
-  chatview: ^1.3.1
+#  chatview: ^1.3.1
   pull_to_refresh_flutter3: ^2.0.1
 
   #  catcher: ^0.7.0
@@ -97,7 +100,7 @@ dependencies:
   circular_progress_bar_with_lines: ^0.0.5
   simple_circular_progress_bar: ^1.0.2
   vertical_percent_indicator: any
-  url_launcher_web: any
+  url_launcher: any
   flutter_calendar_carousel: ^2.4.1
   readmore: any
   easy_scroll_to_index: any
@@ -106,6 +109,7 @@ dependencies:
   crypto: any
   shimmer: any
   simple_tooltip: any
+  super_tooltip: ^2.0.9
   pinput: any
   visibility_detector: any
   firebase_analytics: ^10.4.4
@@ -113,14 +117,19 @@ dependencies:
   #  appinio_video_player: ^1.2.0
   wakelock_plus: any
   #  flutter_vlc_player: any
-  image_cropper: any
+  image_cropper: ^8.1.0
+
+
   assets_audio_player: any
   tcard: ^1.3.5
   flutter_rating_bar: ^4.0.1
   syncfusion_flutter_gauges: 22.2.12
+
   chewie: any
+  cast: ^2.1.0
+
   permission_handler: any
-  carousel_slider: ^4.2.1
+  carousel_slider: any
   flutter_horizontal_date_picker: any
 
   # internet checking
@@ -140,9 +149,9 @@ dependencies:
   #  for screenshot disable
   flutter_windowmanager: any
   lazy_loading_list: any
-  flutter_sizer: ^1.0.5
+  flutter_sizer: any
 
-  image_network: ^2.5.4+1
+  image_network: ^2.6.0
   flutter_pdfview: ^1.0.1
 
   percent_indicator: ^4.2.3
@@ -161,6 +170,13 @@ dependencies:
 
   pdf_to_image_converter: any
   razorpay_web: ^2.0.0
+
+  scratcher: any
+
+  cached_network_image: any
+
+  flutter_custom_clippers: ^2.1.0
+
 
 dependency_overrides:
   intl: any
@@ -211,6 +227,8 @@ flutter:
     - assets/images/gut_health_tracker/
     - assets/images/video_thumbnail/
     - assets/logo_gif/
+    - assets/images/social_media_links/
+    - assets/images/gut_reset_reflection/
   #   - images/a_dot_ham.jpeg
   #   - images/a_dot_ham.jpeg
 

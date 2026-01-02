@@ -1,141 +1,379 @@
+import 'dart:html' as html; // 👈 for userAgent + iframe
+import 'dart:ui_web' as ui;
 import 'package:flutter/material.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
+import 'package:gwc_customer_web/widgets/constants.dart';
 import 'package:gwc_customer_web/widgets/widgets.dart';
-import 'package:http/http.dart' as http;
-import 'dart:io';
-import 'dart:typed_data';
-import 'package:path_provider/path_provider.dart';
-import 'package:pdf_to_image_converter/pdf_to_image_converter.dart';
-import 'constants.dart';
+import 'package:provider/provider.dart';
 
-class PdfView extends StatefulWidget {
+import '../providers/dashboard_provider.dart';
+import '../repository/api_service.dart';
+import '../repository/dashboard_repo/gut_repository/dashboard_repository.dart';
+import '../services/dashboard_service/gut_service/dashboard_data_service.dart';
+import 'package:http/http.dart' as http;
+
+class ReportsPdfViewScreen extends StatefulWidget {
   final String pdfUrl;
-  const PdfView({Key? key, required this.pdfUrl}) : super(key: key);
+  final String title;
+  final String? isMrRead;
+  final String videoType;
+
+  const ReportsPdfViewScreen({
+    Key? key,
+    required this.pdfUrl,
+    required this.title,
+    this.isMrRead,
+    required this.videoType,
+  }) : super(key: key);
 
   @override
-  State<PdfView> createState() => _PdfViewState();
+  State<ReportsPdfViewScreen> createState() => _ReportsPdfViewScreenState();
 }
 
-class _PdfViewState extends State<PdfView> {
-  final PdfImageConverter _converter = PdfImageConverter();
-  Uint8List? image;
-
-  String? pdfLocalPath;
-  bool isLoading = false;
+class _ReportsPdfViewScreenState extends State<ReportsPdfViewScreen> {
+  late final String _viewTypeId;
+  late DateTime _startTime;
+  bool _isLoading = true; // 👈 loading flag
 
   @override
   void initState() {
     super.initState();
-    _downloadPdf();
-  }
 
-  Future<void> _downloadPdf() async {
-    final pdfUrl = widget.pdfUrl.toString();
-    // 'https://kr-shipmultichannel-mum.s3.ap-south-1.amazonaws.com/2290767/labels/shipping-label-644554361-627374143.pdf'; // Replace with your PDF URL
+    print("PDF URL : ${widget.pdfUrl}");
 
-    setState(() {
-      isLoading = true;
-    });
-    try {
-      // Step 1: Download the PDF
-      final pdfFile = await _downloadPdfFromUrl(pdfUrl);
+    _startTime = DateTime.now();
 
-      if (pdfFile != null) {
-        setState(() {
-          pdfLocalPath =
-              pdfFile.path; // Get the local path of the downloaded PDF
+    _viewTypeId = 'pdf-viewer-${DateTime.now().millisecondsSinceEpoch}';
+
+    final userAgent = html.window.navigator.userAgent.toLowerCase();
+    final isMobile = userAgent.contains("iphone") ||
+        userAgent.contains("ipad") ||
+        userAgent.contains("android");
+
+    final String viewerUrl = isMobile
+        ? "https://docs.google.com/gview?embedded=true&url=${widget.pdfUrl}"
+        : "${widget.pdfUrl}#toolbar=0&navpanes=0&scrollbar=0";
+
+    // Register iframe view
+    ui.platformViewRegistry.registerViewFactory(
+      _viewTypeId,
+          (int viewId) {
+        final iframe = html.IFrameElement()
+          ..src = viewerUrl
+          ..style.border = 'none'
+          ..style.width = '100%'
+          ..style.height = '100%';
+
+        // 👇 detect when PDF fully loaded
+        iframe.onLoad.listen((event) {
+          setState(() {
+            _isLoading = false;
+          });
         });
 
-        await _converter.openPdf(pdfLocalPath!);
-        image = await _converter.renderPage(0);
-        setState(() {});
-
-        print('PDF downloaded and saved at: $pdfLocalPath');
-      } else {
-        print('Failed to download PDF.');
-      }
-    } catch (e) {
-      print('Error downloading PDF: $e');
-    }
-    setState(() {
-      isLoading = false;
-    });
+        return iframe;
+      },
+    );
   }
 
-  // Download PDF from URL and save it to a temporary directory
-  Future<File?> _downloadPdfFromUrl(String url) async {
-    try {
-      final response = await http.get(Uri.parse(url));
+  late GutDataService _gutDataService;
 
-      if (response.statusCode == 200) {
-        // Step 2: Get the temporary directory of the device
-        final directory = await getTemporaryDirectory();
-        final filePath = '${directory.path}/downloaded_pdf.pdf';
+  submitIsMrRead() async {
+    _gutDataService = GutDataService(repository: repository);
+    await _gutDataService.submitIsMrReadService();
+  }
 
-        // Step 3: Write the PDF file to the temporary directory
-        final file = File(filePath);
-        return file.writeAsBytes(response.bodyBytes);
-      } else {
-        print('Failed to load PDF from URL');
-        return null;
-      }
-    } catch (e) {
-      print('Error downloading PDF: $e');
-      return null;
-    }
+  Future<void> _onBackPressed(BuildContext context) async {
+    final endTime = DateTime.now();
+    final durationSeconds = endTime.difference(_startTime).inSeconds;
+
+    print("⏱ PDF Viewed Duration: $durationSeconds seconds");
+
+    await Provider.of<DashboardProvider>(context, listen: false).submitGrr(
+      context,
+      widget.videoType,
+      durationSeconds.toString(),
+    );
+
+    Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
-    print("pdf url : ${widget.pdfUrl}");
+    if (widget.isMrRead == "0") {
+      submitIsMrRead();
+    }
 
-    return SafeArea(
+    return PopScope(
+      canPop: false,
       child: Scaffold(
-        body: isLoading
-            ? buildCircularIndicator()
-            : (image != null)
-                ? Expanded(
-                    child: Column(
-                      children: [
-                        Expanded(
-                          child: Center(
-                            child: Image(
-                              image: MemoryImage(image!),
-                            ),
-                          ),
-                        ),
-                        Center(
-                          child: SizedBox(
-                            width: 30.w,
-                            child: ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: gsecondaryColor,
-                                alignment: Alignment.center,
-                                padding: EdgeInsets.symmetric(
-                                    vertical: 1.h, horizontal: 0.w),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(10),
-                                ),
-                              ),
-                              onPressed: () async {},
-                              child: Center(
-                                child: Text(
-                                  'Next',
-                                  style: TextStyle(
-                                    fontFamily: kFontMedium,
-                                    color: gWhiteColor,
-                                    fontSize: 13.dp,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ),
-                        ),
-                      ],
+        body: SafeArea(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.h),
+                child: buildAppBar(
+                      () => _onBackPressed(context),
+                  showLogo: false,
+                  showChild: true,
+                  child: Text(
+                    widget.title,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: kFontBold,
+                      color: gBlackColor,
+                      fontSize: 16.dp,
                     ),
-                  )
-                : const SizedBox(),
+                  ),
+                ),
+              ),
+              Expanded(
+                child: Stack(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(10),
+                      child: Container(
+                        margin: EdgeInsets.symmetric(vertical: 2.h, horizontal: 3.w),
+                        decoration: BoxDecoration(
+                          color: gWhiteColor,
+                          borderRadius: BorderRadius.circular(20),
+                          boxShadow: const [
+                            BoxShadow(
+                              color: Colors.black12,
+                              blurRadius: 10,
+                              spreadRadius: 2,
+                            ),
+                          ],
+                        ),
+                        child: HtmlElementView(viewType: _viewTypeId),
+                      ),
+                    ),
+                    if (_isLoading) // 👈 show loader until iframe loaded
+                      Center(
+                        child: buildCircularIndicator(),
+                      )
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
+
+  final GutDataRepository repository = GutDataRepository(
+    apiClient: ApiClient(
+      httpClient: http.Client(),
+    ),
+  );
 }
+
+
+// class ReportsPdfViewScreen extends StatefulWidget {
+//   final String pdfUrl;
+//   final String title;
+//   final String? isMrRead;
+//   final String videoType; // 👈 pass from previous screen
+//   const ReportsPdfViewScreen({
+//     Key? key,
+//     required this.pdfUrl,
+//     required this.title,
+//     this.isMrRead,
+//     required this.videoType,
+//   }) : super(key: key);
+//
+//   @override
+//   State<ReportsPdfViewScreen> createState() => _ReportsPdfViewScreenState();
+// }
+//
+// class _ReportsPdfViewScreenState extends State<ReportsPdfViewScreen> {
+//   static const String _viewTypeId = 'pdf-viewer-element';
+//
+//   late DateTime _startTime;
+//
+//   @override
+//   void initState() {
+//     super.initState();
+//
+//     print("PDF URL : ${widget.pdfUrl}");
+//
+//     // Start timer when entering screen
+//     _startTime = DateTime.now();
+//
+//     // Direct PDF embed — no Google Docs Viewer toolbar
+//     final String viewerUrl =
+//         "${widget.pdfUrl}#toolbar=0&navpanes=0&scrollbar=0";
+//
+//     // Register the view
+//     ui.platformViewRegistry.registerViewFactory(
+//       _viewTypeId,
+//       (int viewId) {
+//         final iframe = IFrameElement()
+//           ..src = viewerUrl
+//           ..style.border = 'none'
+//           ..style.width = '100%'
+//           ..style.height = '100%';
+//         return iframe;
+//       },
+//     );
+//   }
+//
+//   late GutDataService _gutDataService;
+//
+//   submitIsMrRead() async {
+//     _gutDataService = GutDataService(repository: repository);
+//     await _gutDataService.submitIsMrReadService();
+//   }
+//
+//   /// 🔹 Back button pressed
+//   Future<void> _onBackPressed(BuildContext context) async {
+//
+//     final endTime = DateTime.now();
+//     final durationSeconds = endTime.difference(_startTime).inSeconds;
+//
+//     print("⏱ PDF Viewed Duration: $durationSeconds seconds");
+//
+//     // call provider API
+//     await Provider.of<DashboardProvider>(context, listen: false)
+//         .submitGrr(context, widget.videoType, durationSeconds.toString(),);
+//
+//     // Navigator.pop(context);
+//   }
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     if (widget.isMrRead == "0") {
+//       submitIsMrRead();
+//     }
+//
+//     return PopScope(
+//       canPop: false,
+//       child: Scaffold(
+//         body: SafeArea(
+//           child: Column(
+//             crossAxisAlignment: CrossAxisAlignment.start,
+//             children: [
+//               Padding(
+//                 padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.h),
+//                 child: buildAppBar(
+//                       () => _onBackPressed(context),
+//                   showLogo: false,
+//                   showChild: true,
+//                   child: Text(
+//                     widget.title,
+//                     textAlign: TextAlign.center,
+//                     style: TextStyle(
+//                       fontFamily: kFontBold,
+//                       color: gBlackColor,
+//                       fontSize: 16.dp,
+//                     ),
+//                   ),
+//                 ),
+//               ),
+//               Expanded(
+//                 child: Padding(
+//                   padding: const EdgeInsets.all(10),
+//                   child: Container(
+//                     margin:
+//                         EdgeInsets.symmetric(vertical: 2.h, horizontal: 3.w),
+//                     decoration: BoxDecoration(
+//                       color: gWhiteColor,
+//                       borderRadius: BorderRadius.circular(20),
+//                       boxShadow: const [
+//                         BoxShadow(
+//                           color: Colors.black12,
+//                           blurRadius: 10,
+//                           spreadRadius: 2,
+//                         ),
+//                       ],
+//                     ),
+//                     child: HtmlElementView(viewType: _viewTypeId),
+//                   ),
+//                 ),
+//               ),
+//             ],
+//           ),
+//         ),
+//       ),
+//     );
+//   }
+//
+//   final GutDataRepository repository = GutDataRepository(
+//     apiClient: ApiClient(
+//       httpClient: http.Client(),
+//     ),
+//   );
+// }
+
+// class ReportsPdfViewScreen extends StatefulWidget {
+//   final String? pdfUrl;
+//   final String? title;
+//   const ReportsPdfViewScreen({
+//     Key? key,
+//     this.pdfUrl,
+//     this.title,
+//   }) : super(key: key);
+//
+//   @override
+//   State<ReportsPdfViewScreen> createState() => _ReportsPdfViewScreenState();
+// }
+//
+// class _ReportsPdfViewScreenState extends State<ReportsPdfViewScreen> {
+//
+//   @override
+//   Widget build(BuildContext context) {
+//     debugPrint("PDF Url : ${widget.pdfUrl}");
+//
+//     final String viewerUrl = widget.pdfUrl ?? '';
+//
+//     // ignore: undefined_prefixed_name
+//     ui.platformViewRegistry.registerViewFactory(
+//       viewerUrl,
+//           (int viewId) => IFrameElement()
+//         ..src = viewerUrl
+//         ..style.border = 'none'
+//         ..style.width = '100%'
+//         ..style.height = '100%',
+//     );
+//
+//     return PopScope(
+//       canPop: false,
+//       child: Scaffold(
+//         body: SafeArea(
+//           child: Column(
+//             crossAxisAlignment: CrossAxisAlignment.start,
+//             children: [
+//               Padding(
+//                 padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.h),
+//                 child: buildAppBar(
+//                   () {
+//                     Navigator.pop(context);
+//                   },
+//                   showLogo: false,
+//                   showChild: true,
+//                   child: Text(
+//                     widget.title ?? '',
+//                     textAlign: TextAlign.center,
+//                     style: TextStyle(
+//                       fontFamily: kFontBold,
+//                       color: gBlackColor,
+//                       fontSize: 16.dp,
+//                     ),
+//                   ),
+//                 ),
+//               ),
+//               SizedBox(height: 2.h),
+//               Expanded(
+//                 child: HtmlElementView(
+//                   viewType: 'pdf-viewer-$viewerUrl',
+//                 ),
+//               ),
+//             ],
+//           ),
+//         ),
+//       ),
+//     );
+//   }
+// }

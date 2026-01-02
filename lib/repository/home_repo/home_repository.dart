@@ -6,6 +6,10 @@ class HomeRepository{
 
   HomeRepository({required this.apiClient}) : assert(apiClient != null);
 
+  Future getNewHomeDetailsRepo() async{
+    return await apiClient.getNewHomeDetailsApi();
+  }
+
   Future getHomeDetailsRepo() async{
     return await apiClient.getHomeDetailsApi();
   }

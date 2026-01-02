@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:gwc_customer/widgets/constants.dart';
+import 'package:gwc_customer_web/widgets/constants.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
 
 import 'new_home_screens.dart';

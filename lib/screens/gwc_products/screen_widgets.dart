@@ -267,7 +267,7 @@ class _CommonAppBarState extends State<CommonAppBar> {
                   duration: 1500,
                   onPointer: true,
                   debugPrint: false,
-                  fullScreen: false,
+                  // fullScreen: false,
                   borderRadius: BorderRadius.circular(8),
                   fitAndroidIos: BoxFit.fill,
                   fitWeb: BoxFitWeb.fill,

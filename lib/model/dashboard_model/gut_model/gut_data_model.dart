@@ -11,7 +11,7 @@ class GutDataModel {
     print("json['value'].runtimeType: ${json['value'].runtimeType}");
     print(json['value']);
     if(json['value'].runtimeType == String){
-      stringValue = (json['value'].runtimeType == String) ? json['value'].toString() ??'' : '';
+      stringValue = (json['value'].runtimeType == String) ? json['value'].toString() : '';
     }
     else{
       if(json['data'] == 'consultation_rejected'){

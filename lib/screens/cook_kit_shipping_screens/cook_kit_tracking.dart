@@ -40,6 +40,7 @@ import '../../model/error_model.dart';
 import '../../utils/app_config.dart';
 import '../../widgets/constants.dart';
 import '../gut_list_screens/new_dashboard_stages.dart';
+import 'all_shopping_list_items.dart';
 import 'meal_plan_completed_stage_screen.dart';
 import 'new_shipment_approved_screen.dart';
 import 'new_shopping_list_screen.dart';
@@ -166,7 +167,8 @@ class _CookKitTrackingState extends State<CookKitTracking> {
               (showTrackingProgress)
                   ? buildCircularIndicator()
                   : shipRocketUI(context),
-              const NewShoppingListScreen(),
+              const AllShoppingListItems(),
+              // const NewShoppingListScreen(),
               // (showShoppingLoading) ? buildCircularIndicator() : shoppingUi(),
             ],
           ))
