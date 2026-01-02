@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html dir="ltr" mozdisallowselectionprint>
+<head>
+    <meta charset="utf-8">
+    <title>Custom PDF Viewer</title>
+    <link rel="stylesheet" href="viewer.css"/>
+    <script src="../build/pdf.js"></script>
+    <script src="viewer.js"></script>
+    <style>
+        /* Hide top toolbar completely */
+        #toolbarContainer {
+          display: none !important;
+        }
+        /* Ensure bottom bar is always visible */
+        #viewerContainer {
+          top: 0 !important;
+        }
+    </style>
+</head>
+<body tabindex="1" class="loadingInProgress">
+<!-- Viewer container -->
+<div id="viewerContainer" class="pdfViewer singlePageView"></div>
+
+<!-- Bottom bar (page navigation, zoom, etc.) -->
+<div id="secondaryToolbar" class="secondaryToolbar">
+    <div id="pageNumber" class="pageNumber"></div>
+    <div id="zoomControls">
+        <button id="zoomOut">-</button>
+        <button id="zoomIn">+</button>
+    </div>
+</div>
+
+<script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const pdfUrl = urlParams.get('file');
+
+    pdfjsLib.GlobalWorkerOptions.workerSrc = '../build/pdf.worker.js';
+
+    const loadingTask = pdfjsLib.getDocument(pdfUrl);
+    loadingTask.promise.then(function(pdf) {
+      const container = document.getElementById('viewerContainer');
+      for (let i = 1; i <= pdf.numPages; i++) {
+        pdf.getPage(i).then(function(page) {
+          const scale = 1.0;
+          const viewport = page.getViewport({ scale: scale });
+
+          const canvas = document.createElement('canvas');
+          const context = canvas.getContext('2d');
+          canvas.height = viewport.height;
+          canvas.width = viewport.width;
+
+          container.appendChild(canvas);
+
+          const renderContext = {
+            canvasContext: context,
+            viewport: viewport
+          };
+          page.render(renderContext);
+        });
+      }
+    });
+</script>
+</body>
+</html>
