@@ -16,7 +16,6 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
 import 'package:reviews_slider/reviews_slider.dart';
-import 'package:tcard/tcard.dart';
 import 'package:http/http.dart' as http;
 import '../../model/error_model.dart';
 import '../../model/new_user_model/register/register_model.dart';
@@ -41,10 +40,11 @@ class TCardPage extends StatefulWidget {
 }
 
 class _TCardPageState extends State<TCardPage> {
-  final TCardController _controller = TCardController();
+  final PageController _pageController = PageController(viewportFraction: 0.92);
+  int _index = 0;
+
   bool isLoading = false;
   List<File> _finalFiles = [];
-  int _index = 0;
   int? programContinuesdStatus;
   int submittedIndex = -1;
   String selectedProgramStatus = "";
@@ -307,9 +307,7 @@ class _TCardPageState extends State<TCardPage> {
                     buildAppBar(() {
                       Navigator.pop(context);
                     }),
-                    SizedBox(
-                      height: 1.h,
-                    ),
+                    SizedBox(height: 1.h),
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
@@ -322,14 +320,9 @@ class _TCardPageState extends State<TCardPage> {
                               height: 1.5,
                               fontSize: headingFont),
                         ),
-                        SizedBox(
-                          width: 2.w,
-                        ),
+                        SizedBox(width: 2.w),
                         Expanded(
-                          child: Container(
-                            height: 1,
-                            color: kLineColor,
-                          ),
+                          child: Container(height: 1, color: kLineColor),
                         ),
                       ],
                     ),
@@ -342,9 +335,7 @@ class _TCardPageState extends State<TCardPage> {
                           height: 1.3,
                           fontSize: subHeadingFont),
                     ),
-                    SizedBox(
-                      height: 1.h,
-                    ),
+                    SizedBox(height: 2.h),
                     Expanded(
                       child: buildMainView(),
                     ),
@@ -355,98 +346,192 @@ class _TCardPageState extends State<TCardPage> {
           );
   }
 
-  buildMainView() {
+  Widget buildMainView() {
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
-          child: Center(
-            child: TCard(
-              cards: cards,
-              lockYAxis: true,
-              size: Size(
-                  MediaQuery.of(context).size.shortestSide < 600
-                      ? double.maxFinite
-                      : 50.w,
-                  80.h),
-              delaySlideFor: 300,
-              controller: _controller,
-              onForward: (index, info) {
-                print("onForward");
-                print("${submittedIndex + 1}  $index");
+          child: SizedBox(
+            width: MediaQuery.of(context).size.shortestSide < 600
+                ? double.maxFinite
+                : 50.w,
+            height: 80.h,
+            child: PageView.builder(
+              controller: _pageController,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: cards.length,
+              onPageChanged: (value) {
+                setState(() {
+                  _index = value;
+                });
+              },
+              itemBuilder: (context, index) {
+                final bool active = index == _index;
 
-                if (submittedIndex + 1 != index &&
-                    (submittedIndex + 1 < index)) {
-                  _controller.back();
-                } else {
-                  _index = index;
-                  print("index: $index");
-                  print("Direction : ${info.direction}");
+                return AnimatedScale(
+                  duration: const Duration(milliseconds: 350),
+                  curve: Curves.easeOutBack,
+                  scale: active ? 1 : .94,
+                  child: AnimatedContainer(
+                    duration: const Duration(milliseconds: 350),
+                    curve: Curves.easeOutCubic,
+                    margin: EdgeInsets.symmetric(
+                      horizontal: 3.w,
+                      vertical: active ? 1.h : 2.h,
+                    ),
+                    child: Card(
+                      elevation: 6,
+                      shadowColor: gHintTextColor,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(18),
+                      ),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(18),
+                        child: cards[index],
+                      ),
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+        ),
+        SizedBox(height: 1.h),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            GestureDetector(
+              onTap: () {
+                if (_index > 0) {
+                  _pageController.previousPage(
+                    duration: const Duration(milliseconds: 350),
+                    curve: Curves.easeOutCubic,
+                  );
                 }
-                setState(() {});
               },
-              onBack: (index, info) {
-                print("onBack");
-                _index = index;
-                setState(() {});
-              },
-              onEnd: () {
-                print('end');
-              },
+              child: const Icon(Icons.arrow_back_ios),
             ),
-          ),
-        ),
-        Padding(
-          padding: EdgeInsets.only(bottom: 2.h),
-          child: Center(
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: <Widget>[
-                GestureDetector(
-                  onTap: () {
-                    _controller.back();
-                  },
-                  child: const Icon(
-                    Icons.arrow_back_ios,
-                  ),
-                ),
-                SizedBox(width: 5.w),
-                Text(
-                  "${_index + 1} of ${colors.length}",
-                  style: TextStyle(
-                    fontSize: 9.sp,
-                    color: gHintTextColor,
-                    height: 1.35,
-                    fontFamily: kFontMedium,
-                  ),
-                ),
-                SizedBox(width: 5.w),
-                GestureDetector(
-                  onTap: () {
-                    print(_index);
-                    print(submittedIndex);
-                    print(_index == colors.length - 1);
-                    if (submittedIndex == _index &&
-                        _index != colors.length - 1) {
-                      _controller.forward();
-                    } else {}
-                  },
-                  child: Icon(
-                    Icons.arrow_forward_ios,
-                    color: (submittedIndex == _index &&
-                            _index != colors.length - 1)
-                        ? gBlackColor
-                        : gGreyColor,
-                  ),
-                ),
-              ],
+            SizedBox(width: 6.w),
+            Text(
+              "${_index + 1} of ${cards.length}",
+              style: TextStyle(
+                fontSize: 10.sp,
+                fontWeight: FontWeight.w600,
+              ),
             ),
-          ),
+            SizedBox(width: 6.w),
+            GestureDetector(
+              onTap: () {
+                if (submittedIndex == _index && _index < cards.length - 1) {
+                  _pageController.nextPage(
+                    duration: const Duration(milliseconds: 350),
+                    curve: Curves.easeOutCubic,
+                  );
+                }
+              },
+              child: Icon(
+                Icons.arrow_forward_ios,
+                color: submittedIndex == _index ? Colors.black : Colors.grey,
+              ),
+            ),
+          ],
         ),
+        SizedBox(height: 2.h),
       ],
     );
   }
+
+  // buildMainView() {
+  //   return Column(
+  //     crossAxisAlignment: CrossAxisAlignment.start,
+  //     children: [
+  //       Expanded(
+  //         child: Center(
+  //           child: TCard(
+  //             cards: cards,
+  //             lockYAxis: true,
+  //             size: Size(
+  //                 MediaQuery.of(context).size.shortestSide < 600
+  //                     ? double.maxFinite
+  //                     : 50.w,
+  //                 80.h),
+  //             delaySlideFor: 300,
+  //             controller: _controller,
+  //             onForward: (index, info) {
+  //               print("onForward");
+  //               print("${submittedIndex + 1}  $index");
+  //
+  //               if (submittedIndex + 1 != index &&
+  //                   (submittedIndex + 1 < index)) {
+  //                 _controller.back();
+  //               } else {
+  //                 _index = index;
+  //                 print("index: $index");
+  //                 print("Direction : ${info.direction}");
+  //               }
+  //               setState(() {});
+  //             },
+  //             onBack: (index, info) {
+  //               print("onBack");
+  //               _index = index;
+  //               setState(() {});
+  //             },
+  //             onEnd: () {
+  //               print('end');
+  //             },
+  //           ),
+  //         ),
+  //       ),
+  //       Padding(
+  //         padding: EdgeInsets.only(bottom: 2.h),
+  //         child: Center(
+  //           child: Row(
+  //             mainAxisAlignment: MainAxisAlignment.center,
+  //             crossAxisAlignment: CrossAxisAlignment.center,
+  //             children: <Widget>[
+  //               GestureDetector(
+  //                 onTap: () {
+  //                   _controller.back();
+  //                 },
+  //                 child: const Icon(
+  //                   Icons.arrow_back_ios,
+  //                 ),
+  //               ),
+  //               SizedBox(width: 5.w),
+  //               Text(
+  //                 "${_index + 1} of ${colors.length}",
+  //                 style: TextStyle(
+  //                   fontSize: 9.sp,
+  //                   color: gHintTextColor,
+  //                   height: 1.35,
+  //                   fontFamily: kFontMedium,
+  //                 ),
+  //               ),
+  //               SizedBox(width: 5.w),
+  //               GestureDetector(
+  //                 onTap: () {
+  //                   print(_index);
+  //                   print(submittedIndex);
+  //                   print(_index == colors.length - 1);
+  //                   if (submittedIndex == _index &&
+  //                       _index != colors.length - 1) {
+  //                     _controller.forward();
+  //                   } else {}
+  //                 },
+  //                 child: Icon(
+  //                   Icons.arrow_forward_ios,
+  //                   color: (submittedIndex == _index &&
+  //                           _index != colors.length - 1)
+  //                       ? gBlackColor
+  //                       : gGreyColor,
+  //                 ),
+  //               ),
+  //             ],
+  //           ),
+  //         ),
+  //       ),
+  //     ],
+  //   );
+  // }
 
   buildHealthCheckBox(
       CheckBoxSettings healthCheckBox, String from, Function setstate) {
@@ -569,44 +654,44 @@ class _TCardPageState extends State<TCardPage> {
         isLoading: false,
         textColor: (selectedProgramStatus == title) ? gWhiteColor : gBlackColor,
         radius: 10,
-        buttonWidth:
-            MediaQuery.of(context).size.shortestSide > 600 ? 10.w : 23.w,
+        // buttonWidth:
+        //     MediaQuery.of(context).size.shortestSide > 600 ? 10.w : 23.w,
         color: color,
         font: (selectedProgramStatus == title) ? kFontMedium : kFontBook,
       ),
     );
-    GestureDetector(
-      onTap: func,
-      child: Container(
-        margin: EdgeInsets.symmetric(vertical: 1.h),
-        padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 1.5.h),
-        decoration: BoxDecoration(
-          color: color,
-          borderRadius: BorderRadius.circular(10),
-          boxShadow: [
-            BoxShadow(
-              color: kLineColor.withOpacity(0.3),
-              offset: const Offset(2, 3),
-              blurRadius: 5,
-            ),
-          ],
-        ),
-        child: Center(
-          child: Text(
-            title,
-            textAlign: TextAlign.center,
-            style: TextStyle(
-              color:
-                  (selectedProgramStatus == title) ? gWhiteColor : gBlackColor,
-              height: 1.3,
-              fontFamily:
-                  (selectedProgramStatus == title) ? kFontMedium : kFontBook,
-              fontSize: subHeadingFont,
-            ),
-          ),
-        ),
-      ),
-    );
+    // GestureDetector(
+    //   onTap: func,
+    //   child: Container(
+    //     margin: EdgeInsets.symmetric(vertical: 1.h),
+    //     padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 1.5.h),
+    //     decoration: BoxDecoration(
+    //       color: color,
+    //       borderRadius: BorderRadius.circular(10),
+    //       boxShadow: [
+    //         BoxShadow(
+    //           color: kLineColor.withOpacity(0.3),
+    //           offset: const Offset(2, 3),
+    //           blurRadius: 5,
+    //         ),
+    //       ],
+    //     ),
+    //     child: Center(
+    //       child: Text(
+    //         title,
+    //         textAlign: TextAlign.center,
+    //         style: TextStyle(
+    //           color:
+    //               (selectedProgramStatus == title) ? gWhiteColor : gBlackColor,
+    //           height: 1.3,
+    //           fontFamily:
+    //               (selectedProgramStatus == title) ? kFontMedium : kFontBook,
+    //           fontSize: subHeadingFont,
+    //         ),
+    //       ),
+    //     ),
+    //   ),
+    // );
   }
 
   // slider1(int index) {
@@ -733,7 +818,10 @@ class _TCardPageState extends State<TCardPage> {
                           isError: true, bottomPadding: 10);
                     } else {
                       submittedIndex = 0;
-                      _controller.forward();
+                      _pageController.nextPage(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.ease,
+                      );
                     }
                   },
                   child: Center(
@@ -871,7 +959,10 @@ class _TCardPageState extends State<TCardPage> {
                           isError: true, bottomPadding: 10);
                     } else {
                       submittedIndex = 1;
-                      _controller.forward();
+                      _pageController.nextPage(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.ease,
+                      );
                     }
                   },
                   child: Center(
@@ -1009,7 +1100,10 @@ class _TCardPageState extends State<TCardPage> {
                           isError: true, bottomPadding: 10);
                     } else {
                       submittedIndex = 2;
-                      _controller.forward();
+                      _pageController.nextPage(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.ease,
+                      );
                     }
                   },
                   child: Center(
@@ -1088,7 +1182,10 @@ class _TCardPageState extends State<TCardPage> {
                           isError: true, bottomPadding: 10);
                     } else {
                       submittedIndex = 3;
-                      _controller.forward();
+                      _pageController.nextPage(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.ease,
+                      );
                     }
                   },
                   child: Center(
@@ -1167,7 +1264,10 @@ class _TCardPageState extends State<TCardPage> {
                           isError: true, bottomPadding: 10);
                     } else {
                       submittedIndex = 4;
-                      _controller.forward();
+                      _pageController.nextPage(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.ease,
+                      );
                     }
                   },
                   child: Center(
@@ -1307,7 +1407,10 @@ class _TCardPageState extends State<TCardPage> {
                           isError: true, bottomPadding: 10);
                     } else {
                       submittedIndex = 5;
-                      _controller.forward();
+                      _pageController.nextPage(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.ease,
+                      );
                     }
                   },
                   child: Center(
@@ -1447,7 +1550,10 @@ class _TCardPageState extends State<TCardPage> {
                           isError: true, bottomPadding: 10);
                     } else {
                       submittedIndex = 6;
-                      _controller.forward();
+                      _pageController.nextPage(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.ease,
+                      );
                     }
                   },
                   child: Center(
@@ -1516,7 +1622,10 @@ class _TCardPageState extends State<TCardPage> {
                           isError: true, bottomPadding: 10);
                     } else {
                       submittedIndex = 7;
-                      _controller.forward();
+                      _pageController.nextPage(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.ease,
+                      );
                     }
                   },
                   child: Center(
@@ -1583,7 +1692,10 @@ class _TCardPageState extends State<TCardPage> {
                       AppConfig().showSnackbar(context, "Please Select Any One",
                           isError: true, bottomPadding: 10);
                     } else {
-                      _controller.forward();
+                      _pageController.nextPage(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.ease,
+                      );
                       submittedIndex = 8;
                     }
                   },
@@ -1653,7 +1765,10 @@ class _TCardPageState extends State<TCardPage> {
                           isError: true, bottomPadding: 10);
                     } else {
                       submittedIndex = 9;
-                      _controller.forward();
+                      _pageController.nextPage(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.ease,
+                      );
                     }
                   },
                   child: Center(
@@ -1721,7 +1836,10 @@ class _TCardPageState extends State<TCardPage> {
                           isError: true, bottomPadding: 10);
                     } else {
                       submittedIndex = 10;
-                      _controller.forward();
+                      _pageController.nextPage(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.ease,
+                      );
                     }
                   },
                   child: Center(
@@ -1789,7 +1907,10 @@ class _TCardPageState extends State<TCardPage> {
                           isError: true, bottomPadding: 10);
                     } else {
                       submittedIndex = 11;
-                      _controller.forward();
+                      _pageController.nextPage(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.ease,
+                      );
                     }
                   },
                   child: Center(
@@ -1930,7 +2051,10 @@ class _TCardPageState extends State<TCardPage> {
                           isError: true, bottomPadding: 10);
                     } else {
                       submittedIndex = 12;
-                      _controller.forward();
+                      _pageController.nextPage(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.ease,
+                      );
                     }
                   },
                   child: Center(
@@ -2071,7 +2195,10 @@ class _TCardPageState extends State<TCardPage> {
                           isError: true, bottomPadding: 10);
                     } else {
                       submittedIndex = 13;
-                      _controller.forward();
+                      _pageController.nextPage(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.ease,
+                      );
                     }
                   },
                   child: Center(
@@ -2164,7 +2291,10 @@ class _TCardPageState extends State<TCardPage> {
                           isError: true, bottomPadding: 10);
                     } else {
                       submittedIndex = 14;
-                      _controller.forward();
+                      _pageController.nextPage(
+                        duration: const Duration(milliseconds: 300),
+                        curve: Curves.ease,
+                      );
                     }
                   },
                   child: Center(
@@ -2218,25 +2348,32 @@ class _TCardPageState extends State<TCardPage> {
                 SizedBox(height: 3.h),
                 GestureDetector(
                   onTap: () async {
-                    final result = await FilePicker.platform
-                        .pickFiles(withReadStream: true, allowMultiple: false);
+                    final result = await FilePicker.platform.pickFiles(
+                      withReadStream: true,
+                      allowMultiple: false,
+                      type: FileType.custom,
+                      allowedExtensions: ['png', 'jpg', 'jpeg'],
+                    );
 
-                    if (result == null) return;
-                    if (result.files.first.extension!.contains("png") ||
-                        result.files.first.extension!.contains("jpg") ||
-                        result.files.first.extension!.contains("jpeg")) {
-                      var path3 = result.files.single.name;
-                      File file = File(path3 ?? "");
-                      medicalRecords.add(result.files.first);
-                      _finalFiles.add(file);
-                      // addFilesToList(File(result.paths.first!));
-                    } else {
-                      AppConfig().showSnackbar(
-                          context, "Please select png/jpg/jpeg files",
-                          isError: true);
+                    if (result == null) {
+                      // User cancelled. Image is optional.
+                      return;
                     }
 
-                    setState(() {});
+                    final pickedFile = result.files.first;
+
+                    medicalRecords.clear();
+                    _finalFiles.clear();
+
+                    medicalRecords.add(pickedFile);
+
+                    if (pickedFile.path != null) {
+                      _finalFiles.add(File(pickedFile.path!));
+                    }
+
+                    if (mounted) {
+                      setState(() {});
+                    }
                   },
                   child: Container(
                     decoration: BoxDecoration(
@@ -2287,14 +2424,20 @@ class _TCardPageState extends State<TCardPage> {
                 SizedBox(height: 2.h),
                 GestureDetector(
                   onTap: () {
+                    // Image is optional, so always go to next page.
                     submittedIndex = 15;
-                    _controller.forward();
+                    _pageController.nextPage(
+                      duration: const Duration(milliseconds: 300),
+                      curve: Curves.ease,
+                    );
                   },
                   child: Center(
                     child: Container(
-                      padding: EdgeInsets.all(5),
-                      decoration: BoxDecoration(
-                          color: gWhiteColor, shape: BoxShape.circle),
+                      padding: const EdgeInsets.all(5),
+                      decoration: const BoxDecoration(
+                        color: gWhiteColor,
+                        shape: BoxShape.circle,
+                      ),
                       child: Center(
                         child: Icon(
                           Icons.done_outlined,
@@ -2329,135 +2472,159 @@ class _TCardPageState extends State<TCardPage> {
           ],
         ),
         child: Center(
-          child: SingleChildScrollView(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Center(
-                  child: buildLabelTextField("Give us a feedback on",
-                      fontSize: headingFont),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Center(
+                child: buildLabelTextField(
+                  "Give us a feedback on",
+                  fontSize: headingFont,
                 ),
-                SizedBox(height: 1.h),
-                RichText(
-                  textAlign: TextAlign.center,
-                  text: TextSpan(
-                    text: "Support from Doctors during the program",
-                    style: TextStyle(
-                      fontSize: 13.dp,
-                      color: gWhiteColor,
-                      // height: 1.35,
-                      fontFamily: kFontBook,
-                    ),
+              ),
+
+              SizedBox(height: 1.h),
+
+              /// Scrollable Ratings
+              Expanded(
+                child: SingleChildScrollView(
+                  child: Column(
                     children: [
-                      TextSpan(
-                        text: ' *',
-                        style: TextStyle(
-                          fontSize: 13.dp,
-                          color: kPrimaryColor,
-                          fontFamily: "PoppinsSemiBold",
+
+                      RichText(
+                        textAlign: TextAlign.center,
+                        text: TextSpan(
+                          text: "Support from Doctors during the program",
+                          style: TextStyle(
+                            fontSize: 13.dp,
+                            color: gWhiteColor,
+                            fontFamily: kFontBook,
+                          ),
+                          children: [
+                            TextSpan(
+                              text: " *",
+                              style: TextStyle(
+                                fontSize: 13.dp,
+                                color: kPrimaryColor,
+                                fontFamily: "PoppinsSemiBold",
+                              ),
+                            ),
+                          ],
                         ),
                       ),
+
+                      buildRating1(),
+
+                      SizedBox(height: 2.h),
+
+                      RichText(
+                        textAlign: TextAlign.center,
+                        text: TextSpan(
+                          text: "Chat Support",
+                          style: TextStyle(
+                            fontSize: 13.dp,
+                            color: gWhiteColor,
+                            fontFamily: kFontBook,
+                          ),
+                          children: [
+                            TextSpan(
+                              text: " *",
+                              style: TextStyle(
+                                fontSize: 13.dp,
+                                color: kPrimaryColor,
+                                fontFamily: "PoppinsSemiBold",
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      buildRating2(),
+
+                      SizedBox(height: 2.h),
+
+                      RichText(
+                        textAlign: TextAlign.center,
+                        text: TextSpan(
+                          text: "Home remedies during the program",
+                          style: TextStyle(
+                            fontSize: 13.dp,
+                            color: gWhiteColor,
+                            fontFamily: kFontBook,
+                          ),
+                          children: [
+                            TextSpan(
+                              text: " *",
+                              style: TextStyle(
+                                fontSize: 13.dp,
+                                color: kPrimaryColor,
+                                fontFamily: "PoppinsSemiBold",
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+
+                      buildRating3(),
+
+                      SizedBox(height: 2.h),
                     ],
                   ),
                 ),
-                buildRating1(),
-                RichText(
-                  textAlign: TextAlign.center,
-                  text: TextSpan(
-                    text: "Chat Support",
-                    style: TextStyle(
-                      fontSize: 13.dp,
-                      color: gWhiteColor,
-                      // height: 1.35,
-                      fontFamily: kFontBook,
-                    ),
-                    children: [
-                      TextSpan(
-                        text: ' *',
-                        style: TextStyle(
-                          fontSize: 13.dp,
-                          color: kPrimaryColor,
-                          fontFamily: "PoppinsSemiBold",
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                buildRating2(),
-                RichText(
-                  textAlign: TextAlign.center,
-                  text: TextSpan(
-                    text: "Home remedies during the program",
-                    style: TextStyle(
-                      fontSize: 13.dp,
-                      color: gWhiteColor,
-                      // height: 1.35,
-                      fontFamily: kFontBook,
-                    ),
-                    children: [
-                      TextSpan(
-                        text: ' *',
-                        style: TextStyle(
-                          fontSize: 13.dp,
-                          color: kPrimaryColor,
-                          fontFamily: "PoppinsSemiBold",
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                buildRating3(),
-                // SizedBox(height: 1.h),
-                ButtonWidget(
-                  text: 'Submit',
-                  onPressed: () {
-                    if (!isLoading) {
-                      if (rating1.isEmpty ||
-                          rating2.isEmpty ||
-                          rating3.isEmpty) {
-                        AppConfig().showSnackbar(
-                            context, "Please Select All Rating",
-                            isError: true, bottomPadding: 10);
-                      } else {
-                        submitProgramFeedbackForm(
-                            setstate,
-                            widget.programContinuesdStatus,
-                            selectedAfterTheProgram.toString(),
-                            afterTheProgramController.text.toString(),
-                            selectedPercentage.toString(),
-                            selectedBreathing.toString(),
-                            mealyesno.toString(),
-                            yogayesno.toString(),
-                            mealHighLightController.text.toString(),
-                            positiveController.text.toString(),
-                            negativeController.text.toString(),
-                            selectedInfusions.toString(),
-                            selectedSoups.toString(),
-                            selectedPorridges.toString(),
-                            selectedPodi.toString(),
-                            selectedKheer.toString(),
-                            kitItemsController.text.toString(),
-                            rating1.toString(),
-                            rating2.toString(),
-                            rating3.toString(),
-                            improvedHealthController.text.toString(),
-                            suggestionsController.text.toString(),
-                            testimonialController.text.toString(),
-                            referenceController.text.toString(),
-                            supportPlans.toString(),
-                            "0"
-                            // ifDiscontinuedController.text.toString(),
-                            );
-                      }
+              ),
+
+              /// Fixed Button
+              ButtonWidget(
+                text: 'Submit',
+                onPressed: () {
+                  if (!isLoading) {
+                    if (rating1.isEmpty ||
+                        rating2.isEmpty ||
+                        rating3.isEmpty) {
+                      AppConfig().showSnackbar(
+                        context,
+                        "Please Select All Rating",
+                        isError: true,
+                        bottomPadding: 10,
+                      );
+                    } else {
+                      submitProgramFeedbackForm(
+                        setstate,
+                        widget.programContinuesdStatus,
+                        selectedAfterTheProgram.toString(),
+                        afterTheProgramController.text.toString(),
+                        selectedPercentage.toString(),
+                        selectedBreathing.toString(),
+                        mealyesno.toString(),
+                        yogayesno.toString(),
+                        mealHighLightController.text.toString(),
+                        positiveController.text.toString(),
+                        negativeController.text.toString(),
+                        selectedInfusions.toString(),
+                        selectedSoups.toString(),
+                        selectedPorridges.toString(),
+                        selectedPodi.toString(),
+                        selectedKheer.toString(),
+                        kitItemsController.text.toString(),
+                        rating1.toString(),
+                        rating2.toString(),
+                        rating3.toString(),
+                        improvedHealthController.text.toString(),
+                        suggestionsController.text.toString(),
+                        testimonialController.text.toString(),
+                        referenceController.text.toString(),
+                        supportPlans.toString(),
+                        "0",
+                      );
                     }
-                  },
-                  isLoading: isLoading,
-                  radius: 10,
-                  buttonWidth: 20.w,
-                ),
-              ],
-            ),
+                  }
+                },
+                isLoading: isLoading,
+                radius: 10,
+              ),
+
+              SizedBox(height: 1.h),
+            ],
           ),
         ),
       );
@@ -2642,7 +2809,7 @@ class _TCardPageState extends State<TCardPage> {
             textColor: selectedItems.contains(kitItems.title)
                 ? gWhiteColor
                 : gBlackColor,
-            buttonWidth: double.maxFinite,
+            // buttonWidth: double.maxFinite,
             radius: 10,
             font: selectedItems.contains(kitItems.title)
                 ? kFontMedium
@@ -2798,7 +2965,7 @@ class _TCardPageState extends State<TCardPage> {
       ),
       trailing: GestureDetector(
           onTap: () {
-            medicalRecords.removeAt(index!);
+            medicalRecords.removeAt(index);
             _finalFiles.removeAt(index);
             setState(() {});
           },

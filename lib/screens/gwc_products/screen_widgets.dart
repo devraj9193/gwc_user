@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
-import 'package:image_network/image_network.dart';
 
 import '../../model/gwc_products_model/get_gwc_products_model.dart';
 import '../../widgets/constants.dart';
+import '../../widgets/iamge_picker_widget/thumbnail_view.dart';
 import 'cart_page.dart';
 
 class CommonAppBar extends StatefulWidget implements PreferredSizeWidget {
@@ -260,27 +260,11 @@ class _CommonAppBarState extends State<CommonAppBar> {
           children: [
             Row(
               children: [
-                ImageNetwork(
-                  image: item.itemPhoto ?? '',
+                ThumbnailView(
+                  context: context,
+                  imageUrl:  item.itemPhoto ?? '',
                   height: 6.h,
                   width: 4.w,
-                  duration: 1500,
-                  onPointer: true,
-                  debugPrint: false,
-                  // fullScreen: false,
-                  borderRadius: BorderRadius.circular(8),
-                  fitAndroidIos: BoxFit.fill,
-                  fitWeb: BoxFitWeb.fill,
-                  onLoading: const CircularProgressIndicator(
-                    color: Colors.indigoAccent,
-                  ),
-                  onError: const Image(
-                    image: AssetImage(
-                      'assets/images/meal_placeholder.png',
-                    ),
-                    fit: BoxFit.fill,
-                  ),
-                  onTap: () {},
                 ),
                 SizedBox(width: 1.w),
                 Expanded(

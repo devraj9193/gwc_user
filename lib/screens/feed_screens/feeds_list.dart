@@ -15,13 +15,13 @@ import 'package:flutter/services.dart';
 import 'package:gwc_customer_web/screens/feed_screens/video_player.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
 import 'package:http/http.dart' as http;
-import 'package:image_network/image_network.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 import '../../model/new_user_model/about_program_model/feeds_model/feedsListModel.dart';
 import '../../repository/api_service.dart';
 import '../../repository/new_user_repository/about_program_repository.dart';
 import '../../utils/app_config.dart';
 import '../../widgets/constants.dart';
+import '../../widgets/iamge_picker_widget/thumbnail_view.dart';
 import '../../widgets/widgets.dart';
 import '../notification_screen.dart';
 import 'feeds_details_screen.dart';
@@ -346,25 +346,11 @@ class _FeedsListState extends State<FeedsList> {
                         blurRadius: 2, color: Colors.grey.withOpacity(0.5))
                   ],
                 ),
-                child: ImageNetwork(
-                  image: lst.feed?.addedBy?.profile ?? '',
+                child: ThumbnailView(
+                  context: context,
+                  imageUrl: lst.feed?.addedBy?.profile ?? '',
                   height: 40,
                   width: 40,
-                  // duration: 1500,
-                  curve: Curves.easeIn,
-                  onPointer: true,
-                  debugPrint: false,
-                  // fullScreen: false,
-                  fitAndroidIos: BoxFit.cover,
-                  fitWeb: BoxFitWeb.contain,
-                  borderRadius: BorderRadius.circular(70),
-                  onError: const Icon(
-                    Icons.error,
-                    color: Colors.red,
-                  ),
-                  onTap: () {
-                    debugPrint("©gabriel_patrick_souza");
-                  },
                 ),
               ),
               // CircleAvatar(
@@ -545,27 +531,13 @@ class _FeedsListState extends State<FeedsList> {
                       print("feed image : $e");
                       return Padding(
                         padding: EdgeInsets.symmetric(horizontal: 2.w),
-                        child: ImageNetwork(
-                          image: "$e",
+                        child: ThumbnailView(
+                          context: context,
+                          imageUrl: e,
                           height: MediaQuery.of(context).size.shortestSide < 600
                               ? 60.h
                               : 100.h,
                           width: 100.w,
-                          // duration: 1500,
-                          curve: Curves.easeIn,
-                          onPointer: true,
-                          debugPrint: false,
-                          // fullScreen: false,
-                          fitAndroidIos: BoxFit.cover,
-                          fitWeb: BoxFitWeb.fill,
-                          borderRadius: BorderRadius.circular(10),
-                          onLoading: const CircularProgressIndicator(
-                            color: Colors.indigoAccent,
-                          ),
-                          onError: Image.asset("assets/images/placeholder.png"),
-                          onTap: () {
-                            debugPrint("©gabriel_patrick_souza");
-                          },
                         ),
                       );
                     }).toList(),
@@ -596,27 +568,13 @@ class _FeedsListState extends State<FeedsList> {
               print("feed imagee: $file");
               return Padding(
                 padding: EdgeInsets.symmetric(horizontal: 2.w),
-                child: ImageNetwork(
-                  image: "$file",
+                child: ThumbnailView(
+                  context: context,
+                  imageUrl: file,
                   height: MediaQuery.of(context).size.shortestSide < 600
                       ? 60.h
                       : 100.h,
                   width: 100.w,
-                  // duration: 1500,
-                  curve: Curves.easeIn,
-                  onPointer: true,
-                  debugPrint: false,
-                  // fullScreen: false,
-                  fitAndroidIos: BoxFit.cover,
-                  fitWeb: BoxFitWeb.fill,
-                  borderRadius: BorderRadius.circular(10),
-                  onLoading: const CircularProgressIndicator(
-                    color: Colors.indigoAccent,
-                  ),
-                  onError: Image.asset("assets/images/placeholder.png"),
-                  onTap: () {
-                    debugPrint("©gabriel_patrick_souza");
-                  },
                 ),
               );
             },

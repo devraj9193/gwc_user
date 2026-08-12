@@ -2,6 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
 
 // --- NEW FONT SIZE --- //
+double fontSize25 = 25.dp;
+double fontSize24 = 24.dp;
+double fontSize23 = 23.dp;
+double fontSize22 = 22.dp;
+double fontSize21 = 21.dp;
 double fontSize20 = 20.dp;
 double fontSize19 = 19.dp;
 double fontSize18 = 18.dp;
@@ -39,6 +44,9 @@ const gBlackColor = Color(0xff000000);
 const gWhiteColor = Color(0xffFFFFFF);
 const gHintTextColor = Color(0xff676363);
 const kLineColor = Color(0xffB9B4B4);
+const newLightGreyColor = Color(0xffB9B4B4);
+
+const gBlueColor = Color(0xff17A2B8);
 
 const profileBackGroundColor = Color(0xffF8FAF9);
 
@@ -47,7 +55,9 @@ const tabBarHintColor = Color(0xffBBBBBB);
 const gTextColor = gBlackColor;
 const gTapColor = Color(0xffF8FAFF);
 const gBackgroundColor = Color(0xffFAFAFA);
+const backgroundColor = Color(0xffFDFDFD);
 const gSitBackBgColor = Color(0xffFFE889);
+const borderColor = Color(0xffE5E7EB);
 
 const kPrimaryColor = Color(0xffBB0A36);
 const kSecondaryColor = Color(0xffFFF5F5);

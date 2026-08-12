@@ -11,7 +11,7 @@ import '../../../widgets/constants.dart';
 import 'get_eval_Screen.dart';
 
 class MobileView extends StatefulWidget {
-  final ChildGetEvaluationDataModel model;
+  final ChildGetEvaluationDataModel? model;
   const MobileView({
     Key? key,
     required this.model,
@@ -99,7 +99,17 @@ class _MobileViewState extends State<MobileView> {
         DetailItem(label: "Weight In Kgs:", value: model?.weight ?? "-"),
         DetailItem(
             label: "Height In Feet & Inches:", value: model?.height ?? "-"),
-        DetailItem(label: "Date of Birth:", value: DateFormat("dd MMM yyyy").format(DateTime.parse("${model?.dateOfBirth}"))),
+        DetailItem(
+            label: "Date of Birth:",
+            value: model?.dateOfBirth != null &&
+                model!.dateOfBirth!.isNotEmpty &&
+                model.dateOfBirth != "null"
+                ? DateFormat("dd MMM yyyy").format(
+              DateFormat("dd/MM/yyyy")
+                  .parse(model.dateOfBirth!),
+            )
+                : "-",
+        ),
         DetailItem(label: "Time of Birth:", value: model?.timeOfBirth ?? "-"),
       ],
     );
@@ -256,9 +266,9 @@ class _MobileViewState extends State<MobileView> {
   }
 
   buildLifeStyleDetails(ChildGetEvaluationDataModel? model) {
-   return DetailSection(
+    return DetailSection(
       title: "🏃 Lifestyle & Habits",
-     color: gsecondaryColor,
+      color: gsecondaryColor,
       children: [
         DetailItem(
           label: "Habits Or Addiction:",
@@ -295,123 +305,123 @@ class _MobileViewState extends State<MobileView> {
       children: [
         userGender == "female"
             ? Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              "🗓️ Menstrual Cycle Details",
-              style: TextStyle(
-                fontSize: fontSize13,
-                fontFamily: fontMedium,
-                color: gsecondaryColor,
-              ),
-            ),
-            SizedBox(height: 2.h),
-            DetailItem(
-              label: "LMP / Cycle Length / Duration:",
-              value: model?.lmp ?? "no",
-            ),
-            DetailItem(
-              label: "Regularity:",
-              value: model?.regularity ?? "no",
-            ),
-            DetailItem(
-              label: "Clots Present / Cramps During Periods:",
-              value:
-              "${model?.anyClotsPresent}/ ${model?.crampsDuringPeriods}",
-            ),
-            DetailItem(
-              label: "Vaginal Discharge / Colour:",
-              value:
-              "${model?.vaginalDischarge}/ ${model?.dischargeColour}",
-            ),
-            DetailItem(
-              label: "Obstetric History (G P A L C):",
-              value: model?.obstetricHistory ?? "no",
-            ),
-            SizedBox(height: 2.h),
-            Text(
-              "🔥 Female Sexual History",
-              style: TextStyle(
-                fontSize: fontSize13,
-                fontFamily: fontMedium,
-                color: gsecondaryColor,
-              ),
-            ),
-            SizedBox(height: 2.h),
-            DetailItem(
-              label: "Currently Sexually Active?:",
-              value: model?.sexuallyActive ?? "no",
-            ),
-            DetailItem(
-              label: "Sexual Drive:",
-              value: model?.sexualDrive ?? "no",
-            ),
-            DetailItem(
-              label: "Pain, Bloating, or Gas after Coitus?:",
-              value: model?.coitusPainBloatingGas ?? "no",
-            ),
-            DetailItem(
-              label: "Pain before, during, or after Coitus?:",
-              value: model?.coitusPain ?? 'no',
-            ),
-            DetailItem(
-              label: "Burning sensation post Coitus?:",
-              value: model?.coitusBurningSensation ?? "no",
-            ),
-            DetailItem(
-              label: "Lethargy or dullness after Coitus?:",
-              value: model?.coitusLethargyDullness ?? 'no',
-            ),
-            DetailItem(
-              label: "Frequent infections post Coitus?:",
-              value: model?.coitusFrequentInfections ?? "no",
-            ),
-          ],
-        )
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "🗓️ Menstrual Cycle Details",
+                    style: TextStyle(
+                      fontSize: fontSize13,
+                      fontFamily: fontMedium,
+                      color: gsecondaryColor,
+                    ),
+                  ),
+                  SizedBox(height: 2.h),
+                  DetailItem(
+                    label: "LMP / Cycle Length / Duration:",
+                    value: model?.lmp ?? "no",
+                  ),
+                  DetailItem(
+                    label: "Regularity:",
+                    value: model?.regularity ?? "no",
+                  ),
+                  DetailItem(
+                    label: "Clots Present / Cramps During Periods:",
+                    value:
+                        "${model?.anyClotsPresent}/ ${model?.crampsDuringPeriods}",
+                  ),
+                  DetailItem(
+                    label: "Vaginal Discharge / Colour:",
+                    value:
+                        "${model?.vaginalDischarge}/ ${model?.dischargeColour}",
+                  ),
+                  DetailItem(
+                    label: "Obstetric History (G P A L C):",
+                    value: model?.obstetricHistory ?? "no",
+                  ),
+                  SizedBox(height: 2.h),
+                  Text(
+                    "🔥 Female Sexual History",
+                    style: TextStyle(
+                      fontSize: fontSize13,
+                      fontFamily: fontMedium,
+                      color: gsecondaryColor,
+                    ),
+                  ),
+                  SizedBox(height: 2.h),
+                  DetailItem(
+                    label: "Currently Sexually Active?:",
+                    value: model?.sexuallyActive ?? "no",
+                  ),
+                  DetailItem(
+                    label: "Sexual Drive:",
+                    value: model?.sexualDrive ?? "no",
+                  ),
+                  DetailItem(
+                    label: "Pain, Bloating, or Gas after Coitus?:",
+                    value: model?.coitusPainBloatingGas ?? "no",
+                  ),
+                  DetailItem(
+                    label: "Pain before, during, or after Coitus?:",
+                    value: model?.coitusPain ?? 'no',
+                  ),
+                  DetailItem(
+                    label: "Burning sensation post Coitus?:",
+                    value: model?.coitusBurningSensation ?? "no",
+                  ),
+                  DetailItem(
+                    label: "Lethargy or dullness after Coitus?:",
+                    value: model?.coitusLethargyDullness ?? 'no',
+                  ),
+                  DetailItem(
+                    label: "Frequent infections post Coitus?:",
+                    value: model?.coitusFrequentInfections ?? "no",
+                  ),
+                ],
+              )
             : Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              "🔥 Male Sexual History",
-              style: TextStyle(
-                fontSize: fontSize13,
-                fontFamily: fontMedium,
-                color: gsecondaryColor,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "🔥 Male Sexual History",
+                    style: TextStyle(
+                      fontSize: fontSize13,
+                      fontFamily: fontMedium,
+                      color: gsecondaryColor,
+                    ),
+                  ),
+                  SizedBox(height: 2.h),
+                  DetailItem(
+                    label: "Currently Sexually Active?:",
+                    value: model?.sexuallyActive ?? "no",
+                  ),
+                  DetailItem(
+                    label: "Sexual Drive:",
+                    value: model?.sexualDrive ?? "no",
+                  ),
+                  DetailItem(
+                    label: "Libido erection Quality:",
+                    value: model?.libidoErectionQuality ?? "no",
+                  ),
+                  DetailItem(
+                    label: "Premature/Delayed ejaculation:",
+                    value: model?.ejaculationIssue ?? 'no',
+                  ),
+                  DetailItem(
+                    label: "Pain or Burning post Coitus(Intercourse)?",
+                    value: model?.painBurningPostCoitus ?? "no",
+                  ),
+                  DetailItem(
+                    label:
+                        "Weight gain, sluggishness, or excessive sleep associated with low libido?",
+                    value: model?.lowLibidoSymptoms ?? 'no',
+                  ),
+                  DetailItem(
+                    label:
+                        "Abdominal or pelvic heaviness after meals or stress?",
+                    value: model?.abdominalPelvicHeaviness ?? "no",
+                  ),
+                ],
               ),
-            ),
-            SizedBox(height: 2.h),
-            DetailItem(
-              label: "Currently Sexually Active?:",
-              value: model?.sexuallyActive ?? "no",
-            ),
-            DetailItem(
-              label: "Sexual Drive:",
-              value: model?.sexualDrive ?? "no",
-            ),
-            DetailItem(
-              label: "Libido erection Quality:",
-              value: model?.libidoErectionQuality ?? "no",
-            ),
-            DetailItem(
-              label: "Premature/Delayed ejaculation:",
-              value: model?.ejaculationIssue ?? 'no',
-            ),
-            DetailItem(
-              label: "Pain or Burning post Coitus(Intercourse)?",
-              value: model?.painBurningPostCoitus ?? "no",
-            ),
-            DetailItem(
-              label:
-              "Weight gain, sluggishness, or excessive sleep associated with low libido?",
-              value: model?.lowLibidoSymptoms ?? 'no',
-            ),
-            DetailItem(
-              label:
-              "Abdominal or pelvic heaviness after meals or stress?",
-              value: model?.abdominalPelvicHeaviness ?? "no",
-            ),
-          ],
-        ),
       ],
     );
   }

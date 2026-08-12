@@ -838,7 +838,7 @@ class _WebFollowUpCallState extends State<WebFollowUpCall> {
                                     },
                                     text: 'Submit',
                                     isLoading: showSubmitProgress,
-                                    buttonWidth: 20.w,
+                                    // buttonWidth: 20.w,
                                   ),
                                   // IntrinsicWidth(
                                   //   child: GestureDetector(

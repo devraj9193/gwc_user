@@ -87,7 +87,7 @@ class _EvalStartScreenState extends State<EvalStartScreen> {
                 Center(
                   child: ButtonWidget(
                     text: 'NEXT',
-                    buttonWidth: 20.w,
+                    // buttonWidth: 20.w,
                     isLoading: false,
                     onPressed: () {
                       NavigationHelper.push(context, const EvalFormsScreen());

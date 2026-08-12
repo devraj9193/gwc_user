@@ -1029,10 +1029,10 @@ class _PhasesTrackerState extends State<PhasesTracker> {
                 onPressed: func ?? () {},
                 text: btnTitle ?? '',
                 isLoading: false,
-                buttonWidth: MediaQuery.of(context).size.shortestSide <
-                    600
-                    ? 20.w
-                    : 8.w,
+                // buttonWidth: MediaQuery.of(context).size.shortestSide <
+                //     600
+                //     ? 20.w
+                //     : 8.w,
               ),
             ),
           ),
@@ -1899,10 +1899,10 @@ class _PhasesTrackerState extends State<PhasesTracker> {
                     }
                   },
                   isLoading: showProgress,
-                  buttonWidth: MediaQuery.of(context).size.shortestSide <
-                      600
-                      ? 20.w
-                      : 8.w,
+                  // buttonWidth: MediaQuery.of(context).size.shortestSide <
+                  //     600
+                  //     ? 20.w
+                  //     : 8.w,
                   radius: 10,
                 ),
               ),
@@ -2490,7 +2490,7 @@ class _PhasesTrackerState extends State<PhasesTracker> {
       ("1" == widget.phases)
           ? Navigator.pushAndRemoveUntil(
           context,
-          MaterialPageRoute(builder: (_) => const DashboardScreen(index: 2)
+          MaterialPageRoute(builder: (_) => const DashboardScreen(index: 0)
             // MealPlanScreen()
           ),
               (route) => route.isFirst)

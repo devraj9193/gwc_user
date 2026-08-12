@@ -148,10 +148,15 @@ class AuthProvider with ChangeNotifier {
         _pref.setString(
             AppConfig.EVAL_STATUS, model.userEvaluationStatus ?? '');
 
+        if (model.user != null) {
+          _pref.setString(
+              AppConfig().userDetails, jsonEncode(model.user!.toJson()));
+        }
+
         final navTarget = (model.userEvaluationStatus == "no_evaluation" ||
                 model.userEvaluationStatus == "pending")
             ? const EvaluationFormScreen()
-            : const DashboardScreen(index: 2);
+            : const DashboardScreen(index: 0);
 
         Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(builder: (_) => navTarget),

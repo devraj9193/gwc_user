@@ -30,13 +30,13 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 import 'package:video_player/video_player.dart';
 import 'package:http/http.dart' as http;
 
+import '../../providers/dashboard_provider.dart';
 import '../../model/dashboard_model/report_upload_model/report_upload_model.dart';
 import '../../model/error_model.dart';
 import '../../model/evaluation_from_models/evaluation_model_format1.dart';
 import '../../model/evaluation_from_models/evaluation_model_format2.dart';
 import '../../model/evaluation_from_models/get_evaluation_model/child_get_evaluation_data_model.dart';
 import '../../model/new_user_model/about_program_model/about_program_model.dart';
-import '../../providers/dashboard_provider.dart';
 import '../../repository/api_service.dart';
 import '../../repository/evaluation_form_repository/evanluation_form_repo.dart';
 import '../../repository/new_user_repository/about_program_repository.dart';
@@ -44,6 +44,7 @@ import '../../services/evaluation_fome_service/evaluation_form_service.dart';
 import '../../services/new_user_service/about_program_service.dart';
 import '../../utils/api_urls.dart';
 import '../../utils/app_config.dart';
+import '../../utils/navigation_helper.dart';
 import '../../widgets/button_widget.dart';
 import '../../widgets/constants.dart';
 import '../../widgets/video/normal_video.dart';
@@ -260,7 +261,7 @@ class _EvaluationUploadReportState extends State<EvaluationUploadReport> {
                   context,
                   MaterialPageRoute(
                     builder: (ctx) => const DashboardScreen(
-                      index: 2,
+                      index: 0
                     ),
                   ),
                 );
@@ -463,7 +464,7 @@ class _EvaluationUploadReportState extends State<EvaluationUploadReport> {
                           },
                           text: 'Done',
                           isLoading: showSubmitProgress,
-                          buttonWidth: 18.w,
+                          // buttonWidth: 18.w,
                         ),
 
                         // IntrinsicWidth(
@@ -573,7 +574,7 @@ class _EvaluationUploadReportState extends State<EvaluationUploadReport> {
                               },
                               text: 'Skip',
                               isLoading: showSubmitProgress,
-                              buttonWidth: 18.w,
+                              // buttonWidth: 18.w,
                             ),
                           ),
                           // Center(
@@ -1232,7 +1233,7 @@ class _EvaluationUploadReportState extends State<EvaluationUploadReport> {
                 },
                 text: 'SUBMIT',
                 isLoading: showSubmitProgress,
-                buttonWidth: 20.w,
+                // buttonWidth: 20.w,
               ),
               // IntrinsicWidth(
               //   child: (showSubmitProgress)
@@ -1425,9 +1426,10 @@ class _EvaluationUploadReportState extends State<EvaluationUploadReport> {
       ReportUploadModel result = res;
       _pref!.setString(AppConfig.EVAL_STATUS, "evaluation_done");
       // AppConfig().showSnackbar(context, result.message ?? '');
-      Get.offAll(const DashboardScreen(
-        index: 2,
-      ));
+      NavigationHelper.push(context, DashboardScreen(index: 0));
+      // Get.offAll(const DashboardScreen(
+      //   index: 0
+      // ));
       setState(() {
         showSubmitProgress = false;
       });

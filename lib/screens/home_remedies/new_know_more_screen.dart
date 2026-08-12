@@ -11,8 +11,11 @@ import 'package:gwc_customer_web/widgets/constants.dart';
 import 'package:gwc_customer_web/widgets/video/normal_video.dart';
 import 'package:gwc_customer_web/widgets/widgets.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
-import 'package:image_network/image_network.dart';
 import 'package:video_player/video_player.dart';
+
+import '../../widgets/app_bar_widgets/common_app_bar_widget.dart';
+import '../../widgets/iamge_picker_widget/thumbnail_view.dart';
+import 'hover_tab_item.dart';
 
 class NewKnowMoreScreen extends StatefulWidget {
   final String title;
@@ -22,11 +25,11 @@ class NewKnowMoreScreen extends StatefulWidget {
   final String whenToReachUs;
   const NewKnowMoreScreen(
       {Key? key,
-        required this.knowMore,
-        required this.healAtHome,
-        required this.healAnywhere,
-        required this.whenToReachUs,
-        required this.title})
+      required this.knowMore,
+      required this.healAtHome,
+      required this.healAnywhere,
+      required this.whenToReachUs,
+      required this.title})
       : super(key: key);
 
   @override
@@ -151,80 +154,89 @@ class _NewKnowMoreScreenState extends State<NewKnowMoreScreen> {
   Widget build(BuildContext context) {
     return DefaultTabController(
       length: 3,
-      child: SafeArea(
-        child: Scaffold(
-          body: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 3.w),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                SizedBox(height: 1.h),
-                buildAppBar(
-                      () {
-                    Navigator.pop(context);
-                  },
+      child: Scaffold(
+        backgroundColor: gBgColor,
+        appBar: CommonAppBarWidget(
+          showBack: true,
+          showTitleText: true,
+          title: widget.title,
+        ),
+        body: Padding(
+          padding: EdgeInsets.symmetric(horizontal: 3.w),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              SizedBox(height: 1.h),
+              buildTabs(),
+              SizedBox(height: 2.h),
+              // Center(
+              //   child: Container(
+              //     margin: EdgeInsets.symmetric(vertical: 2.h),
+              //     padding: EdgeInsets.symmetric(
+              //         vertical: 1.h, horizontal: 3.w),
+              //     decoration: BoxDecoration(
+              //       color: gsecondaryColor,
+              //       borderRadius: BorderRadius.circular(50),
+              //     ),
+              //     child: Text(
+              //       widget.title ?? '',
+              //       textAlign: TextAlign.center,
+              //       style: TextStyle(
+              //           fontFamily: eUser().mainHeadingFont,
+              //           color: eUser().buttonTextColor,
+              //           fontSize: eUser().mainHeadingFontSize),
+              //     ),
+              //   ),
+              // ),
+              Expanded(
+                child: IndexedStack(
+                  index: selectedTab,
+                  children: [
+                    buildKnowMoreDetails(),
+                    buildHealAtHomeDetails(),
+                    buildWhenToReachUsDetails(),
+                  ],
                 ),
-                SizedBox(height: 2.h),
-                TabBar(
-                  // padding: EdgeInsets.symmetric(horizontal: 3.w),
-                    labelColor: gBlackColor,
-                    unselectedLabelColor: gHintTextColor,
-                    isScrollable: true,
-                    indicatorColor: gsecondaryColor,
-                    labelPadding:
-                    EdgeInsets.only(right: 8.w, top: 1.h, bottom: 1.h),
-                    // indicatorPadding: EdgeInsets.only(right: 5.w),
-                    unselectedLabelStyle: TextStyle(
-                        fontFamily: kFontBook,
-                        color: gHintTextColor,
-                        fontSize: 12.dp),
-                    labelStyle: TextStyle(
-                        fontFamily: kFontMedium,
-                        color: gBlackColor,
-                        fontSize: 15.dp),
-                    tabs: const [
-                      Text('Know More'),
-                      Text("Heal At Home"),
-                      // Text('Heal Anywhere'),
-                      Text("When To Reach Us?"),
-                    ]),
-                Container(
-                  height: 1,
-                  color: Colors.grey.withOpacity(0.3),
-                ),
-                Center(
-                  child: Container(
-                    margin: EdgeInsets.symmetric(vertical: 2.h),
-                    padding: EdgeInsets.symmetric(
-                        vertical: 1.h, horizontal: 3.w),
-                    decoration: BoxDecoration(
-                      color: gsecondaryColor,
-                      borderRadius: BorderRadius.circular(50),
-                    ),
-                    child: Text(
-                      widget.title ?? '',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                          fontFamily: eUser().mainHeadingFont,
-                          color: eUser().buttonTextColor,
-                          fontSize: eUser().mainHeadingFontSize),
-                    ),
-                  ),
-                ),
-                Expanded(
-                  child: TabBarView(
-                      physics: const NeverScrollableScrollPhysics(),
-                      children: [
-                        buildKnowMoreDetails(),
-                        buildHealAtHomeDetails(),
-                        // buildHealAnywhereDetails(),
-                        buildWhenToReachUsDetails(),
-                      ]),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         ),
+      ),
+    );
+  }
+
+  int selectedTab = 0;
+
+  Widget buildTabs() {
+    final tabs = [
+      "Know More",
+      "Heal At Home",
+      "When To Reach Us?",
+    ];
+
+    return Container(
+      height: 5.5.h,
+      padding: EdgeInsets.all(0.6.w),
+      decoration: BoxDecoration(
+        color: gGreyColor.withOpacity(0.1),
+        borderRadius: BorderRadius.circular(8),
+      ),
+      child: Row(
+        children: List.generate(tabs.length, (index) {
+          final isSelected = selectedTab == index;
+
+          return Expanded(
+            child: HoverTabItem(
+              title: tabs[index],
+              isSelected: isSelected,
+              onTap: () {
+                setState(() {
+                  selectedTab = index;
+                });
+              },
+            ),
+          );
+        }),
       ),
     );
   }
@@ -238,7 +250,8 @@ class _NewKnowMoreScreenState extends State<NewKnowMoreScreen> {
       // addUrlToVideoPlayer(a);
     }
     print("KnowMore : ${widget.knowMore}");
-    return buildZoomImage(widget.knowMore);
+    return
+      buildZoomImage(widget.knowMore);
   }
 
   buildHealAtHomeDetails() {
@@ -258,7 +271,7 @@ class _NewKnowMoreScreenState extends State<NewKnowMoreScreen> {
     if (format == "mp4") {
       addUrlToVideoPlayerChewie(a);
     }
-    return  buildZoomImage(widget.healAnywhere);
+    return buildZoomImage(widget.healAnywhere);
   }
 
   buildWhenToReachUsDetails() {
@@ -268,7 +281,7 @@ class _NewKnowMoreScreenState extends State<NewKnowMoreScreen> {
     if (format == "mp4") {
       addUrlToVideoPlayerChewie(a);
     }
-    return  buildZoomImage(widget.whenToReachUs);
+    return buildZoomImage(widget.whenToReachUs);
   }
 
   buildZoomImage(String knowMore) {
@@ -281,52 +294,25 @@ class _NewKnowMoreScreenState extends State<NewKnowMoreScreen> {
           child: buildTestimonial(),
         ),
       );
-    }
-    else {
-      return Padding(
-        padding: EdgeInsets.only(bottom: 5.h,top: 1.h),
-        child: InteractiveViewer(
-          panEnabled: false, // Set it to false
-          boundaryMargin: const EdgeInsets.all(100),
-          minScale: 0.5,
-          maxScale: 2,
-          child: Center(
-            child:  ImageNetwork(
-              image: knowMore,
-              height: 100.h,
-              width: 100.w,
-              fitAndroidIos: BoxFit.contain,
-              fitWeb: BoxFitWeb.contain,
-              onLoading: const CircularProgressIndicator(
-                color: Colors.indigoAccent,
+    } else {
+
+      return Center(
+        child: SizedBox(
+          width: double.infinity,
+          height: double.infinity,
+          child: InteractiveViewer(
+            panEnabled: false,
+            boundaryMargin: const EdgeInsets.all(100),
+            minScale: 0.5,
+            maxScale: 2,
+            child: Center(
+              child: ThumbnailView(
+                context: context,
+                imageUrl: knowMore,
+                fit: BoxFit.contain,
               ),
-              onError: Image.asset(
-                  "assets/images/placeholder.png"),
-              onTap: () {
-                debugPrint("©gabriel_patrick_souza");
-              },
             ),
-            // FadeInImage(
-            //   placeholder: AssetImage("assets/images/placeholder.png"),
-            //   image: NetworkImage("${Uri.parse(knowMore)}"),
-            //   imageErrorBuilder: (_, __, ___) {
-            //     return Image.asset("assets/images/placeholder.png");
-            //   },
-            // ),
-            // child: FadeInImage.memoryNetwork(
-            //   placeholder: placeHolderImage!.buffer.asUint8List(),
-            //   image: "${Uri.parse(knowMore)}",
-            // ),
           ),
-          // Image.network(
-          //   "${Uri.parse(knowMore)}",
-          // ),
-          // child: Center(
-          //   child: PhotoView(
-          //     imageProvider:
-          //         CachedNetworkImageProvider("${Uri.parse(widget.knowMore)}"),
-          //   ),
-          // ),
         ),
       );
     }

@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
 import 'package:gwc_customer_web/widgets/constants.dart';
-import 'package:image_network/image_network.dart';
+
 import '../../../model/combined_meal_model/detox_nourish_model/detox_healing_common_model/child_meal_plan_details_model1.dart';
 import '../../../model/combined_meal_model/meal_slot_model.dart';
+import '../../../widgets/iamge_picker_widget/thumbnail_view.dart';
 import '../../../widgets/widgets.dart';
 
 class UserModels {
@@ -360,13 +361,15 @@ class _MealPlanRecipeDetailsState extends State<MealPlanRecipeDetails> {
         ? ((recipe as ChildMealPlanDetailsModel1).flavours != null &&
                 (recipe).flavours!.isNotEmpty)
             ? (recipe).flavours!.first.finalMealName ?? ''
-            : (((recipe).mealTypeName == "null" || (recipe).mealTypeName!.isEmpty)
+            : (((recipe).mealTypeName == "null" ||
+                    (recipe).mealTypeName!.isEmpty)
                 ? ((recipe).name ?? '')
                 : ((recipe).mealTypeName ?? ''))
         : ((recipe as MealSlot).flavours != null &&
                 (recipe).flavours!.isNotEmpty)
             ? (recipe).flavours!.first.finalMealName ?? ''
-            : (((recipe).mealTypeName == "null" || (recipe).mealTypeName!.isEmpty)
+            : (((recipe).mealTypeName == "null" ||
+                    (recipe).mealTypeName!.isEmpty)
                 ? ((recipe).name ?? '')
                 : ((recipe).mealTypeName ?? ''));
 
@@ -622,17 +625,7 @@ class _MealPlanRecipeDetailsState extends State<MealPlanRecipeDetails> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  selectedDetails,
-                  style: TextStyle(
-                    fontSize: 15.dp,
-                    fontFamily: kFontMedium,
-                    color: gBlackColor,
-                    height: 2,
-                  ),
-                ),
-                SizedBox(height: 1.h),
-                buildRightContent(),
+                Expanded(child: SingleChildScrollView(child: buildRightContent())), 
               ],
             ),
           ),
@@ -654,192 +647,382 @@ class _MealPlanRecipeDetailsState extends State<MealPlanRecipeDetails> {
     double screenHeight = MediaQuery.of(context).size.height;
 
     print("Thumbnail : $itemPhoto");
-    return Stack(
-      children: [
-        Positioned(
-          top: 0,
-          left: 0,
-          right: 0,
-          child: Container(
-            height: screenHeight * 0.35,
-            decoration: BoxDecoration(
-              color: gsecondaryColor.withOpacity(0.05),
-              borderRadius: const BorderRadius.only(
-                bottomLeft: Radius.circular(30),
-                bottomRight: Radius.circular(30),
-              ),
-            ),
-            child: Center(
-              child: ImageNetwork(
-                image: itemPhoto ?? '',
-                height: 200,
-                width: 180,
-                // height: screenHeight * 0.35,
-                // width: double.maxFinite,
-                duration: 1500,
-                onPointer: true,
-                debugPrint: false,
-                // fullScreen: false,
-                borderRadius: const BorderRadius.only(
-                  bottomLeft: Radius.circular(30),
-                  bottomRight: Radius.circular(30),
-                ),
-                fitAndroidIos: BoxFit.cover,
-                fitWeb: BoxFitWeb.contain,
-                onLoading: const CircularProgressIndicator(
-                  color: Colors.indigoAccent,
-                ),
-                onError: const Image(
-                  image: AssetImage(
-                    "assets/images/meal_placeholder.png",
-                  ),
-                  fit: BoxFit.contain,
-                ),
-                onTap: () {
-                  debugPrint("©gabriel_patrick_souza");
-                },
-              ),
-            ),
-          ),
-        ),
-        Positioned(
-          top: 1.5.h,
-          left: 1.5.w,
-          child: buildAppBar(() {
-            Navigator.pop(context);
-          }),
-        ),
-        Positioned(
-          top: 30.h,
-          left: 0.w,
-          right: 0.w,
-          child: Padding(
-            padding: EdgeInsets.symmetric(horizontal: 3.w),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+
+    return Scaffold(
+      backgroundColor: gWhiteColor,
+      body: Column(
+        children: [
+          /// HEADER
+          SizedBox(
+            height: 35.h,
+            child: Stack(
+              clipBehavior: Clip.none,
               children: [
-                Center(
-                  child: IntrinsicWidth(
-                    child: Container(
-                      padding:
-                          EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.h),
-                      decoration: BoxDecoration(
-                        color: gWhiteColor,
-                        boxShadow: [
-                          BoxShadow(
-                            color: kLineColor.withOpacity(0.5),
-                            offset: const Offset(2, 5),
-                            blurRadius: 5,
-                          )
-                        ],
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Text(
-                            itemName ?? '',
-                            style: TextStyle(
-                              color: gBlackColor,
-                              fontFamily: kFontBold,
-                              fontSize: 15.dp,
+                Container(
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: gsecondaryColor.withOpacity(.05),
+                    borderRadius: const BorderRadius.only(
+                      bottomLeft: Radius.circular(30),
+                      bottomRight: Radius.circular(30),
+                    ),
+                  ),
+                  child: Center(
+                    child: ThumbnailView(
+                      context: context,
+                      imageUrl: itemPhoto ?? '',
+                      height: 22.h,
+                      width: 45.w,
+                    ),
+                    // ImageNetwork(
+                    //   image: itemPhoto ?? '',
+                    //   height: 22.h,
+                    //   width: 45.w,
+                    //   duration: 1500,
+                    //   fitAndroidIos: BoxFit.cover,
+                    //   fitWeb: BoxFitWeb.contain,
+                    //   onLoading: const CircularProgressIndicator(),
+                    //   onError: const Image(
+                    //     image: AssetImage(
+                    //       "assets/images/meal_placeholder.png",
+                    //     ),
+                    //   ),
+                    // ),
+                  ),
+                ),
+
+                Positioned(
+                  top: 1.5.h,
+                  left: 1.5.w,
+                  child: buildAppBar(() {
+                    Navigator.pop(context);
+                  }),
+                ),
+
+                /// FLOATING CARD
+                Positioned(
+                  left: 8.w,
+                  right: 8.w,
+                  bottom: -4.h,
+                  child: Container(
+                    padding: EdgeInsets.symmetric(
+                      horizontal: 4.w,
+                      vertical: 1.5.h,
+                    ),
+                    decoration: BoxDecoration(
+                      color: gWhiteColor,
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(.08),
+                          blurRadius: 12,
+                          offset: const Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: Column(
+                      children: [
+                        Text(
+                          itemName ?? '',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            color: gBlackColor,
+                            fontFamily: kFontBold,
+                            fontSize: 16.dp,
+                          ),
+                        ),
+                        if (itemCookingTime != "0" &&
+                            itemCookingTime!.isNotEmpty)
+                          Padding(
+                            padding: EdgeInsets.only(top: 1.h),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Icon(
+                                  Icons.timer_outlined,
+                                  size: 18,
+                                  color: gHintTextColor,
+                                ),
+                                SizedBox(width: 1.w),
+                                Text(
+                                  itemCookingTime,
+                                  style: TextStyle(
+                                    color: gHintTextColor,
+                                    fontFamily: kFontBook,
+                                    fontSize: 13.dp,
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
-                          itemCookingTime == "0"
-                              ? const SizedBox()
-                              : SizedBox(height: 1.5.h),
-                          itemCookingTime == "0"
-                              // || itemCookingTime!.isEmpty
-                              ? const SizedBox()
-                              : Row(
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  crossAxisAlignment: CrossAxisAlignment.center,
-                                  children: [
-                                    Text(
-                                      "Cooking Time ",
-                                      style: TextStyle(
-                                        color: gHintTextColor,
-                                        height: 1.3,
-                                        fontFamily: kFontBook,
-                                        fontSize: 14.dp,
-                                      ),
-                                    ),
-                                    Icon(
-                                      Icons.timer_outlined,
-                                      color: gHintTextColor,
-                                      size: 2.5.h,
-                                    ),
-                                    SizedBox(width: 0.5.w),
-                                    Text(
-                                      " -  ${itemCookingTime ?? ''}",
-                                      style: TextStyle(
-                                        color: gHintTextColor,
-                                        height: 1.3,
-                                        fontFamily: kFontBook,
-                                        fontSize: 14.dp,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                        ],
-                      ),
+                      ],
                     ),
                   ),
                 ),
-                SizedBox(height: 2.h),
+              ],
+            ),
+          ),
+
+          SizedBox(height: 5.h),
+
+          /// CONTENT CARD
+          Expanded(
+            child: Column(
+              children: [
+                SizedBox(height: 1.h),
+
+                /// TABS
                 SizedBox(
-                  height: 48,
-                  child: ListView(
+                  height: 50,
+                  child: ListView.builder(
                     scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.symmetric(horizontal: 8),
-                    children: getDetailsList().map((item) {
+                    padding: EdgeInsets.symmetric(horizontal: 3.w),
+                    itemCount: getDetailsList().length,
+                    itemBuilder: (_, index) {
+                      final item = getDetailsList()[index];
                       final isSelected = selectedDetails == item.title;
-                      return GestureDetector(
+
+                      return InkWell(
                         onTap: () {
                           setState(() {
                             selectedDetails = item.title;
                           });
                         },
-                        child: Container(
-                          alignment: Alignment.center,
-                          margin: const EdgeInsets.symmetric(horizontal: 8),
-                          padding: const EdgeInsets.symmetric(
-                              horizontal: 16, vertical: 8),
+                        child: AnimatedContainer(
+                          duration: const Duration(milliseconds: 200),
+                          margin: EdgeInsets.only(right: 4.w),
+                          padding: EdgeInsets.symmetric(horizontal: 4.w),
                           decoration: BoxDecoration(
-                            border: isSelected
-                                ? const Border(
-                                    bottom: BorderSide(
-                                      color: gsecondaryColor,
-                                      width: 2,
-                                    ),
-                                  )
-                                : null,
+                            border: Border(
+                              bottom: BorderSide(
+                                color: isSelected
+                                    ? gsecondaryColor
+                                    : Colors.transparent,
+                                width: 3,
+                              ),
+                            ),
                           ),
+                          alignment: Alignment.center,
                           child: Text(
                             item.title,
                             style: TextStyle(
-                              fontSize: 14,
+                              fontSize: 13.dp,
                               fontFamily: isSelected ? kFontMedium : kFontBook,
-                              color: isSelected ? gBlackColor : gHintTextColor,
+                              color:
+                                  isSelected ? gsecondaryColor : gHintTextColor,
                             ),
                           ),
                         ),
                       );
-                    }).toList(),
+                    },
                   ),
                 ),
-                const Divider(height: 1),
-                Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: buildRightContent(),
+
+                Divider(
+                  height: 1,
+                  color: Colors.grey.shade300,
+                ),
+
+                /// SCROLLABLE CONTENT
+                Expanded(
+                  child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    padding: EdgeInsets.all(4.w),
+                    child: buildRightContent(),
+                  ),
                 ),
               ],
             ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
+    // return Stack(
+    //   children: [
+    //     Positioned(
+    //       top: 0,
+    //       left: 0,
+    //       right: 0,
+    //       child: Container(
+    //         height: screenHeight * 0.35,
+    //         decoration: BoxDecoration(
+    //           color: gsecondaryColor.withOpacity(0.05),
+    //           borderRadius: const BorderRadius.only(
+    //             bottomLeft: Radius.circular(30),
+    //             bottomRight: Radius.circular(30),
+    //           ),
+    //         ),
+    //         child: Center(
+    //           child: ImageNetwork(
+    //             image: itemPhoto ?? '',
+    //             height: 200,
+    //             width: 180,
+    //             // height: screenHeight * 0.35,
+    //             // width: double.maxFinite,
+    //             duration: 1500,
+    //             onPointer: true,
+    //             debugPrint: false,
+    //             // fullScreen: false,
+    //             borderRadius: const BorderRadius.only(
+    //               bottomLeft: Radius.circular(30),
+    //               bottomRight: Radius.circular(30),
+    //             ),
+    //             fitAndroidIos: BoxFit.cover,
+    //             fitWeb: BoxFitWeb.contain,
+    //             onLoading: const CircularProgressIndicator(
+    //               color: Colors.indigoAccent,
+    //             ),
+    //             onError: const Image(
+    //               image: AssetImage(
+    //                 "assets/images/meal_placeholder.png",
+    //               ),
+    //               fit: BoxFit.contain,
+    //             ),
+    //             onTap: () {
+    //               debugPrint("©gabriel_patrick_souza");
+    //             },
+    //           ),
+    //         ),
+    //       ),
+    //     ),
+    //     Positioned(
+    //       top: 1.5.h,
+    //       left: 1.5.w,
+    //       child: buildAppBar(() {
+    //         Navigator.pop(context);
+    //       }),
+    //     ),
+    //     Positioned(
+    //       top: 30.h,
+    //       left: 0.w,
+    //       right: 0.w,
+    //       child: Padding(
+    //         padding: EdgeInsets.symmetric(horizontal: 3.w),
+    //         child: Column(
+    //           crossAxisAlignment: CrossAxisAlignment.start,
+    //           children: [
+    //             Center(
+    //               child: IntrinsicWidth(
+    //                 child: Container(
+    //                   padding:
+    //                       EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.h),
+    //                   decoration: BoxDecoration(
+    //                     color: gWhiteColor,
+    //                     boxShadow: [
+    //                       BoxShadow(
+    //                         color: kLineColor.withOpacity(0.5),
+    //                         offset: const Offset(2, 5),
+    //                         blurRadius: 5,
+    //                       )
+    //                     ],
+    //                     borderRadius: BorderRadius.circular(10),
+    //                   ),
+    //                   child: Column(
+    //                     mainAxisAlignment: MainAxisAlignment.center,
+    //                     crossAxisAlignment: CrossAxisAlignment.center,
+    //                     children: [
+    //                       Text(
+    //                         itemName ?? '',
+    //                         style: TextStyle(
+    //                           color: gBlackColor,
+    //                           fontFamily: kFontBold,
+    //                           fontSize: 15.dp,
+    //                         ),
+    //                       ),
+    //                       itemCookingTime == "0"
+    //                           ? const SizedBox()
+    //                           : SizedBox(height: 1.5.h),
+    //                       itemCookingTime == "0"
+    //                           // || itemCookingTime!.isEmpty
+    //                           ? const SizedBox()
+    //                           : Row(
+    //                               mainAxisAlignment: MainAxisAlignment.center,
+    //                               crossAxisAlignment: CrossAxisAlignment.center,
+    //                               children: [
+    //                                 Text(
+    //                                   "Cooking Time ",
+    //                                   style: TextStyle(
+    //                                     color: gHintTextColor,
+    //                                     height: 1.3,
+    //                                     fontFamily: kFontBook,
+    //                                     fontSize: 14.dp,
+    //                                   ),
+    //                                 ),
+    //                                 Icon(
+    //                                   Icons.timer_outlined,
+    //                                   color: gHintTextColor,
+    //                                   size: 2.5.h,
+    //                                 ),
+    //                                 SizedBox(width: 0.5.w),
+    //                                 Text(
+    //                                   " -  ${itemCookingTime ?? ''}",
+    //                                   style: TextStyle(
+    //                                     color: gHintTextColor,
+    //                                     height: 1.3,
+    //                                     fontFamily: kFontBook,
+    //                                     fontSize: 14.dp,
+    //                                   ),
+    //                                 ),
+    //                               ],
+    //                             ),
+    //                     ],
+    //                   ),
+    //                 ),
+    //               ),
+    //             ),
+    //             SizedBox(height: 2.h),
+    //             SizedBox(
+    //               height: 48,
+    //               child: ListView(
+    //                 scrollDirection: Axis.horizontal,
+    //                 padding: const EdgeInsets.symmetric(horizontal: 8),
+    //                 children: getDetailsList().map((item) {
+    //                   final isSelected = selectedDetails == item.title;
+    //                   return GestureDetector(
+    //                     onTap: () {
+    //                       setState(() {
+    //                         selectedDetails = item.title;
+    //                       });
+    //                     },
+    //                     child: Container(
+    //                       alignment: Alignment.center,
+    //                       margin: const EdgeInsets.symmetric(horizontal: 8),
+    //                       padding: const EdgeInsets.symmetric(
+    //                           horizontal: 16, vertical: 8),
+    //                       decoration: BoxDecoration(
+    //                         border: isSelected
+    //                             ? const Border(
+    //                                 bottom: BorderSide(
+    //                                   color: gsecondaryColor,
+    //                                   width: 2,
+    //                                 ),
+    //                               )
+    //                             : null,
+    //                       ),
+    //                       child: Text(
+    //                         item.title,
+    //                         style: TextStyle(
+    //                           fontSize: 14,
+    //                           fontFamily: isSelected ? kFontMedium : kFontBook,
+    //                           color: isSelected ? gBlackColor : gHintTextColor,
+    //                         ),
+    //                       ),
+    //                     ),
+    //                   );
+    //                 }).toList(),
+    //               ),
+    //             ),
+    //             const Divider(height: 1),
+    //             Padding(
+    //               padding: const EdgeInsets.all(16.0),
+    //               child: buildRightContent(),
+    //             ),
+    //           ],
+    //         ),
+    //       ),
+    //     ),
+    //   ],
+    // );
   }
 
   bool isValidText(String? text) {
@@ -954,6 +1137,7 @@ class _MealPlanRecipeDetailsState extends State<MealPlanRecipeDetails> {
       children: [
         // Divider(color: kLineColor.withOpacity(0.3), height: 2.h),
         sectionTitle("Variations"),
+        SizedBox(height: 2.h),
         ...variation
             .map((e) => profileTile(
                 e.variationTitle ?? '', e.variationDescription ?? ''))

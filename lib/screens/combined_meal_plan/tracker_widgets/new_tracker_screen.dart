@@ -8,13 +8,11 @@ import 'package:gwc_customer_web/widgets/constants.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
+
+import '../../../controllers/providers/meal_plan_providers.dart';
 import '../../../model/combined_meal_model/meal_plan_tracker_modl/send_meal_plan_tracker_model.dart';
 import '../../../model/error_model.dart';
 import '../../../model/program_model/proceed_model/get_proceed_model.dart';
-import '../../../providers/meal_plan_providers.dart';
-import '../../../repository/api_service.dart';
-import '../../../repository/program_repository/program_repository.dart';
-import '../../../services/program_service/program_service.dart';
 import '../../../utils/app_config.dart';
 import '../../../widgets/button_widget.dart';
 import '../../../widgets/widgets.dart';
@@ -56,8 +54,12 @@ class _NewTrackerScreenState extends State<NewTrackerScreen> {
   @override
   void initState() {
     super.initState();
-    Future.microtask(() {
-      Provider.of<MealPlanProvider>(context, listen: false).getQAList();
+
+    final provider = Provider.of<MealPlanProvider>(context, listen: false);
+
+    Future.microtask(() async {
+      await provider.getQAList();
+      await provider.loadFormData();
     });
   }
 
@@ -80,30 +82,33 @@ class _NewTrackerScreenState extends State<NewTrackerScreen> {
 
     return Scaffold(
       backgroundColor: gWhiteColor,
-      body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(horizontal: 2.w),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              SizedBox(height: 1.h),
-              buildAppBar(() => Navigator.pop(context)),
-              VideoCardWidget(videoUrl: widget.trackerVideoLink ?? ''),
-              Expanded(
-                child: mealProvider.isGetChiefQALoading
-                    ? Center(child: buildCircularIndicator())
-                    : PageView.builder(
-                  padEnds: false,
-                  itemCount: currentQuestionList.length,
-                  physics: const NeverScrollableScrollPhysics(),
-                  controller: _pageController,
-                  onPageChanged: (page) => setState(() {
-                    mealProvider.currentIndex = page;
-                  }),
-                  itemBuilder: (_, index) => currentQuestionList[index],
+      body: GestureDetector(
+        onTap: () => FocusScope.of(context).unfocus(),
+        child: SafeArea(
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: 2.w),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                SizedBox(height: 1.h),
+                buildAppBar(() => Navigator.pop(context)),
+                VideoCardWidget(videoUrl: widget.trackerVideoLink ?? ''),
+                Expanded(
+                  child: mealProvider.isLoading(MealLoading.getQA)
+                      ? Center(child: buildCircularIndicator())
+                      : PageView.builder(
+                    padEnds: false,
+                    itemCount: currentQuestionList.length,
+                    physics: const NeverScrollableScrollPhysics(),
+                    controller: _pageController,
+                    onPageChanged: (page) => setState(() {
+                      mealProvider.currentIndex = page;
+                    }),
+                    itemBuilder: (_, index) => currentQuestionList[index],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -151,7 +156,20 @@ class _NewTrackerScreenState extends State<NewTrackerScreen> {
     return questionList;
   }
 
+  void goToPreviousPage() {
+    if (_pageController.page != null && _pageController.page! > 0) {
+      _pageController.previousPage(
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.linear,
+      );
+    }
+  }
+
   buildMainPage({Widget? child, String? btnTitle, VoidCallback? func}) {
+    final bool isKeyboardOpen = MediaQuery.of(context).viewInsets.bottom > 0;
+
+    final provider = Provider.of<MealPlanProvider>(context, listen: false);
+
     return Stack(
       children: [
         SingleChildScrollView(
@@ -162,23 +180,37 @@ class _NewTrackerScreenState extends State<NewTrackerScreen> {
             ),
           ),
         ),
-        Positioned(
-          right: 0,
-          bottom: 0,
-          child: Align(
-            alignment: Alignment.bottomRight,
+
+        if (!isKeyboardOpen)
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
             child: Padding(
-              padding: EdgeInsets.only(bottom: 2.h, right: 3.w),
-              child: ButtonWidget(
-                onPressed: func ?? () {},
-                text: btnTitle ?? '',
-                isLoading: false,
-                buttonWidth:
-                    MediaQuery.of(context).size.shortestSide < 600 ? 20.w : 8.w,
+              padding: EdgeInsets.only(bottom: 2.h, left: 3.w, right: 3.w),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  /// 🔙 PREVIOUS BUTTON (hide on first page)
+                  if (provider.currentIndex > 0)
+                    ButtonWidget(
+                      onPressed: goToPreviousPage,
+                      text: "Prev",
+                      isLoading: false,
+                    )
+                  else
+                    const SizedBox(), // empty space
+
+                  /// ➡ NEXT BUTTON
+                  ButtonWidget(
+                    onPressed: func ?? () {},
+                    text: btnTitle ?? '',
+                    isLoading: false,
+                  ),
+                ],
               ),
             ),
           ),
-        ),
       ],
     );
   }
@@ -597,7 +629,7 @@ class _NewTrackerScreenState extends State<NewTrackerScreen> {
                       alignment: Alignment.bottomCenter,
                       child: ButtonWidget(
                         text: "Submit",
-                        onPressed: showProgress
+                        onPressed: provider.isLoading(MealLoading.submitTracker)
                             ? () {}
                             : () {
                                 // if (imagePath == null) {
@@ -615,11 +647,11 @@ class _NewTrackerScreenState extends State<NewTrackerScreen> {
                                   setstate,
                                 );
                               },
-                        isLoading: showProgress,
-                        buttonWidth:
-                            MediaQuery.of(context).size.shortestSide < 600
-                                ? 20.w
-                                : 8.w,
+                        isLoading: provider.isLoading(MealLoading.submitTracker),
+                        // buttonWidth:
+                        //     MediaQuery.of(context).size.shortestSide < 600
+                        //         ? 20.w
+                        //         : 8.w,
                         radius: 10,
                       ),
                     ),
@@ -1510,34 +1542,33 @@ class _NewTrackerScreenState extends State<NewTrackerScreen> {
   bool showProgress = false;
 
   void proceed(SubmitMealPlanTrackerModel model, setstate) async {
-    setstate(() => showProgress = true);
+    final provider = Provider.of<MealPlanProvider>(context, listen: false);
 
-    final result = await ProgramService(repository: repository)
-        .submitMealPlanTrackerService(model, croppedImage!);
+    if (croppedImage == null) {
+      AppConfig().showSnackbar(context, "Please choose image", isError: true);
+      return;
+    }
+
+    final result =
+    await provider.submitMealPlanTrackerApi(model, croppedImage!);
 
     if (result is GetProceedModel) {
-      setstate(() => showProgress = false);
       final nextScreen = {
-        "1": const DashboardScreen(index: 2),
+        "1": const DashboardScreen(index: 0),
         "2": const CombinedPrepMealTransScreen(stage: 1),
         "3": const CombinedPrepMealTransScreen(stage: 2),
         "4": const CombinedPrepMealTransScreen(stage: 3),
       }[widget.phases]!;
 
       Navigator.pushAndRemoveUntil(
-          context,
-          MaterialPageRoute(builder: (_) => nextScreen),
-          (route) => route.isFirst);
+        context,
+        MaterialPageRoute(builder: (_) => nextScreen),
+            (route) => route.isFirst,
+      );
     } else {
-      setstate(() => showProgress = false);
       final error = result as ErrorModel;
       AppConfig().showSnackbar(context, error.message ?? '', isError: true);
     }
   }
 
-  final ProgramRepository repository = ProgramRepository(
-    apiClient: ApiClient(
-      httpClient: http.Client(),
-    ),
-  );
 }

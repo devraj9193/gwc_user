@@ -9,7 +9,6 @@ var shoppingListApiUrl = "${AppConfig().BASE_URL}/api/getData/get_shopping_list"
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
-import 'package:image_network/image_network.dart';
 import '../../model/ship_track_model/shopping_model/child_get_shopping_model.dart';
 import '../../model/ship_track_model/shopping_model/get_shopping_model.dart';
 import '../../repository/api_service.dart';
@@ -19,6 +18,7 @@ import '../../utils/app_config.dart';
 import '../../widgets/constants.dart';
 import 'package:http/http.dart' as http;
 
+import '../../widgets/iamge_picker_widget/thumbnail_view.dart';
 import '../../widgets/widgets.dart';
 
 class ShoppingListScreen extends StatefulWidget {
@@ -243,28 +243,11 @@ class _ShoppingListScreenState extends State<ShoppingListScreen>
                     children: [
                       Padding(
                         padding: EdgeInsets.symmetric(vertical: 1.h),
-                        child: ImageNetwork(
-                          image: shoppingItem[index].thumbnail.toString(),
+                        child: ThumbnailView(
+                          context: context,
+                          imageUrl:shoppingItem[index].thumbnail.toString(),
                           height: 100,
                           width: 100,
-                          duration: 1500,
-                          curve: Curves.easeIn,
-                          onPointer: true,
-                          debugPrint: false,
-                          // fullScreen: false,
-                          fitAndroidIos: BoxFit.cover,
-                          fitWeb: BoxFitWeb.contain,
-                          borderRadius: BorderRadius.circular(10),
-                          onLoading: const CircularProgressIndicator(
-                            color: Colors.indigoAccent,
-                          ),
-                          onError: const Icon(
-                            Icons.error,
-                            color: Colors.red,
-                          ),
-                          onTap: () {
-                            debugPrint("©gabriel_patrick_souza");
-                          },
                         ),
                       ),
                       SizedBox(height: 1.5.h),

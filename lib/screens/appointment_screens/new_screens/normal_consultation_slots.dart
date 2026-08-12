@@ -206,7 +206,7 @@ class _NormalConsultationSlotsState extends State<NormalConsultationSlots> {
                                             },
                                             isLoading: false,
                                             radius: 8,
-                                            buttonWidth: responsive.isMobile ? 10.w : 6.w,
+                                            // buttonWidth: responsive.isMobile ? 10.w : 6.w,
                                           ),
                                         ],
                                       ),
@@ -309,7 +309,7 @@ class _NormalConsultationSlotsState extends State<NormalConsultationSlots> {
                         },
                   text: 'BOOK',
                   isLoading: showBookingProgress,
-                  buttonWidth: 20.w,
+                  // buttonWidth: 20.w,
                 ),
               ),
             ),
@@ -456,7 +456,7 @@ class _NormalConsultationSlotsState extends State<NormalConsultationSlots> {
       Navigator.of(context)
           .pushAndRemoveUntil(
               MaterialPageRoute(
-                builder: (context) => const DashboardScreen(index: 2),
+                builder: (context) => const DashboardScreen(index: 0),
               ),
               (route) => route.isFirst)
           .then((value) {

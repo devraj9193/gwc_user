@@ -166,7 +166,7 @@ class _ExistingUserState extends State<ExistingUser> {
                           Center(
                             child: ButtonWidget(
                               text: 'GET OTP',
-                              buttonWidth: 25.w,
+                              // buttonWidth: 25.w,
                               isLoading: authProvider.isLoading(LoadingType.getOtp),
                               onPressed: authProvider.isLoading(LoadingType.getOtp)
                                   ? (){}
@@ -382,7 +382,7 @@ class OtpBottomSheet extends StatelessWidget {
                             Center(
                               child: ButtonWidget(
                                 text: 'LOGIN',
-                                buttonWidth: 18.w,
+                                // buttonWidth: 18.w,
                                 onPressed: authProvider.isLoading(LoadingType.login)
                                     ? () {}
                                     : () async {

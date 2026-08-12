@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:gwc_customer_web/model/faq_model/faq_list_model.dart';
-import 'package:gwc_customer_web/widgets/widgets.dart';
-import 'package:flutter_sizer/flutter_sizer.dart'; // import 'package:flutter_vlc_player/flutter_vlc_player.dart';
+import 'package:flutter_sizer/flutter_sizer.dart';
 import 'package:intl/intl.dart';
 import '../../../widgets/constants.dart';
 import '../../../widgets/video/normal_video.dart';
@@ -25,7 +24,6 @@ class _FaqAnswerScreenState extends State<FaqAnswerScreen> {
   FaqList? _faqList;
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
     _faqList = widget.faqList;
 
@@ -61,45 +59,82 @@ class _FaqAnswerScreenState extends State<FaqAnswerScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-        child: Scaffold(
-      body: Container(
-        // width: 60.w,
-        // height: 60.w,
-        foregroundDecoration: const BoxDecoration(
-          image: DecorationImage(
-            alignment: Alignment.topLeft,
-            fit: BoxFit.scaleDown,
-            // width: 60.w,
-            // height: 60.w,
-            // scale: 5.5,
-            image: AssetImage(
-              'assets/images/Ellipse 2.png',
-            ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        /// DIVIDER
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: 4.w),
+          child: Divider(
+            color: Colors.grey.withOpacity(0.2),
+            thickness: 1,
+            height: 1,
           ),
         ),
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-              child: buildAppBar(() {
-                Navigator.pop(context);
-              }),
-            ),
-            Expanded(
-              child: Container(width: MediaQuery.of(context).size.shortestSide > 600 ? 50.w : double.maxFinite,
-                padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 15),
-                child: (widget.faqList.type == 'text')
-                    ? textWidget()
-                    : (widget.faqList.type == 'video')
-                        ? videoWidget()
-                        : imageWidget(),
-              ),
-            )
-          ],
+
+        SizedBox(height: 1.5.h),
+
+        /// ANSWER
+        Padding(
+          padding: EdgeInsets.only(left: 4.w, right: 4.w, bottom: 2.h),
+          child: (widget.faqList.type == 'text')
+              ? Text(
+                  Bidi.stripHtmlIfNeeded(_faqList!.answer!),
+                  style: TextStyle(
+                    color: gHintTextColor,
+                    fontFamily: fontMedium,
+                    fontSize: fontSize13,
+                    height: 1.7,
+                  ),
+                )
+              : (widget.faqList.type == 'video')
+                  ? videoWidget()
+                  : imageWidget(),
         ),
-      ),
-    ));
+      ],
+    );
+    // return SafeArea(
+    //     child: Scaffold(
+    //   body: Container(
+    //     // width: 60.w,
+    //     // height: 60.w,
+    //     foregroundDecoration: const BoxDecoration(
+    //       image: DecorationImage(
+    //         alignment: Alignment.topLeft,
+    //         fit: BoxFit.scaleDown,
+    //         // width: 60.w,
+    //         // height: 60.w,
+    //         // scale: 5.5,
+    //         image: AssetImage(
+    //           'assets/images/Ellipse 2.png',
+    //         ),
+    //       ),
+    //     ),
+    //     child: Column(
+    //       children: [
+    //         Padding(
+    //           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+    //           child: buildAppBar(() {
+    //             Navigator.pop(context);
+    //           }),
+    //         ),
+    //         Expanded(
+    //           child: Container(
+    //             width: MediaQuery.of(context).size.shortestSide > 600
+    //                 ? 50.w
+    //                 : double.maxFinite,
+    //             padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 15),
+    //             child: (widget.faqList.type == 'text')
+    //                 ? textWidget()
+    //                 : (widget.faqList.type == 'video')
+    //                     ? videoWidget()
+    //                     : imageWidget(),
+    //           ),
+    //         )
+    //       ],
+    //     ),
+    //   ),
+    // ));
   }
 
   textWidget() {
@@ -113,7 +148,7 @@ class _FaqAnswerScreenState extends State<FaqAnswerScreen> {
         ),
         SizedBox(height: 2.h),
         Text(
-          Bidi.stripHtmlIfNeeded(_faqList!.answer!) ?? '',
+          Bidi.stripHtmlIfNeeded(_faqList!.answer!),
           style:
               TextStyle(height: 1.5, fontFamily: kFontMedium, fontSize: 15.dp),
         ),

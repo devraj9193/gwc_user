@@ -1,68 +1,21 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:convex_bottom_bar/convex_bottom_bar.dart';
-import 'package:gwc_customer_web/screens/medical_program_feedback_screen/card_selection.dart';
-import 'package:gwc_customer_web/screens/previous_program/previous_program.dart';
-import 'package:gwc_customer_web/screens/profile_screens/settings_screen.dart';
-import 'package:gwc_customer_web/screens/program_plans/program_start_screen.dart';
-import 'package:gwc_customer_web/screens/scratch_card/scratch_card_screen.dart';
-import 'package:gwc_customer_web/screens/testimonial_list_screen/testimonial_new_screen.dart';
-import 'package:gwc_customer_web/screens/uvdesk/ticket_details_screen.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
-import 'package:gwc_customer_web/widgets/pdf_view.dart';
-import '../example.dart';
-import '../model/combined_meal_model/meal_plan_tracker_modl/send_meal_plan_tracker_model.dart';
-import '../model/error_model.dart';
-import '../model/uvdesk_model/new_ticket_details_model.dart';
-import '../repository/api_service.dart';
-import '../repository/uvdesk_repository/uvdesk_repo.dart';
-import '../services/uvdesk_service/uv_desk_service.dart';
+
+import '../new_screens/mpg_forms/medical_feedback.dart';
 import '../utils/app_config.dart';
+import '../utils/responsive_helper.dart';
 import '../widgets/constants.dart';
-import 'appointment_screens/consultation_screens/check_user_report_screen.dart';
-import 'appointment_screens/consultation_screens/upload_files.dart';
-import 'appointment_screens/doctor_calender_time_screen.dart';
-import 'appointment_screens/new_screens/new_appointment_screen.dart';
+import 'appointment_screens/consultation_screens/medical_report_screen.dart';
 import 'combined_meal_plan/combined_meal_screen.dart';
-import 'combined_meal_plan/meal_plan_portrait_video.dart';
-import 'combined_meal_plan/present_time_meals/present_time_meal.dart';
-import 'combined_meal_plan/tracker_widgets/chief_question_page.dart';
-import 'combined_meal_plan/tracker_widgets/new-day_tracker.dart';
-import 'combined_meal_plan/tracker_widgets/new_tracker_screen.dart';
-import 'combined_meal_plan/tracker_widgets/phases_tracker.dart';
-import 'cook_kit_shipping_screens/meal_plan_completed_stage_screen.dart';
+import 'combined_meal_plan/day_tracker.dart';
 import 'cook_kit_shipping_screens/new_shipment_approved_screen.dart';
 import 'cook_kit_shipping_screens/new_shopping_list_screen.dart';
-import 'cook_kit_shipping_screens/shopping_list_screen.dart';
-import 'cook_kit_shipping_screens/web_screens/tracking_web_screens.dart';
-import 'eval_screens/eval_start_screen.dart';
-import 'evalution_form/evaluation_form_page1.dart';
-import 'evalution_form/evaluation_form_page2.dart';
-import 'evalution_form/evaluation_form_screen.dart';
-import 'evalution_form/evaluation_upload_report.dart';
-import 'evalution_form/web_eval_screens/web_eval_screen.dart';
-import 'feed_screens/feeds_list.dart';
-import 'feed_screens/web_feed_screen.dart';
-import 'follow_up_Call_screens/follow_up_call_date_screen.dart';
-import '../sample.dart';
-import 'follow_up_Call_screens/web_follow_up_call.dart';
 import 'gut_list_screens/new_list_stages_screen.dart';
-import 'gwc_products/gwc_product_screen.dart';
-import 'home_screens/gut_health_tracker_screens/gut_health_tracker.dart';
-import 'home_screens/home_screen.dart';
-import 'home_screens/level_status.dart';
-import 'package:http/http.dart' as http;
-import 'package:badges/badges.dart' as badges;
-import 'meal_plan/meal_plan_screen.dart';
-import 'medical_program_feedback_screen/medical_feedback_form.dart';
-import 'medical_program_feedback_screen/post_gut_type_diagnosis.dart';
-import 'medical_program_feedback_screen/program_feedback_form.dart';
-import 'medical_program_feedback_screen/web_feedback_forms_screen.dart';
-import 'new_profile_screens/feedback_screen/feedback_screen.dart';
-import 'new_profile_screens/gut_reset_reflection_screens/gut_reset_reflection_screen.dart';
+import 'medical_program_feedback_screen/card_selection.dart';
 import 'new_profile_screens/new_profile_screen.dart';
 import 'new_profile_screens/web_screens/profile_web_screen.dart';
-import 'new_home_screens/new_home_screens.dart';
 
 class DashboardScreen extends StatefulWidget {
   final int index;
@@ -76,9 +29,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
   final GlobalKey<ConvexAppBarState> _appBarKey =
       GlobalKey<ConvexAppBarState>();
 
-  int _bottomNavIndex = 2;
+  int _bottomNavIndex = 0;
 
-  final int savePrevIndex = 2;
+  final int savePrevIndex = 0;
 
   /// this param is used to show FAB
   /// when this false than we r not showing FAB
@@ -88,72 +41,69 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   void initState() {
     super.initState();
-    // getThreadsList();
-    setState(() {
-      _bottomNavIndex = widget.index;
-    });
-  }
-
-  late final UvDeskService _uvDeskService =
-      UvDeskService(uvDeskRepo: repository);
-
-  NewTicketDetailsModel? threadsListModel;
-
-  getThreadsList() async {
-    final result = await _uvDeskService.getTicketDetailsByIdService(
-        _pref.getString(AppConfig.User_ticket_id) ?? '');
-    print("result: $result");
-
-    if (result.runtimeType == NewTicketDetailsModel) {
-      print("Threads List");
-      NewTicketDetailsModel model = result as NewTicketDetailsModel;
-      threadsListModel = model;
-      setState(() {
-        _pref.setBool("isReplied", model.response.ticket!.isReplied!);
-        // isReplied = model.ticket!.isReplied!;
-        print("isReplied api : ${model.response.ticket!.isReplied!}");
-        print("isReplied : ${_pref.getBool("isReplied")!}");
-        isReplied = _pref.getBool("isReplied") ?? false;
-      });
-    } else {
-      ErrorModel model = result as ErrorModel;
-      print("error: ${model.message}");
-    }
-    print(result);
+    _bottomNavIndex = kDebugMode ? 0 : widget.index;
   }
 
   pageCaller(int index) {
+    final responsive = ResponsiveHelper(context);
+
     switch (index) {
       case 0:
         {
-          return kDebugMode
-              ? const NewAppointmentScreen()
-              : const LevelStatus();
-        }
-      case 1:
-        {
-          return kDebugMode ? const PdfViewScreen() : const WebFeedScreen();
-        }
-      case 2:
-        {
           return const NewDsPage();
         }
-      case 3:
+      // case 1:
+      //   {
+      //     return const WebFeedScreen();
+      //   }
+      //
+      // case 2:
+      //   {
+      //     return kDebugMode ? const PdfViewScreen(): const TestimonialNewScreen();
+      //   }
+      case 1:
         {
-          return kDebugMode
-              ? const CombinedPrepMealTransScreen(stage: 4,)
-              : const TestimonialNewScreen();
-        }
-      case 4:
-        {
-          return MediaQuery.of(context).size.shortestSide > 600
+          return responsive.isDesktop
               ? const ProfileWebScreen()
-              : NewProfileScreen(
-                  showBadge: isReplied,
-                );
+              : NewProfileScreen(showBadge: isReplied);
         }
+      default:
+        return const NewDsPage();
     }
   }
+
+  // pageCaller(int index) {
+  //   switch (index) {
+  //     case 0:
+  //       {
+  //         return kDebugMode
+  //             ? const CombinedPrepMealTransScreen(stage: 1)
+  //             : const LevelStatus();
+  //       }
+  //     case 1:
+  //       {
+  //         return kDebugMode ? const PdfViewScreen() : const WebFeedScreen();
+  //       }
+  //     case 2:
+  //       {
+  //         return const NewDsPage();
+  //       }
+  //     case 3:
+  //       {
+  //         return kDebugMode
+  //             ? const CombinedPrepMealTransScreen(stage: 4,)
+  //             : const TestimonialNewScreen();
+  //       }
+  //     case 4:
+  //       {
+  //         return MediaQuery.of(context).size.shortestSide > 600
+  //             ? const ProfileWebScreen()
+  //             : NewProfileScreen(
+  //                 showBadge: isReplied,
+  //               );
+  //       }
+  //   }
+  // }
 
   bool showProgress = false;
   final _pref = AppConfig().preferences!;
@@ -358,28 +308,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
           // curveSize: 500,
           height: 9.h,
           items: [
+            // TabItem(
+            //   icon: _bottomNavIndex == 0
+            //       ? Image.asset(
+            //           "assets/images/Group 3241.png",
+            //           color: gsecondaryColor,
+            //         )
+            //       : Image.asset(
+            //           "assets/images/Group 3844.png",
+            //         ),
+            // ),
             TabItem(
               icon: _bottomNavIndex == 0
-                  ? Image.asset(
-                      "assets/images/Group 3241.png",
-                      color: gsecondaryColor,
-                    )
-                  : Image.asset(
-                      "assets/images/Group 3844.png",
-                    ),
-            ),
-            TabItem(
-              icon: _bottomNavIndex == 1
-                  ? Image.asset(
-                      "assets/images/Group 3240.png",
-                      color: gsecondaryColor,
-                    )
-                  : Image.asset(
-                      "assets/images/Group 3846.png",
-                    ),
-            ),
-            TabItem(
-              icon: _bottomNavIndex == 2
                   ? Image.asset(
                       "assets/images/Group 3331.png",
                       color: gsecondaryColor,
@@ -388,18 +328,29 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       "assets/images/Group 3848.png",
                     ),
             ),
+            // TabItem(
+            //   icon: _bottomNavIndex == 1
+            //       ? Image.asset(
+            //           "assets/images/Group 3240.png",
+            //           color: gsecondaryColor,
+            //         )
+            //       : Image.asset(
+            //           "assets/images/Group 3846.png",
+            //         ),
+            // ),
+            //
+            // TabItem(
+            //   icon: _bottomNavIndex == 2
+            //       ? Image.asset(
+            //           "assets/images/Path 14368.png",
+            //           color: gsecondaryColor,
+            //         )
+            //       : Image.asset(
+            //           "assets/images/Group 3847.png",
+            //         ),
+            // ),
             TabItem(
-              icon: _bottomNavIndex == 3
-                  ? Image.asset(
-                      "assets/images/Path 14368.png",
-                      color: gsecondaryColor,
-                    )
-                  : Image.asset(
-                      "assets/images/Group 3847.png",
-                    ),
-            ),
-            TabItem(
-              icon: _bottomNavIndex == 4
+              icon: _bottomNavIndex == 1
                   ? Image.asset(
                       "assets/images/Group 3239.png",
                       color: gsecondaryColor,
@@ -421,7 +372,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
     print("chatSuccessId: $chatSuccessId");
     setState(() {
       _bottomNavIndex = index;
-      if (_bottomNavIndex == 4 || chatSuccessId == "") {
+      if (_bottomNavIndex == 2 || chatSuccessId == "") {
         showFab = false;
       } else {
         showFab = true;
@@ -435,14 +386,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
     print('back pressed');
     print("_bottomNavIndex: $_bottomNavIndex");
     setState(() {
-      if (_bottomNavIndex != 2) {
+      if (_bottomNavIndex != 0) {
         if (_bottomNavIndex > savePrevIndex ||
             _bottomNavIndex < savePrevIndex) {
           _bottomNavIndex = savePrevIndex;
           _appBarKey.currentState!.animateTo(_bottomNavIndex);
           setState(() {});
         } else {
-          _bottomNavIndex = 2;
+          _bottomNavIndex = 0;
           _appBarKey.currentState!.animateTo(_bottomNavIndex);
           setState(() {});
         }
@@ -457,10 +408,4 @@ class _DashboardScreenState extends State<DashboardScreen> {
     });
     return Future.value(false);
   }
-
-  final UvDeskRepo repository = UvDeskRepo(
-    apiClient: ApiClient(
-      httpClient: http.Client(),
-    ),
-  );
 }

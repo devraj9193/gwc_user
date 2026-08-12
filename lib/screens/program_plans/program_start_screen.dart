@@ -204,7 +204,7 @@ class _ProgramPlanScreenState extends State<ProgramPlanScreen> {
       },
       text: 'View',
       isLoading: false,
-      buttonWidth: 25.w,
+      // buttonWidth: 25.w,
     );
     // return IntrinsicWidth(
     //   child: GestureDetector(
@@ -332,7 +332,8 @@ class _ProgramPlanScreenState extends State<ProgramPlanScreen> {
           // }
         },
         text: 'Start',
-        isLoading: false,buttonWidth: 25.w,
+        isLoading: false,
+      // buttonWidth: 25.w,
     );
     // return IntrinsicWidth(
     //   child: GestureDetector(
@@ -1103,30 +1104,7 @@ class _ProgramPlanScreenState extends State<ProgramPlanScreen> {
             ),
           ),
           SizedBox(height: 2.5.h),
-          Center(
-            child: Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: (widget.from == ProgramMealType.prepratory.name)
-                  ? Text(
-                      "Once you tap yes, tomorrow will be considered the 1st day of your ${ProgramMealType.prepratory.name}\nAre you sure?",
-                      style: TextStyle(
-                          fontSize: bottomSheetHeadingFontSize,
-                          fontFamily: bottomSheetHeadingFontFamily,
-                          height: 1.65),
-                      textAlign: TextAlign.center,
-                    )
-                  : Text(
-                      "Once you tap yes, It will be considered as 1st day of your "
-                      "${widget.from == ProgramMealType.detox.name ? ProgramMealType.detox.name : widget.from == ProgramMealType.healing.name ? ProgramMealType.healing.name : ProgramMealType.transition.name}."
-                      "\nAre you sure?",
-                      style: TextStyle(
-                          fontSize: bottomSheetHeadingFontSize,
-                          fontFamily: bottomSheetHeadingFontFamily,
-                          height: 1.65),
-                      textAlign: TextAlign.center,
-                    ),
-            ),
-          ),
+
           SizedBox(height: 2.5.h),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
@@ -1139,8 +1117,8 @@ class _ProgramPlanScreenState extends State<ProgramPlanScreen> {
                 text: "Yes",
                 isLoading: false,
                 radius: 5,
-                buttonWidth: MediaQuery.of(context).size.shortestSide > 600
-                    ? 7.w : 15.w,
+                // buttonWidth: MediaQuery.of(context).size.shortestSide > 600
+                //     ? 7.w : 15.w,
               ),
               // GestureDetector(
               //   onTap: () async {
@@ -1172,8 +1150,8 @@ class _ProgramPlanScreenState extends State<ProgramPlanScreen> {
                 text: "No",
                 isLoading: false,
                 radius: 5,
-                buttonWidth: MediaQuery.of(context).size.shortestSide > 600
-                    ? 7.w : 15.w,
+                // buttonWidth: MediaQuery.of(context).size.shortestSide > 600
+                //     ? 7.w : 15.w,
                 color: gWhiteColor,
                 textColor: gsecondaryColor,
               ),

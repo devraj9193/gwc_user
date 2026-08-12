@@ -4,6 +4,7 @@ we r getting value from new_list-stages screen
 
 import 'package:flutter/material.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
+import 'package:gwc_customer_web/utils/responsive_helper.dart';
 import 'package:gwc_customer_web/widgets/button_widget.dart';
 import '../../../model/dashboard_model/gut_model/gut_data_model.dart';
 import '../../../widgets/constants.dart';
@@ -20,7 +21,8 @@ class ConsultationHistoryScreen extends StatefulWidget {
       : super(key: key);
 
   @override
-  State<ConsultationHistoryScreen> createState() => _ConsultationHistoryScreenState();
+  State<ConsultationHistoryScreen> createState() =>
+      _ConsultationHistoryScreenState();
 }
 
 class _ConsultationHistoryScreenState extends State<ConsultationHistoryScreen> {
@@ -37,8 +39,315 @@ class _ConsultationHistoryScreenState extends State<ConsultationHistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final responsive = ResponsiveHelper(context);
     print("consultationHistory: ${widget.consultationHistory!.toJson()}");
-    final conDate = DateTime.parse(widget.consultationHistory!.consultationDate!);
+    final conDate =
+        DateTime.parse(widget.consultationHistory!.consultationDate!);
+    final date = DateFormat('dd').format(conDate);
+    final month = DateFormat('MMM yy').format(conDate);
+    String formattedDate = getDayOfMonthSuffix(int.parse(date));
+    print("$date$formattedDate $month");
+    final formatedDateString = "$date$formattedDate $month";
+    consultationDateAndTime =
+        "$formatedDateString, ${getTime(widget.consultationHistory!.consultationStartTime!)} - ${getTime(widget.consultationHistory!.consultationEndTime!)}";
+
+    String? doctorName =
+        "Dr.${widget.consultationHistory!.appointDoctor!.name}";
+    String? designation =
+        "${widget.consultationHistory!.appointDoctor!.doctor!.specialization!.name}";
+
+    return Scaffold(
+      backgroundColor: gBgColor,
+      body: Center(
+        child: Padding(
+          padding: EdgeInsets.symmetric(vertical: 2.h),
+          child: Column(
+            children: [
+              Expanded(
+                child: Container(
+                  width: responsive.isDesktop ? 400 : double.maxFinite,
+                  padding: const EdgeInsets.all(20),
+                  margin: EdgeInsets.symmetric(horizontal: 3.w),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.08),
+                        blurRadius: 20,
+                        spreadRadius: 2,
+                      )
+                    ],
+                  ),
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          height: 35.h,
+                          decoration: BoxDecoration(
+                            color: Colors.grey.shade100,
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: const Image(
+                            image: AssetImage(
+                                "assets/images/consultation_completed.png"),
+                            fit: BoxFit.scaleDown,
+                          ),
+                        ),
+                        SizedBox(height: 1.5.h),
+                        Text(
+                          doctorName,
+                          style: TextStyle(
+                            fontSize: fontSize20,
+                            fontFamily: fontBold,
+                            color: gBlackColor,
+                          ),
+                        ),
+                        SizedBox(height: 0.5.h),
+                        Text(
+                          designation,
+                          style: TextStyle(
+                            fontSize: fontSize12,
+                            color: Colors.blueGrey,
+                            letterSpacing: 1,
+                            fontFamily: fontMedium,
+                          ),
+                        ),
+                        SizedBox(height: 1.h),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 14, vertical: 6),
+                          decoration: BoxDecoration(
+                            color: Colors.grey.shade200,
+                            borderRadius: BorderRadius.circular(20),
+                          ),
+                          child: Text(
+                            "${widget.consultationHistory?.appointDoctor?.doctor?.desc}",
+                            style: TextStyle(
+                              fontSize: fontSize12,
+                              fontFamily: fontBook,
+                              color: gBlackColor,
+                            ),
+                          ),
+                        ),
+                        SizedBox(height: 2.h),
+                        // Text(
+                        //   (widget.stageType != null &&
+                        //       widget.stageType == StageType.analysis)
+                        //       ? "Your Last Consultation Date & Time"
+                        //       : "Consultation Date & Time",
+                        //   style: TextStyle(
+                        //       color: gBlackColor,
+                        //       fontFamily: kFontBold,
+                        //       fontSize: 12.sp,
+                        //       height: 1.5),
+                        // ),
+                        // SizedBox(height: 1.5.h),
+                        Row(
+                          children: [
+                            Expanded(
+                              child: infoCard(
+                                icon: Icons.calendar_today,
+                                title: "DATE",
+                                value: formatedDateString,
+                              ),
+                            ),
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: infoCard(
+                                icon: Icons.access_time,
+                                title: "TIME",
+                                value:
+                                    "${getTime(widget.consultationHistory!.consultationStartTime!)} - ${getTime(widget.consultationHistory!.consultationEndTime!)}",
+                              ),
+                            ),
+                          ],
+                        ),
+                        SizedBox(height: 2.h),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(16),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFE9F0F7),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              /// TITLE
+                              Row(
+                                children: [
+                                  Icon(
+                                    Icons.more_horiz,
+                                    size: 2.h,
+                                    color: Colors.blue,
+                                  ),
+                                  SizedBox(width: 0.5.w),
+                                  Text(
+                                    "Status Update",
+                                    style: TextStyle(
+                                      fontFamily: fontMedium,
+                                      fontSize: fontSize12,
+                                      color: Colors.blue,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              SizedBox(height: 2.h),
+                              RichText(
+                                text: TextSpan(
+                                  style: TextStyle(
+                                    color: gHintTextColor,
+                                    fontSize: fontSize12,
+                                    fontFamily: fontMedium,
+                                  ),
+                                  children: [
+                                    const TextSpan(text: "Your doctor is "),
+                                    TextSpan(
+                                      text: "analysing your case",
+                                      style: TextStyle(
+                                        fontFamily: fontMedium,
+                                        color: Colors.blue,
+                                        fontSize: fontSize12,
+                                      ),
+                                    ),
+                                    const TextSpan(
+                                        text:
+                                            ". Check back in a few hours for an update."),
+                                  ],
+                                ),
+                              ),
+                              SizedBox(height: 2.h),
+                              Container(
+                                padding: const EdgeInsets.all(10),
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
+                                child: Row(
+                                  children: [
+                                    Icon(
+                                      Icons.info_outline,
+                                      size: 2.h,
+                                      color: Colors.blue,
+                                    ),
+                                    SizedBox(width: 0.5.w),
+                                    Expanded(
+                                      child: Text(
+                                        "All summaries are securely stored in your Health Vault.",
+                                        style: TextStyle(
+                                          fontSize: fontSize11,
+                                          fontFamily: fontBook,
+                                          color: gHintTextColor,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              )
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              SizedBox(height: 2.h),
+              ElevatedButton.icon(
+                onPressed: () => Navigator.pop(context),
+                icon: const Icon(Icons.close),
+                label: const Text("Dismiss Summary"),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.grey.shade300,
+                  foregroundColor: Colors.black87,
+                  padding:
+                      EdgeInsets.symmetric(vertical: 1.5.h, horizontal: 3.w),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  elevation: 0,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// INFO CARD WIDGET
+  Widget infoCard({
+    required IconData icon,
+    required String title,
+    required String value,
+  }) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF3F6FA),
+        borderRadius: BorderRadius.circular(14),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(10),
+            ),
+            child: Icon(icon, size: 18),
+          ),
+          const SizedBox(width: 10),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(fontSize: 10, color: Colors.grey),
+              ),
+              Text(
+                value,
+                style:
+                    const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
+              ),
+            ],
+          )
+        ],
+      ),
+    );
+  }
+}
+
+class ConsultationHistorys extends StatefulWidget {
+  final ConsultationHistory? consultationHistory;
+  final StageType? stageType;
+  const ConsultationHistorys(
+      {Key? key, this.consultationHistory, this.stageType})
+      : super(key: key);
+
+  @override
+  State<ConsultationHistorys> createState() => _ConsultationHistorysState();
+}
+
+class _ConsultationHistorysState extends State<ConsultationHistorys> {
+  String? consultationDateAndTime;
+
+  getTime(String time) {
+    var splited = time.split(':');
+    print("splited:$splited");
+    String hour = splited[0];
+    String minute = splited[1];
+    // int second = int.parse(splited[2]);
+    return '$hour:$minute';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    print("consultationHistory: ${widget.consultationHistory!.toJson()}");
+    final conDate =
+        DateTime.parse(widget.consultationHistory!.consultationDate!);
     final date = DateFormat('dd').format(conDate);
     final month = DateFormat('MMM yy').format(conDate);
     String formattedDate = getDayOfMonthSuffix(int.parse(date));
@@ -67,7 +376,8 @@ class _ConsultationHistoryScreenState extends State<ConsultationHistoryScreen> {
   buildUserDetails(BuildContext context) {
     double height = MediaQuery.of(context).size.height;
     print(MediaQuery.of(context).size.height);
-    String? doctorName = "Dr.${widget.consultationHistory!.appointDoctor!.name}";
+    String? doctorName =
+        "Dr.${widget.consultationHistory!.appointDoctor!.name}";
     String? designation =
         widget.consultationHistory!.appointDoctor!.doctor!.specialization!.name;
     // String? profilePic = consultationHistory!.appointDoctor!.profile;
@@ -145,7 +455,8 @@ class _ConsultationHistoryScreenState extends State<ConsultationHistoryScreen> {
                     ),
                     SizedBox(height: 3.h),
                     Text(
-                      (widget.stageType != null && widget.stageType == StageType.analysis)
+                      (widget.stageType != null &&
+                              widget.stageType == StageType.analysis)
                           ? "Your Last Consultation Date & Time"
                           : "Consultation Date & Time",
                       style: TextStyle(
@@ -183,7 +494,8 @@ class _ConsultationHistoryScreenState extends State<ConsultationHistoryScreen> {
                             : SizedBox(height: 14.h),
                     Center(
                       child: Text(
-                        (widget.stageType != null && widget.stageType == StageType.analysis)
+                        (widget.stageType != null &&
+                                widget.stageType == StageType.analysis)
                             ? consultationStage3SubText
                             : "Your doctor is analysing your case. Check back in a few hours for an update.",
                         style: TextStyle(
@@ -203,7 +515,8 @@ class _ConsultationHistoryScreenState extends State<ConsultationHistoryScreen> {
                         },
                         isLoading: false,
                         color: kNumberCircleRed,
-                        radius: 8,buttonWidth: 20.w,
+                        radius: 8,
+                        // buttonWidth: 20.w,
                       ),
                     )
                   ],

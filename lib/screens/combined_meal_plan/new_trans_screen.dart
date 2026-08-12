@@ -34,6 +34,7 @@ import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:get/get.dart';
 import 'package:gwc_customer_web/model/combined_meal_model/detox_nourish_model/child_nourish_model.dart';
 import 'package:gwc_customer_web/screens/combined_meal_plan/tracker_widgets/new_tracker_screen.dart';
+import 'package:gwc_customer_web/widgets/button_widget.dart';
 import 'package:lottie/lottie.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
 import '../../model/combined_meal_model/detox_nourish_model/child_detox_model.dart';
@@ -61,7 +62,9 @@ import '../program_plans/day_tracker_ui/day_tracker.dart';
 import '../program_plans/meal_pdf.dart';
 import '../program_plans/program_start_screen.dart';
 import 'combined_meal_screen.dart';
+import 'day_tracker.dart';
 import 'meal_plan_portrait_video.dart';
+import 'widgets/important_note_button.dart';
 import 'widgets/perp_thumbnail_widget.dart';
 
 class NourishPlanScreen extends StatefulWidget {
@@ -229,12 +232,12 @@ class _NourishPlanScreenState extends State<NourishPlanScreen>
 
       print("meal note : $mealNote");
 
-      if (mealNote == "null" || mealNote == "") {
-      } else {
-        Future.delayed(const Duration(seconds: 0)).then((value) {
-          return showMoreBenefitsTextSheet(mealNote, isMealNote: true);
-        });
-      }
+      // if (mealNote == "null" || mealNote == "") {
+      // } else {
+      //   Future.delayed(const Duration(seconds: 0)).then((value) {
+      //     return showMoreBenefitsTextSheet(mealNote, isMealNote: true);
+      //   });
+      // }
 
       if (_childPrepModel!.currentDay != null) {
         presentDay = int.tryParse(_childPrepModel!.currentDay!) ?? 1;
@@ -273,7 +276,7 @@ class _NourishPlanScreenState extends State<NourishPlanScreen>
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (ctx) => NewTrackerScreen(
+                    builder: (ctx) => MealTrackerScreen(
                       phases: "4",
                       proceedProgramDayModel: SubmitMealPlanTrackerModel(
                         day: (presentDay! - 1).toString(),
@@ -338,17 +341,16 @@ class _NourishPlanScreenState extends State<NourishPlanScreen>
                         height: 1.4),
                     textAlign: TextAlign.center,
                   ),
-                  SizedBox(
-                    height: 5.h,
-                  ),
-                  GestureDetector(
-                    onTap: () {
+                  SizedBox(height: 5.h),
+                  ButtonWidget(
+                    text: 'Fill Nourish Day $dayNumber',
+                    onPressed: () {
                       Future.delayed(const Duration(seconds: 0)).then((value) {
                         if (!symptomTrackerSheet) {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (ctx) => NewTrackerScreen(
+                              builder: (ctx) => MealTrackerScreen(
                                 phases: "4",
                                 proceedProgramDayModel:
                                     SubmitMealPlanTrackerModel(
@@ -361,25 +363,8 @@ class _NourishPlanScreenState extends State<NourishPlanScreen>
                         }
                       });
                     },
-                    child: Center(
-                      child: Container(
-                        padding: EdgeInsets.symmetric(
-                            vertical: 1.h, horizontal: 10.w),
-                        decoration: BoxDecoration(
-                          color: gsecondaryColor,
-                          borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: gMainColor, width: 1),
-                        ),
-                        child: Text(
-                          'Fill Nourish Day $dayNumber',
-                          style: TextStyle(
-                            fontFamily: kFontMedium,
-                            color: gWhiteColor,
-                            fontSize: 13.dp,
-                          ),
-                        ),
-                      ),
-                    ),
+                    isLoading: false,
+                    radius: 8,
                   ),
                 ],
               ),
@@ -669,51 +654,20 @@ class _NourishPlanScreenState extends State<NourishPlanScreen>
           children: <Widget>[
             Padding(
               padding:
-                  EdgeInsets.only(left: 3.w, top: 2.h, bottom: 0.h, right: 3.w),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  EdgeInsets.only(left: 3.w, top: 2.h, bottom: 1.h, right: 3.w),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'Nourish Phase',
-                    style: TextStyle(
-                        fontFamily: eUser().mainHeadingFont,
-                        color: eUser().mainHeadingColor,
-                        fontSize: eUser().mainHeadingFontSize),
-                  ),
                   Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      (widget.mealNote == "null" || widget.mealNote == "")
-                          ? const SizedBox()
-                          : GestureDetector(
-                              onTap: () {
-                                print("meal note : ${widget.mealNote}");
-                                Future.delayed(const Duration(seconds: 0))
-                                    .then((value) {
-                                  return showMoreBenefitsTextSheet(
-                                      widget.mealNote,
-                                      isMealNote: true);
-                                });
-                              },
-                              child: Container(
-                                padding: EdgeInsets.symmetric(
-                                    vertical: 1.h, horizontal: 3.w),
-                                decoration: BoxDecoration(
-                                  color: gsecondaryColor,
-                                  borderRadius: BorderRadius.circular(8),
-                                  border:
-                                      Border.all(color: gMainColor, width: 1),
-                                ),
-                                child: Text(
-                                  'Important Note',
-                                  style: TextStyle(
-                                    fontFamily: kFontMedium,
-                                    color: gWhiteColor,
-                                    fontSize: 13.dp,
-                                  ),
-                                ),
-                              ),
-                            ),
-                      SizedBox(width: 2.w),
+                      Text(
+                        'Nourish Phase',
+                        style: TextStyle(
+                            fontFamily: eUser().mainHeadingFont,
+                            color: eUser().mainHeadingColor,
+                            fontSize: eUser().mainHeadingFontSize),
+                      ),
+
                       widget.getProgramModel?.value?.nourishProgram == "1"
                           ? currentDayStatus == "1"
                               ? IntrinsicWidth(
@@ -761,7 +715,7 @@ class _NourishPlanScreenState extends State<NourishPlanScreen>
                                     Navigator.push(
                                       context,
                                       MaterialPageRoute(
-                                        builder: (ctx) => NewTrackerScreen(
+                                        builder: (ctx) => MealTrackerScreen(
                                           phases: "4",
                                           proceedProgramDayModel:
                                               SubmitMealPlanTrackerModel(
@@ -804,9 +758,14 @@ class _NourishPlanScreenState extends State<NourishPlanScreen>
                           : const SizedBox(),
                     ],
                   ),
+                  SizedBox(height: 1.h),
+                  (widget.mealNote == "null" || widget.mealNote == "")
+                      ? const SizedBox()
+                      : ImportantNoteButton(title: "Nourish",note: widget.mealNote),
                 ],
               ),
             ),
+
             Padding(
               padding: EdgeInsets.only(left: 3.w),
               child: Text(
@@ -1231,9 +1190,10 @@ class _NourishPlanScreenState extends State<NourishPlanScreen>
     final String videoFormat = recipeUrl?.split('.').last ?? '';
     final String yogaFormat = yogaUrl?.split('.').last ?? '';
 
-    final String benefits = (meal.benefits != "null" && meal.benefits!.isNotEmpty)
-        ? meal.benefits!.replaceAll(RegExp(r'[^\w\s]+'), '')
-        : '';
+    final String benefits =
+        (meal.benefits != "null" && meal.benefits!.isNotEmpty)
+            ? meal.benefits!.replaceAll(RegExp(r'[^\w\s]+'), '')
+            : '';
 
     String getMealTitle() {
       if (meal.flavours != null && meal.flavours!.isNotEmpty) {
@@ -1256,14 +1216,15 @@ class _NourishPlanScreenState extends State<NourishPlanScreen>
                   heading: getMealTitle(),
                   videoType: getMealTitle(),
                 ));
-          } else if (format == "pdf"){
-            Get.to(() =>
-                ReportsPdfViewScreen(
-                  pdfUrl: label == "Recipe" ? meal.recipeVideoUrl ?? '' : meal.yogaVideoUrl ?? '',
-                  title: meal.name ?? '',
-                  videoType: "${meal.name}_pdf",
-                ),
-
+          } else if (format == "pdf") {
+            Get.to(
+              () => ReportsPdfViewScreen(
+                pdfUrl: label == "Recipe"
+                    ? meal.recipeVideoUrl ?? ''
+                    : meal.yogaVideoUrl ?? '',
+                title: meal.name ?? '',
+                videoType: "${meal.name}_pdf",
+              ),
             );
           } else {
             Get.to(() => MealPlanRecipeDetails(meal: meal));
@@ -1553,7 +1514,7 @@ class _NourishPlanScreenState extends State<NourishPlanScreen>
               context,
               MaterialPageRoute(
                 builder: (ctx) =>
-                    //     NewTrackerScreen(
+                    //     MealTrackerScreen(
                     //   phases: "4",
                     //   proceedProgramDayModel: SubmitMealPlanTrackerModel(
                     //     day: (presentDay == 0 ? 1 : presentDay).toString(),
@@ -1703,10 +1664,7 @@ class _NourishPlanScreenState extends State<NourishPlanScreen>
         Future.delayed(Duration(seconds: 2)).then((value) {
           Navigator.pushAndRemoveUntil(
               context,
-              MaterialPageRoute(
-                  builder: (_) => DashboardScreen(
-                        index: 2,
-                      )),
+              MaterialPageRoute(builder: (_) => DashboardScreen(index: 0)),
               (route) => true);
         });
       }

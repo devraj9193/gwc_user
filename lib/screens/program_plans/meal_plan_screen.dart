@@ -423,7 +423,7 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
                     });
                     Navigator.pushAndRemoveUntil(
                         context,
-                        MaterialPageRoute(builder: (_) => DashboardScreen(index: 2,)),
+                        MaterialPageRoute(builder: (_) => DashboardScreen(index: 0)),
                             (route) => true);
                   },
                   child: Container(
@@ -468,7 +468,7 @@ class _MealPlanScreenState extends State<MealPlanScreen> {
         Future.delayed(Duration(seconds: 2)).then((value) {
           Navigator.pushAndRemoveUntil(
               context,
-              MaterialPageRoute(builder: (_) => DashboardScreen(index: 2,)),
+              MaterialPageRoute(builder: (_) => DashboardScreen(index: 0)),
                   (route) => true);
         });
       }

@@ -19,7 +19,6 @@ import 'package:http/http.dart' as http;
 import '../model/error_model.dart';
 import '../model/local_storage_dashboard_model.dart';
 import '../model/notification_model/NotificationModel.dart';
-import '../model/notification_model/child_notification_model.dart';
 import '../repository/api_service.dart';
 import '../repository/notification_repository/notification_repo.dart';
 import '../services/notification_service/notification_service.dart';
@@ -28,7 +27,6 @@ import '../widgets/constants.dart';
 import '../widgets/pdf_view.dart';
 import '../widgets/widgets.dart';
 import 'appointment_screens/consultation_screens/consultation_success.dart';
-import 'appointment_screens/consultation_screens/medical_report_screen.dart';
 import 'appointment_screens/new_screens/new_appointment_join_screen.dart';
 import 'cook_kit_shipping_screens/cook_kit_tracking.dart';
 

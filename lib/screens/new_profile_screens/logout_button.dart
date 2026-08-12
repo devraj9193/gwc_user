@@ -83,7 +83,7 @@ class _LogoutButtonState extends State<LogoutButton> {
                 ButtonWidget(
                   onPressed: _logOut,
                   text: "Yes",
-                  buttonWidth: 15.w,
+                  // buttonWidth: 15.w,
                   radius: 5,
                   isLoading: false,
                 ),
@@ -91,7 +91,7 @@ class _LogoutButtonState extends State<LogoutButton> {
                 ButtonWidget(
                   onPressed: () => Navigator.pop(context),
                   text: "No",
-                  buttonWidth: 15.w,
+                  // buttonWidth: 15.w,
                   radius: 5,
                   color: gWhiteColor,
                   textColor: gsecondaryColor,

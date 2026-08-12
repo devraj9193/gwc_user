@@ -5,7 +5,6 @@ import 'package:easy_stepper/easy_stepper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_custom_clippers/flutter_custom_clippers.dart';
 import 'package:gwc_customer_web/screens/new_home_screens/program_progress.dart';
-import 'package:image_network/image_network.dart';
 import 'package:jwt_decode/jwt_decode.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
@@ -29,6 +28,7 @@ import '../../repository/user_slot_for_schedule_repository/schedule_slot_reposit
 import '../../services/dashboard_service/gut_service/dashboard_data_service.dart';
 import '../../services/shipping_service/ship_track_service.dart';
 import '../../services/user_slot_for_schedule_service/user_slot_for_schedule_service.dart';
+import '../../widgets/iamge_picker_widget/thumbnail_view.dart';
 import '../appointment_screens/consultation_screens/check_user_report_screen.dart';
 import '../appointment_screens/consultation_screens/consultation_history.dart';
 import '../appointment_screens/consultation_screens/medical_report_screen.dart';
@@ -130,19 +130,17 @@ class _NewHomeScreensState extends State<NewHomeScreens> {
 
   List<Feed> feedsData = [];
 
-   List<Feedbacks> testimonialList = [];
+  List<Feedbacks> testimonialList = [];
 
   List<String> recentList = [];
 
-  late final HomeService homeService =
-  HomeService(repository: homeRepository);
+  late final HomeService homeService = HomeService(repository: homeRepository);
 
   getNewHomeDetails() async {
     setState(() {
       isLoading = true;
     });
-    final result =
-    await homeService.getNewHomeDetailsService().then((value) {
+    final result = await homeService.getNewHomeDetailsService().then((value) {
       print("result: $value");
 
       if (value.runtimeType == NewHomeDetailsModel) {
@@ -165,7 +163,6 @@ class _NewHomeScreensState extends State<NewHomeScreens> {
 
             print("New feed : $feedList");
             print("New feed : ${feedList.length}");
-
           }
         }
 
@@ -224,7 +221,6 @@ class _NewHomeScreensState extends State<NewHomeScreens> {
             // }
           }
         }
-
       } else {
         ErrorModel model = value as ErrorModel;
         setState(() {
@@ -323,7 +319,9 @@ class _NewHomeScreensState extends State<NewHomeScreens> {
                           isNextStep ? nextStepWidget() : const SizedBox(),
                           // buildMotivationWidget(),
 
-                          isProgress ? const ProgramProgress() : buildCurrentCard(),
+                          isProgress
+                              ? const ProgramProgress()
+                              : buildCurrentCard(),
                           feedList.isNotEmpty
                               ? buildFeedsWidget()
                               : const SizedBox(),
@@ -453,7 +451,12 @@ class _NewHomeScreensState extends State<NewHomeScreens> {
                                 context,
                                 MaterialPageRoute(
                                   builder: (_) => FeedsDetailsScreen(
-                                    profile: '', userName: '', userAddress: '', reelsImage: '', comments: '', description: '',
+                                    profile: '',
+                                    userName: '',
+                                    userAddress: '',
+                                    reelsImage: '',
+                                    comments: '',
+                                    description: '',
                                   ),
                                 ),
                               );
@@ -463,28 +466,34 @@ class _NewHomeScreensState extends State<NewHomeScreens> {
                                 Padding(
                                   padding: EdgeInsets.symmetric(
                                       vertical: 2.h, horizontal: 3.w),
-                                  child: ImageNetwork(
-                                    image: feedList[i].image[0],
+                                  child: ThumbnailView(
+                                    context: context,
+                                    imageUrl: feedList[i].image[0],
                                     height: 30.h,
                                     width: 80.w,
-                                    duration: 1500,
-                                    curve: Curves.easeIn,
-                                    onPointer: true,
-                                    debugPrint: false,
-                                    fitAndroidIos: BoxFit.fill,
-                                    fitWeb: BoxFitWeb.fill,
-                                    borderRadius: BorderRadius.circular(15),
-                                    onLoading: const CircularProgressIndicator(
-                                      color: Colors.indigoAccent,
-                                    ),
-                                    onError: const Icon(
-                                      Icons.error,
-                                      color: Colors.red,
-                                    ),
-                                    onTap: () {
-                                      debugPrint("©gabriel_patrick_souza");
-                                    },
                                   ),
+                                  // ImageNetwork(
+                                  //   image: feedList[i].image[0],
+                                  //   height: 30.h,
+                                  //   width: 80.w,
+                                  //   duration: 1500,
+                                  //   curve: Curves.easeIn,
+                                  //   onPointer: true,
+                                  //   debugPrint: false,
+                                  //   fitAndroidIos: BoxFit.fill,
+                                  //   fitWeb: BoxFitWeb.fill,
+                                  //   borderRadius: BorderRadius.circular(15),
+                                  //   onLoading: const CircularProgressIndicator(
+                                  //     color: Colors.indigoAccent,
+                                  //   ),
+                                  //   onError: const Icon(
+                                  //     Icons.error,
+                                  //     color: Colors.red,
+                                  //   ),
+                                  //   onTap: () {
+                                  //     debugPrint("©gabriel_patrick_souza");
+                                  //   },
+                                  // ),
                                 ),
                                 Positioned(
                                   bottom: -1.5.h,
@@ -526,32 +535,42 @@ class _NewHomeScreensState extends State<NewHomeScreens> {
                                                     ),
                                                   ],
                                                   shape: BoxShape.circle),
-                                              child: ImageNetwork(
-                                                image: feedList[i]
+                                              child: ThumbnailView(
+                                                context: context,
+                                                imageUrl: feedList[i]
                                                         .feed
-                                                        ?.addedBy
-                                                        ?.profile ??
+                                                        .addedBy
+                                                        .profile ??
                                                     '',
                                                 height: 30,
                                                 width: 30,
-                                                duration: 1500,
-                                                curve: Curves.easeIn,
-                                                onPointer: true,
-                                                debugPrint: false,
-                                                fitAndroidIos: BoxFit.contain,
-                                                fitWeb: BoxFitWeb.fill,
-                                                borderRadius:
-                                                    BorderRadius.circular(70),
-                                                onLoading: const SizedBox(),
-                                                onError: const Icon(
-                                                  Icons.error,
-                                                  color: Colors.red,
-                                                ),
-                                                onTap: () {
-                                                  debugPrint(
-                                                      "©gabriel_patrick_souza");
-                                                },
                                               ),
+                                              // ImageNetwork(
+                                              //   image: feedList[i]
+                                              //           .feed
+                                              //           ?.addedBy
+                                              //           ?.profile ??
+                                              //       '',
+                                              //   height: 30,
+                                              //   width: 30,
+                                              //   duration: 1500,
+                                              //   curve: Curves.easeIn,
+                                              //   onPointer: true,
+                                              //   debugPrint: false,
+                                              //   fitAndroidIos: BoxFit.contain,
+                                              //   fitWeb: BoxFitWeb.fill,
+                                              //   borderRadius:
+                                              //       BorderRadius.circular(70),
+                                              //   onLoading: const SizedBox(),
+                                              //   onError: const Icon(
+                                              //     Icons.error,
+                                              //     color: Colors.red,
+                                              //   ),
+                                              //   onTap: () {
+                                              //     debugPrint(
+                                              //         "©gabriel_patrick_souza");
+                                              //   },
+                                              // ),
                                             ),
                                             SizedBox(width: 2.w),
                                             Expanded(
@@ -673,7 +692,7 @@ class _NewHomeScreensState extends State<NewHomeScreens> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => const DashboardScreen(index: 1),
+                      builder: (_) => const DashboardScreen(index: 0),
                     ),
                   );
                 }),
@@ -735,7 +754,12 @@ class _NewHomeScreensState extends State<NewHomeScreens> {
                           context,
                           MaterialPageRoute(
                             builder: (_) => FeedsDetailsScreen(
-                               profile: '', userName: '', userAddress: '', reelsImage: '', comments: '', description: '',
+                              profile: '',
+                              userName: '',
+                              userAddress: '',
+                              reelsImage: '',
+                              comments: '',
+                              description: '',
                             ),
                           ),
                         );
@@ -855,7 +879,7 @@ class _NewHomeScreensState extends State<NewHomeScreens> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (_) => const DashboardScreen(index: 3),
+                      builder: (_) => const DashboardScreen(index: 0),
                     ),
                   );
                 }),
@@ -1336,24 +1360,25 @@ class _NewHomeScreensState extends State<NewHomeScreens> {
         itemCount: stageData.length,
         itemBuilder: (_, index) {
           print("index---> $index $current ");
-          return  (index == current - 1
+          return (index == current - 1
               // && current != 7
-          ) ? bigCard(
-            title: stageData[index].title,
-            subText: stageData[index].subTitle,
-            image: stageData[index].rightImage,
-            steps: stageData[index].step,
-            index: index,
-            btn1Name: stageData[index].btn1Name,
-            btn2Name: stageData[index].btn2Name,
-            btn3Name: stageData[index].btn3Name,
-            type: stageData[index].type,
-            bgColor: newCurrentStageColor,
-            btn1Color: stageData[index].btn1Color,
-            btn2Color: stageData[index].btn2Color,
-            btn3Color: stageData[index].btn3Color,
-          ) : const SizedBox();
-
+              )
+              ? bigCard(
+                  title: stageData[index].title,
+                  subText: stageData[index].subTitle,
+                  image: stageData[index].rightImage,
+                  steps: stageData[index].step,
+                  index: index,
+                  btn1Name: stageData[index].btn1Name,
+                  btn2Name: stageData[index].btn2Name,
+                  btn3Name: stageData[index].btn3Name,
+                  type: stageData[index].type,
+                  bgColor: newCurrentStageColor,
+                  btn1Color: stageData[index].btn1Color,
+                  btn2Color: stageData[index].btn2Color,
+                  btn3Color: stageData[index].btn3Color,
+                )
+              : const SizedBox();
         });
   }
 
@@ -2027,9 +2052,10 @@ class _NewHomeScreensState extends State<NewHomeScreens> {
           stageData[6].subTitle = afterStartProgramText;
         }
 
-        if (_gutProgramModel!.value!.startProgram == '1' &&  _gutProgramModel!.value!.healingStartProgram != '1') {
+        if (_gutProgramModel!.value!.startProgram == '1' &&
+            _gutProgramModel!.value!.healingStartProgram != '1') {
           isProgress = true;
-        }else{
+        } else {
           isProgress = false;
         }
 
@@ -2518,8 +2544,10 @@ class _NewHomeScreensState extends State<NewHomeScreens> {
               Navigator.of(context)
                   .push(
                     MaterialPageRoute(
-                      builder: (context) =>
-                          CookKitTracking(currentStage: shippingStage ?? '', isForeign: '',),
+                      builder: (context) => CookKitTracking(
+                        currentStage: shippingStage ?? '',
+                        isForeign: '',
+                      ),
                     ),
                   )
                   .then((value) => reloadUI());
@@ -2531,7 +2559,8 @@ class _NewHomeScreensState extends State<NewHomeScreens> {
                       builder: (context) => CookKitTracking(
                         awb_number:
                             _shippingApprovedModel?.value?.awbCode ?? '',
-                        currentStage: shippingStage!, isForeign: '',
+                        currentStage: shippingStage!,
+                        isForeign: '',
                       ),
                     ),
                   )
@@ -2540,8 +2569,10 @@ class _NewHomeScreensState extends State<NewHomeScreens> {
               Navigator.of(context)
                   .push(
                     MaterialPageRoute(
-                      builder: (context) =>
-                          CookKitTracking(currentStage: shippingStage ?? '', isForeign: '',),
+                      builder: (context) => CookKitTracking(
+                        currentStage: shippingStage ?? '',
+                        isForeign: '',
+                      ),
                     ),
                   )
                   .then((value) => reloadUI());

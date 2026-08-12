@@ -1668,7 +1668,7 @@ class _NewDayTrackerState extends State<NewDayTracker> {
                 onPressed: func,
                 text: btnTitle,
                 isLoading: false,
-                buttonWidth: 20.w,
+                // buttonWidth: 20.w,
               ),
             ),
           ),
@@ -2671,7 +2671,7 @@ class _NewDayTrackerState extends State<NewDayTracker> {
                             }
                           },
                           isLoading: showProgress,
-                          buttonWidth: 20.w,
+                          // buttonWidth: 20.w,
                           radius: 10,
                         ),
                       ),
@@ -3385,7 +3385,7 @@ class _NewDayTrackerState extends State<NewDayTracker> {
       ("1" == widget.phases)
           ? Navigator.pushAndRemoveUntil(
               context,
-              MaterialPageRoute(builder: (_) => const DashboardScreen(index: 2)
+              MaterialPageRoute(builder: (_) => const DashboardScreen(index: 0)
                   // MealPlanScreen()
                   ),
               (route) => route.isFirst)

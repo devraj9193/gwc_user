@@ -1,20 +1,23 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
-import 'package:gwc_customer_web/widgets/widgets.dart';
-import 'constants.dart';
 
-class ButtonWidget extends StatefulWidget {
+import '../utils/responsive_helper.dart';
+import 'constants.dart';
+import 'loading_indicator.dart';
+
+class ButtonWidget extends StatelessWidget {
   final String text;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
   final bool isLoading;
   final Color? color;
   final Color? textColor;
   final Color? loadingColor;
   final double? radius;
-  final double? buttonWidth;
+  final EdgeInsets? padding;
+  final double? buttonHeight;
   final String? font;
-  const ButtonWidget({
-    Key? key,
+
+  const ButtonWidget({Key? key,
     required this.text,
     required this.onPressed,
     required this.isLoading,
@@ -22,99 +25,68 @@ class ButtonWidget extends StatefulWidget {
     this.textColor,
     this.loadingColor,
     this.radius,
-    this.buttonWidth, this.font,
+    this.padding,
+    this.buttonHeight,
+    this.font,
   }) : super(key: key);
 
   @override
-  State<ButtonWidget> createState() => _ButtonWidgetState();
-}
-
-class _ButtonWidgetState extends State<ButtonWidget> {
-  @override
   Widget build(BuildContext context) {
-    Color buttonColor = widget.color ?? gsecondaryColor;
-    Color buttonTextColor = widget.textColor ?? gWhiteColor;
-    Color loadingButtonColor = widget.loadingColor ?? gWhiteColor;
-    double borRadius = widget.radius ?? 30.0;
-    double buttonWidth = widget.buttonWidth ?? 30.w;
-    String buttonFont = widget.font ??eUser().buttonTextFont;
+    final responsive = ResponsiveHelper(context);
+
+    final buttonColor = color ?? gsecondaryColor;
+    final buttonTextColor = textColor ?? gWhiteColor;
+    final borderRadius = radius ?? 30.0;
+    const buttonFont = fontMedium;
 
     return SizedBox(
-      width: buttonWidth,
+      height: buttonHeight ?? 5.h, // height optional
       child: ElevatedButton(
         style: ElevatedButton.styleFrom(
           backgroundColor: buttonColor,
-          alignment: Alignment.center,
-          padding: EdgeInsets.symmetric(vertical: 1.h, horizontal: 0.w),
+          padding: padding ??
+              EdgeInsets.symmetric(
+                  horizontal: 3.w, vertical: 1.h), // ✅ auto width
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(borRadius),
+            borderRadius: BorderRadius.circular(borderRadius),
           ),
         ),
-        onPressed: widget.isLoading ? null : widget.onPressed,
-        child: Center(
-          child: widget.isLoading
-              ? buildThreeBounceIndicator(color: loadingButtonColor)
-              : Text(
-                  widget.text,
-                  style: TextStyle(
-                    fontFamily: buttonFont,
-                    color: buttonTextColor,
-                    fontSize: eUser().buttonTextSize,
-                  ),
+        onPressed: isLoading ? null : onPressed,
+        child: Stack(
+          alignment: Alignment.center,
+          children: [
+            // 👇 reserve width using text
+            Opacity(
+              opacity: 0,
+              child: Text(
+                text,
+                style: TextStyle(
+                  fontFamily: buttonFont,
+                  fontSize: fontSize12,
                 ),
-        ),
-      ),
-    );
-  }
-}
+              ),
+            ),
 
-class CommonButton extends StatefulWidget {
-  final String text;
-  final VoidCallback onPressed;
-  final bool isLoading;
-  final Color color;
-  final Color textColor;
-
-  const CommonButton({
-    required this.text,
-    required this.onPressed,
-    this.isLoading = false,
-    this.color = Colors.blue,
-    this.textColor = Colors.white,
-    Key? key,
-  }) : super(key: key);
-
-  @override
-  _CommonButtonState createState() => _CommonButtonState();
-}
-
-class _CommonButtonState extends State<CommonButton> {
-  @override
-  Widget build(BuildContext context) {
-    return ElevatedButton(
-      style: ElevatedButton.styleFrom(
-        backgroundColor: widget.color,
-        padding: EdgeInsets.symmetric(horizontal: 20, vertical: 15),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(10),
-        ),
-      ),
-      onPressed: widget.isLoading
-          ? null
-          : widget.onPressed, // Disable button if loading
-      child: widget.isLoading
-          ? SizedBox(
-              width: 20,
-              height: 20,
-              child: CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-                strokeWidth: 2,
+            isLoading
+                ? SizedBox(
+              height: 18,
+              width: 40,
+              child: LoadingIndicator(
+                color: loadingColor ?? gWhiteColor,
+                size: 15,
               ),
             )
-          : Text(
-              widget.text,
-              style: TextStyle(color: widget.textColor, fontSize: 16),
+                : Text(
+              text,
+              style: TextStyle(
+                fontFamily: buttonFont,
+                color: buttonTextColor,
+                fontSize: responsive.isMobile ? fontSize11 : fontSize12,
+              ),
             ),
+          ],
+        ),
+      ),
     );
   }
 }

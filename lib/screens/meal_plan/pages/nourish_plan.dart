@@ -21,6 +21,7 @@ import '../../../utils/app_config.dart';
 import '../../../utils/responsive_helper.dart';
 import '../../../widgets/constants.dart';
 import '../../combined_meal_plan/combined_meal_screen.dart';
+import '../../combined_meal_plan/day_tracker.dart';
 import '../../combined_meal_plan/widgets/thumbnail_widget.dart';
 
 class NourishPlan extends StatefulWidget {
@@ -198,7 +199,7 @@ class _NourishPlanState extends State<NourishPlan> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (ctx) => NewTrackerScreen(
+                    builder: (ctx) => MealTrackerScreen(
                       phases: "4",
                       proceedProgramDayModel: SubmitMealPlanTrackerModel(
                         day: (presentDay! - 1).toString(),
@@ -264,7 +265,7 @@ class _NourishPlanState extends State<NourishPlan> {
                           Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (ctx) => NewTrackerScreen(
+                              builder: (ctx) => MealTrackerScreen(
                                 phases: "4",
                                 proceedProgramDayModel:
                                     SubmitMealPlanTrackerModel(
@@ -487,7 +488,7 @@ class _NourishPlanState extends State<NourishPlan> {
                                       Navigator.push(
                                         context,
                                         MaterialPageRoute(
-                                          builder: (ctx) => NewTrackerScreen(
+                                          builder: (ctx) => MealTrackerScreen(
                                             phases: "4",
                                             proceedProgramDayModel:
                                                 SubmitMealPlanTrackerModel(

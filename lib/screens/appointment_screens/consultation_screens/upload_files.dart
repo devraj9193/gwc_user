@@ -1033,9 +1033,7 @@ class _UploadFilesState extends State<UploadFiles>
       otherFilesObject.clear();
       Navigator.of(context).push(
         MaterialPageRoute(
-          builder: (context) => const DashboardScreen(
-            index: 2,
-          ),
+          builder: (context) => const DashboardScreen(index: 0),
         ),
       );
       setState(() {
@@ -2219,9 +2217,10 @@ class _UploadFilesState extends State<UploadFiles>
                                         context,
                                         MaterialPageRoute(
                                           builder: (_) => ReportsPdfViewScreen(
-                                            pdfUrl: doctorRequestedReports[index]
-                                                .report
-                                                .toString(),
+                                            pdfUrl:
+                                                doctorRequestedReports[index]
+                                                    .report
+                                                    .toString(),
                                             title: "Prescription",
                                             videoType: "prescription_pdf",
                                           ),
@@ -2480,9 +2479,10 @@ class _UploadFilesState extends State<UploadFiles>
                                         context,
                                         MaterialPageRoute(
                                           builder: (_) => ReportsPdfViewScreen(
-                                            pdfUrl: doctorRequestedReports[index]
-                                                .report
-                                                .toString(),
+                                            pdfUrl:
+                                                doctorRequestedReports[index]
+                                                    .report
+                                                    .toString(),
                                             title: "Gut Guide",
                                             videoType: "gut_guide_pdf",
                                           ),
@@ -2613,9 +2613,10 @@ class _UploadFilesState extends State<UploadFiles>
                                         context,
                                         MaterialPageRoute(
                                           builder: (_) => ReportsPdfViewScreen(
-                                            pdfUrl: doctorRequestedReports[index]
-                                                .report
-                                                .toString(),
+                                            pdfUrl:
+                                                doctorRequestedReports[index]
+                                                    .report
+                                                    .toString(),
                                             title: "Program End Report",
                                             videoType: "program_end_report_pdf",
                                           ),

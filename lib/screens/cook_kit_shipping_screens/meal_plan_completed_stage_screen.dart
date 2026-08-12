@@ -167,7 +167,7 @@ class _NewMealPopupScreenState extends State<NewMealPopupScreen> {
                                   },
                                   text: 'Submit',
                                   isLoading: isSubmitted,
-                                  buttonWidth: 20.w,
+                                  // buttonWidth: 20.w,
                                   radius: 10,
                                 ),
                               ),

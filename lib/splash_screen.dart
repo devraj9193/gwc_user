@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
-import 'package:gwc_customer_web/screens/evalution_form/evaluation_form_screen.dart';
-import 'package:gwc_customer_web/screens/user_registration/existing_user.dart';
-import 'package:gwc_customer_web/utils/app_config.dart';
+
+import 'new_screens/auth_screens/auth_screen.dart';
 import 'screens/dashboard_screen.dart';
+import 'screens/evalution_form/evaluation_form_screen.dart';
+import 'screens/user_registration/existing_user.dart';
+import 'utils/app_config.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({Key? key}) : super(key: key);
@@ -23,20 +25,29 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   void getScreen() {
-    setState(() {
-      isLogin = _pref.getBool(AppConfig.isLogin) ?? false;
-      evalStatus = _pref.getString(AppConfig.EVAL_STATUS) ?? '';
-    });
+    isLogin =
+        _pref.getBool(AppConfig.isLogin) ?? false;
+
+    evalStatus =
+        _pref.getString(AppConfig.EVAL_STATUS) ?? '';
+
+    debugPrint("IS LOGIN : $isLogin");
+    debugPrint("EVAL STATUS : $evalStatus");
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: !isLogin
+      body:
+      !isLogin
           ? const ExistingUser()
-          : (evalStatus == "no_evaluation" || evalStatus == "pending")
-          ? const EvaluationFormScreen(isFromSplashScreen: true)
-          : const DashboardScreen(index: 2),
+          : (evalStatus == "no_evaluation" ||
+          evalStatus == "pending")
+          ? const EvaluationFormScreen(
+        isFromSplashScreen: true,
+      )
+          :
+      const DashboardScreen(index: 0),
     );
   }
 }

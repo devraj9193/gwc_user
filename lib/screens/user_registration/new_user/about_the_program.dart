@@ -18,7 +18,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:chewie/chewie.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
-import 'package:image_network/image_network.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 import 'package:smooth_star_rating_null_safety/smooth_star_rating_null_safety.dart';
 import 'package:syncfusion_flutter_pdfviewer/pdfviewer.dart';
@@ -30,6 +29,7 @@ import '../../../repository/api_service.dart';
 import '../../../repository/new_user_repository/about_program_repository.dart';
 import '../../../services/new_user_service/about_program_service.dart';
 import '../../../widgets/constants.dart';
+import '../../../widgets/iamge_picker_widget/thumbnail_view.dart';
 import '../../../widgets/video/normal_video.dart';
 import '../../../widgets/vlc_player/controls_overlay.dart';
 import '../../../widgets/widgets.dart';
@@ -881,35 +881,41 @@ class _AboutTheProgramState extends State<AboutTheProgram> {
   }
 
   buildReviewsList(String image) {
-    return ImageNetwork(
-      image: image,
+    return ThumbnailView(
+      context: context,
+      imageUrl:  image,
       height: 300,
       width: 300,
-      duration: 1500,
-      curve: Curves.easeIn,
-      onPointer: true,
-      debugPrint: false,
-      // fullScreen: false,
-      fitAndroidIos: BoxFit.cover,
-      fitWeb: BoxFitWeb.contain,
-      borderRadius: BorderRadius.circular(10),
-      onLoading: const CircularProgressIndicator(
-        color: Colors.indigoAccent,
-      ),
-      onError: const Icon(
-        Icons.error,
-        color: Colors.red,
-      ),
-      onTap: () {
-        debugPrint("©gabriel_patrick_souza");
-      },
     );
-    Image(
-      image: NetworkImage(
-        image,
-      ),
-      fit: BoxFit.contain,
-    );
+    // ImageNetwork(
+    //   image: image,
+    //   height: 300,
+    //   width: 300,
+    //   duration: 1500,
+    //   curve: Curves.easeIn,
+    //   onPointer: true,
+    //   debugPrint: false,
+    //   // fullScreen: false,
+    //   fitAndroidIos: BoxFit.cover,
+    //   fitWeb: BoxFitWeb.contain,
+    //   borderRadius: BorderRadius.circular(10),
+    //   onLoading: const CircularProgressIndicator(
+    //     color: Colors.indigoAccent,
+    //   ),
+    //   onError: const Icon(
+    //     Icons.error,
+    //     color: Colors.red,
+    //   ),
+    //   onTap: () {
+    //     debugPrint("©gabriel_patrick_souza");
+    //   },
+    // );
+    // Image(
+    //   image: NetworkImage(
+    //     image,
+    //   ),
+    //   fit: BoxFit.contain,
+    // );
   }
 
   final AboutProgramRepository repository = AboutProgramRepository(

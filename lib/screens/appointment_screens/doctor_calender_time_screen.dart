@@ -18,7 +18,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:gwc_customer_web/screens/dashboard_screen.dart';
 import 'package:gwc_customer_web/widgets/dart_extensions.dart';
-import 'package:image_network/image_network.dart';
+import 'package:gwc_customer_web/widgets/iamge_picker_widget/thumbnail_view.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
 import 'package:intl/intl.dart';
@@ -277,9 +277,7 @@ class _DoctorCalenderTimeScreenState extends State<DoctorCalenderTimeScreen> {
                   })),
               SizedBox(height: 2.h),
               (!widget.isReschedule) ? buildDoctor() : buildDoctorExpList(),
-              SizedBox(
-                height: 3.h
-              ),
+              SizedBox(height: 3.h),
               Padding(
                   padding: EdgeInsets.only(left: 4.w, right: 4.w),
                   child: _mainView())
@@ -422,17 +420,16 @@ class _DoctorCalenderTimeScreenState extends State<DoctorCalenderTimeScreen> {
               child: ButtonWidget(
                 onPressed: (isSelected.isEmpty || showBookingProgress)
                     ? () {
-                  AppConfig()
-                      .showSnackbar(context, 'Please select time');
-                }
+                        AppConfig().showSnackbar(context, 'Please select time');
+                      }
                     : () {
-                  buildConfirm(
-                      DateFormat('yyyy-MM-dd').format(selectedDate),
-                      selectedTimeSlotFullName);
-                },
+                        buildConfirm(
+                            DateFormat('yyyy-MM-dd').format(selectedDate),
+                            selectedTimeSlotFullName);
+                      },
                 text: 'Next',
                 isLoading: showBookingProgress,
-                buttonWidth: 20.w,
+                // buttonWidth: 20.w,
               ),
               // IntrinsicWidth(
               //   child: GestureDetector(
@@ -579,28 +576,11 @@ class _DoctorCalenderTimeScreenState extends State<DoctorCalenderTimeScreen> {
       ),
       child: Row(
         children: [
-          ImageNetwork(
-            image: widget.doctorPic ?? '',
+          ThumbnailView(
+            context: context,
+            imageUrl: widget.doctorPic ?? '',
             height: 140,
             width: 140,
-            duration: 1500,
-            curve: Curves.easeIn,
-            onPointer: true,
-            debugPrint: false,
-            // fullScreen: false,
-            fitAndroidIos: BoxFit.cover,
-            fitWeb: BoxFitWeb.cover,
-            borderRadius: BorderRadius.circular(70),
-            onLoading: const CircularProgressIndicator(
-              color: Colors.indigoAccent,
-            ),
-            onError: const Icon(
-              Icons.error,
-              color: Colors.red,
-            ),
-            onTap: () {
-              debugPrint("©gabriel_patrick_souza");
-            },
           ),
           // Container(
           //   width: 16.h,
@@ -922,7 +902,7 @@ class _DoctorCalenderTimeScreenState extends State<DoctorCalenderTimeScreen> {
     });
     print(widget.isPostProgram);
     final res = await ConsultationService(repository: repository)
-        .bookAppointmentService(date, slotTime, selectedSlotsDoctorId,"",
+        .bookAppointmentService(date, slotTime, selectedSlotsDoctorId, "",
             appointmentId: (widget.isReschedule) ? appointmentId : null,
             isPostprogram: widget.isPostProgram);
     print("bookAppointment : " + res.runtimeType.toString());
@@ -948,7 +928,7 @@ class _DoctorCalenderTimeScreenState extends State<DoctorCalenderTimeScreen> {
       Navigator.of(context)
           .pushAndRemoveUntil(
               MaterialPageRoute(
-                builder: (context) => DashboardScreen(index: 2),
+                builder: (context) => DashboardScreen(index: 0),
                 //     DoctorSlotsDetailsScreen(
                 //   bookingDate: date,
                 //   bookingTime: isSelected,

@@ -3,6 +3,7 @@ import 'package:chewie/chewie.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:get/get.dart';
+import 'package:gwc_customer_web/widgets/logout_widget.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
@@ -210,7 +211,7 @@ SnackbarController buildSnackBar(String title, String subTitle) {
 buildAppBar(VoidCallback func,
     {bool isBackEnable = true,
     bool showNotificationIcon = false,
-      bool backIconColor = false,
+    bool backIconColor = false,
     VoidCallback? notificationOnTap,
     bool showHelpIcon = false,
     VoidCallback? helpOnTap,
@@ -291,45 +292,31 @@ buildAppBar(VoidCallback func,
                     onTap: notificationOnTap,
                   ),
                 ),
-                SizedBox(
-                  width: 1.w,
-                ),
-                Visibility(
-                  visible: showHelpIcon,
-                  child: GestureDetector(
+                if (showHelpIcon) ...[
+                  SizedBox(width: 1.w),
+                  GestureDetector(
                     child: ImageIcon(
-                      AssetImage("assets/images/new_ds/help.png"),
+                      const AssetImage("assets/images/new_ds/help.png"),
                       color: helpIconColor ?? gHintTextColor,
                       size: 3.h,
                     ),
                     onTap: helpOnTap,
                   ),
-                ),
-                SizedBox(
-                  width: 1.w,
-                ),
-                Visibility(
-                  visible: showSupportIcon,
-                  child: GestureDetector(
+                ],
+                if (showSupportIcon) ...[
+                  SizedBox(width: 1.w),
+                  GestureDetector(
                     child: ImageIcon(
                       AssetImage("assets/images/new_ds/support.png"),
                       color: gHintTextColor,
                     ),
                     onTap: supportOnTap,
                   ),
-                ),
-                SizedBox(width: 2.w),
-                Visibility(
-                  visible: showLogoutIcon,
-                  child: GestureDetector(
-                    child: Icon(
-                      Icons.logout_sharp,
-                      size: 2.5.h,
-                      color: gBlackColor,
-                    ),
-                    onTap: logoutOnTap,
-                  ),
-                ),
+                ],
+                if (showLogoutIcon) ...[
+                  SizedBox(width: 1.w),
+                  const LogoutWidget()
+                ],
               ],
       )
     ],
@@ -427,7 +414,8 @@ bool checkIfSunday(String date) {
   return parsedDate.weekday == DateTime.sunday;
 }
 
-Future<CroppedFile?> cropSelectedImage(String filePath, {BuildContext? context}) async {
+Future<CroppedFile?> cropSelectedImage(String filePath,
+    {BuildContext? context}) async {
   return await ImageCropper().cropImage(
     sourcePath: filePath,
     aspectRatio: const CropAspectRatio(ratioX: 1.0, ratioY: 1.0),

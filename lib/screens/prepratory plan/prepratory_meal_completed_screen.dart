@@ -311,7 +311,7 @@ class _PrepratoryMealCompletedScreenState extends State<PrepratoryMealCompletedS
       Navigator.pushAndRemoveUntil(
         context,
         MaterialPageRoute(
-          builder: (context) => const DashboardScreen(index: 2,),
+          builder: (context) => const DashboardScreen(index: 0),
         ), (route)=> route.isFirst
       );
       print("submit success");

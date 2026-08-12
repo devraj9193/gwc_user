@@ -195,7 +195,7 @@ class _Form6PageState extends State<Form6Page> {
           },
           text: 'Done',
           isLoading: showUploadProgress,
-          buttonWidth: 18.w,
+          // buttonWidth: 18.w,
         ),
       )
           : Column(
@@ -220,7 +220,7 @@ class _Form6PageState extends State<Form6Page> {
                 },
                 text: 'Skip',
                 isLoading: showUploadProgress,
-                buttonWidth: 18.w,
+                // buttonWidth: 18.w,
               ),
             ),
           ),
@@ -241,7 +241,7 @@ class _Form6PageState extends State<Form6Page> {
           IntrinsicWidth(
             child: GestureDetector(
               onTap: () {
-                Navigator.push(context, MaterialPageRoute(builder: (ctx) => const DashboardScreen(index: 2)));
+                Navigator.push(context, MaterialPageRoute(builder: (ctx) => const DashboardScreen(index: 0)));
               },
               child: Container(
                 width: 40.w,
@@ -376,7 +376,7 @@ class _Form6PageState extends State<Form6Page> {
                 },
                 text: 'SUBMIT',
                 isLoading: showUploadProgress,
-                buttonWidth: 20.w,
+                // buttonWidth: 20.w,
               ),
             ),
           ),

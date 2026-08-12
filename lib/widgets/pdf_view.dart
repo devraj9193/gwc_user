@@ -17,13 +17,14 @@ class ReportsPdfViewScreen extends StatefulWidget {
   final String title;
   final String? isMrRead;
   final String videoType;
-
+  final bool isWeb;
   const ReportsPdfViewScreen({
     Key? key,
     required this.pdfUrl,
     required this.title,
     this.isMrRead,
     required this.videoType,
+    this.isWeb = false,
   }) : super(key: key);
 
   @override
@@ -57,7 +58,7 @@ class _ReportsPdfViewScreenState extends State<ReportsPdfViewScreen> {
     // Register iframe view
     ui.platformViewRegistry.registerViewFactory(
       _viewTypeId,
-          (int viewId) {
+      (int viewId) {
         final iframe = html.IFrameElement()
           ..src = viewerUrl
           ..style.border = 'none'
@@ -94,73 +95,79 @@ class _ReportsPdfViewScreenState extends State<ReportsPdfViewScreen> {
       widget.videoType,
       durationSeconds.toString(),
     );
-
-    Navigator.pop(context);
   }
 
   @override
   Widget build(BuildContext context) {
+    final provider = context.watch<DashboardProvider>();
+
     if (widget.isMrRead == "0") {
       submitIsMrRead();
     }
 
-    return PopScope(
-      canPop: false,
-      child: Scaffold(
-        body: SafeArea(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Padding(
-                padding: EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.h),
-                child: buildAppBar(
-                      () => _onBackPressed(context),
-                  showLogo: false,
-                  showChild: true,
-                  child: Text(
-                    widget.title,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      fontFamily: kFontBold,
-                      color: gBlackColor,
-                      fontSize: 16.dp,
-                    ),
-                  ),
-                ),
-              ),
-              Expanded(
-                child: Stack(
+    return widget.isWeb
+        ? HtmlElementView(viewType: _viewTypeId)
+        : PopScope(
+            canPop: false,
+            child: Scaffold(
+              body: SafeArea(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.all(10),
-                      child: Container(
-                        margin: EdgeInsets.symmetric(vertical: 2.h, horizontal: 3.w),
-                        decoration: BoxDecoration(
-                          color: gWhiteColor,
-                          borderRadius: BorderRadius.circular(20),
-                          boxShadow: const [
-                            BoxShadow(
-                              color: Colors.black12,
-                              blurRadius: 10,
-                              spreadRadius: 2,
-                            ),
-                          ],
+                      padding:
+                          EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.h),
+                      child: buildAppBar(
+                        provider.isSubmitGrr
+                            ? () {}
+                            : () => _onBackPressed(context),
+                        showLogo: false,
+                        showChild: true,
+                        child: Text(
+                          widget.title,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontFamily: kFontBold,
+                            color: gBlackColor,
+                            fontSize: 16.dp,
+                          ),
                         ),
-                        child: HtmlElementView(viewType: _viewTypeId),
                       ),
                     ),
-                    if (_isLoading) // 👈 show loader until iframe loaded
-                      Center(
-                        child: buildCircularIndicator(),
-                      )
+                    Expanded(
+                      child: Stack(
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.all(10),
+                            child: Container(
+                              margin: EdgeInsets.symmetric(
+                                  vertical: 2.h, horizontal: 3.w),
+                              decoration: BoxDecoration(
+                                color: gWhiteColor,
+                                borderRadius: BorderRadius.circular(20),
+                                boxShadow: const [
+                                  BoxShadow(
+                                    color: Colors.black12,
+                                    blurRadius: 10,
+                                    spreadRadius: 2,
+                                  ),
+                                ],
+                              ),
+                              child: HtmlElementView(viewType: _viewTypeId),
+                            ),
+                          ),
+                          if (_isLoading) // 👈 show loader until iframe loaded
+                            Center(
+                              child: buildCircularIndicator(),
+                            )
+                        ],
+                      ),
+                    ),
                   ],
                 ),
               ),
-            ],
-          ),
-        ),
-      ),
-    );
+            ),
+          );
   }
 
   final GutDataRepository repository = GutDataRepository(
@@ -169,7 +176,6 @@ class _ReportsPdfViewScreenState extends State<ReportsPdfViewScreen> {
     ),
   );
 }
-
 
 // class ReportsPdfViewScreen extends StatefulWidget {
 //   final String pdfUrl;

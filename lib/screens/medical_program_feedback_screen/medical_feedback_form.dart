@@ -364,7 +364,7 @@ class _MedicalFeedbackFormState extends State<MedicalFeedbackForm> {
                   }
                 },
                 isLoading: isLoading,
-                buttonWidth: 20.w,
+                // buttonWidth: 20.w,
               ),
               // IntrinsicWidth(
               //   child: GestureDetector(

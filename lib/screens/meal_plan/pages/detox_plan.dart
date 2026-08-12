@@ -27,6 +27,7 @@ import '../../../widgets/constants.dart';
 import '../../../widgets/pdf_view.dart';
 import '../../../widgets/unfocus_widget.dart';
 import '../../../widgets/widgets.dart';
+import '../../combined_meal_plan/day_tracker.dart';
 import '../../combined_meal_plan/meal_plan_portrait_video.dart';
 import '../../dashboard_screen.dart';
 import '../../prepratory plan/new/meal_plan_recipe_details.dart';
@@ -720,7 +721,7 @@ class _DetoxPlanState extends State<DetoxPlan> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                          builder: (ctx) => NewTrackerScreen(
+                          builder: (ctx) => MealTrackerScreen(
                             phases: "2",
                             proceedProgramDayModel: SubmitMealPlanTrackerModel(
                               day: selectedDay.toString(),
@@ -1156,7 +1157,7 @@ class _DetoxPlanState extends State<DetoxPlan> {
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (ctx) => NewTrackerScreen(
+          builder: (ctx) => MealTrackerScreen(
             phases: "2",
             proceedProgramDayModel: model,
             trackerVideoLink: widget.trackerVideoLink,

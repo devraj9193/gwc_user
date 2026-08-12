@@ -28,7 +28,6 @@ import 'package:get/get.dart';
 import 'package:gwc_customer_web/model/profile_model/user_profile/send_user_model.dart';
 import 'package:gwc_customer_web/widgets/constants.dart';
 import 'package:gwc_customer_web/widgets/dart_extensions.dart';
-import 'package:image_network/image_network.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
 import 'package:http/http.dart' as http;
@@ -44,6 +43,7 @@ import '../../repository/profile_repository/get_user_profile_repo.dart';
 import '../../services/login_otp_service.dart';
 import '../../services/profile_screen_service/user_profile_service.dart';
 import '../../utils/app_config.dart';
+import '../../widgets/iamge_picker_widget/thumbnail_view.dart';
 import '../../widgets/widgets.dart';
 import '../appointment_screens/consultation_screens/upload_files.dart';
 import '../evalution_form/evaluation_get_details.dart';
@@ -308,32 +308,38 @@ class _MyProfileDetailsState extends State<MyProfileDetails> {
                                   child: Center(
                                     child: Column(
                                       children: [
-                                        ImageNetwork(
-                                          image: subData!.profile!,
+                                        ThumbnailView(
+                                          context: context,
+                                          imageUrl: subData!.profile!,
                                           height: 140,
                                           width: 140,
-                                          duration: 1500,
-                                          curve: Curves.easeIn,
-                                          onPointer: true,
-                                          debugPrint: false,
-                                          // fullScreen: false,
-                                          fitAndroidIos: BoxFit.cover,
-                                          fitWeb: BoxFitWeb.cover,
-                                          borderRadius:
-                                              BorderRadius.circular(70),
-                                          onLoading:
-                                              const CircularProgressIndicator(
-                                            color: Colors.indigoAccent,
-                                          ),
-                                          onError: const Icon(
-                                            Icons.error,
-                                            color: Colors.red,
-                                          ),
-                                          onTap: () {
-                                            debugPrint(
-                                                "©gabriel_patrick_souza");
-                                          },
                                         ),
+                                        // ImageNetwork(
+                                        //   image: subData!.profile!,
+                                        //   height: 140,
+                                        //   width: 140,
+                                        //   duration: 1500,
+                                        //   curve: Curves.easeIn,
+                                        //   onPointer: true,
+                                        //   debugPrint: false,
+                                        //   // fullScreen: false,
+                                        //   fitAndroidIos: BoxFit.cover,
+                                        //   fitWeb: BoxFitWeb.cover,
+                                        //   borderRadius:
+                                        //       BorderRadius.circular(70),
+                                        //   onLoading:
+                                        //       const CircularProgressIndicator(
+                                        //     color: Colors.indigoAccent,
+                                        //   ),
+                                        //   onError: const Icon(
+                                        //     Icons.error,
+                                        //     color: Colors.red,
+                                        //   ),
+                                        //   onTap: () {
+                                        //     debugPrint(
+                                        //         "©gabriel_patrick_souza");
+                                        //   },
+                                        // ),
                                         // CircleAvatar(
                                         //   radius: 8.h,
                                         //   backgroundColor: Colors.black26,

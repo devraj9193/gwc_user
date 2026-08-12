@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:gwc_customer_web/utils/navigation_helper.dart';
 import 'package:http/http.dart' as http;
 import 'package:file_picker/file_picker.dart';
+import 'package:intl/intl.dart';
+
 import '../../model/error_model.dart';
 import '../../utils/app_config.dart';
 import '../model/dashboard_model/report_upload_model/report_upload_model.dart';
@@ -152,7 +154,8 @@ class EvaluationProvider extends ChangeNotifier {
     if (model?.dateOfBirth != null &&
         model?.dateOfBirth != "null" &&
         model!.dateOfBirth!.isNotEmpty) {
-      dateOfBirth = DateTime.parse(model.dateOfBirth!);
+      dateOfBirth =
+          DateFormat("dd/MM/yyyy").parse(model.dateOfBirth!);
     }
     if (model?.timeOfBirth != null &&
         model?.timeOfBirth != "null" &&
@@ -741,7 +744,7 @@ class EvaluationProvider extends ChangeNotifier {
 
         // Navigate after successful submission
         if (lastPage) {
-          NavigationHelper.push(context, const DashboardScreen(index: 2));
+          NavigationHelper.push(context, const DashboardScreen(index: 0));
         } else {
           await controller.nextPage(
             duration: const Duration(milliseconds: 300),

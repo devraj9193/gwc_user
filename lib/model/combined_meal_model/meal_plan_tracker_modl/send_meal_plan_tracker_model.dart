@@ -54,9 +54,9 @@ class SubmitMealPlanTrackerModel {
     this.noEvacuationSymptoms,
     this.extremeHeadacheSymptoms,
     this.anxietySymptoms,
-  this.part2Symptoms,
-  this.part3Symptoms,
-  this.healingSigns,
+    this.part2Symptoms,
+    this.part3Symptoms,
+    this.healingSigns,
     this.nourishSigns,
     this.previousSymptoms,
   });
@@ -172,7 +172,7 @@ class SubmitMealPlanTrackerModel {
     if (phase != null) {
       data['phase'] = phase;
     }
-    if(mealPlanType != null){
+    if (mealPlanType != null) {
       data['meal_plan_type'] = mealPlanType;
     }
     if (anyMedications != null) {

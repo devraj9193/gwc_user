@@ -212,7 +212,7 @@ class _TicketListScreenState extends State<TicketListScreen>
             padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 1.h),
             child: buildAppBar(() {
               Navigator.push(context,
-                  MaterialPageRoute(builder: (_) => const DashboardScreen(index: 4)))
+                  MaterialPageRoute(builder: (_) => const DashboardScreen(index: 0)))
                   .then((value) {
                 if (true) {
                   setState(() {});

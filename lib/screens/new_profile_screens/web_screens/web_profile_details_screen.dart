@@ -148,7 +148,7 @@ class _WebProfileDetailsScreenState extends State<WebProfileDetailsScreen> {
                               fontSize: 6.dp),
                         ),
                         TextSpan(
-                          text: "22.3  ",
+                          text: "2.3.7   ",
                           style: TextStyle(
                             fontFamily: kFontBook,
                             color: gBlackColor,
@@ -949,7 +949,7 @@ class _WebProfileDetailsScreenState extends State<WebProfileDetailsScreen> {
                       text: "Yes",
                       isLoading: false,
                       radius: 5,
-                      buttonWidth: 15.w,
+                      // buttonWidth: 15.w,
                     ),
                     SizedBox(width: 5.w),
                     ButtonWidget(
@@ -957,7 +957,7 @@ class _WebProfileDetailsScreenState extends State<WebProfileDetailsScreen> {
                       text: "No",
                       isLoading: false,
                       radius: 5,
-                      buttonWidth: 15.w,
+                      // buttonWidth: 15.w,
                       color: gWhiteColor,
                       textColor: gsecondaryColor,
                     ),

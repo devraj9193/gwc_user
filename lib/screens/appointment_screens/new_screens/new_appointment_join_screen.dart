@@ -384,7 +384,7 @@ class _NewAppointmentJoinScreenState extends State<NewAppointmentJoinScreen>
                           text: 'Join',
                           isLoading: false,
                           radius: 10,
-                          buttonWidth: 25.w,
+                          // buttonWidth: 25.w,
                         ),
                       ),
                       SizedBox(height: 4.h),

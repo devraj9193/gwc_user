@@ -383,7 +383,7 @@ class _FinalFeedbackFormState extends State<FinalFeedbackForm> {
 
       Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(
-            builder: (context) => const DashboardScreen(index: 2,),
+            builder: (context) => const DashboardScreen(index: 0),
           ),
           (route) => route.isFirst);
     }

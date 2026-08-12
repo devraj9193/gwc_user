@@ -70,7 +70,7 @@ class _PpcConsultationSlotsState extends State<PpcConsultationSlots> {
     print("PPC nourishStartedDate : ${widget.nourishStartedDate}");
     print("PPC nourishTotalDays : ${widget.nourishTotalDays}");
 
-    if (widget.nourishStartedDate != "null") {
+    if (widget.nourishStartedDate != "null" || widget.nourishStartedDate!.isNotEmpty) {
       nourishDate =
           DateFormat("dd-MM-yyyy").parse("${widget.nourishStartedDate}");}
     else{
@@ -293,7 +293,7 @@ class _PpcConsultationSlotsState extends State<PpcConsultationSlots> {
                     },
               text: 'BOOK',
               isLoading: showBookingProgress,
-              buttonWidth: 20.w,
+              // buttonWidth: 20.w,
             ),
           )
         ],
@@ -522,7 +522,7 @@ class _PpcConsultationSlotsState extends State<PpcConsultationSlots> {
       Navigator.of(context)
           .pushAndRemoveUntil(
               MaterialPageRoute(
-                builder: (context) => DashboardScreen(index: 2),
+                builder: (context) => DashboardScreen(index: 0),
               ),
               (route) => route.isFirst)
           .then((value) {

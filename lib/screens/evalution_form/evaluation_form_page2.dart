@@ -8,11 +8,11 @@ import 'package:gwc_customer_web/widgets/dart_extensions.dart';
 import 'package:gwc_customer_web/widgets/text_fields/custom_date_text_field.dart';
 import 'package:provider/provider.dart';
 
+import '../../providers/dashboard_provider.dart';
 import '../../model/dashboard_model/report_upload_model/report_upload_model.dart';
 import '../../model/error_model.dart';
 import '../../model/evaluation_from_models/evaluation_model_format2.dart';
 import '../../model/evaluation_from_models/get_evaluation_model/child_get_evaluation_data_model.dart';
-import '../../providers/dashboard_provider.dart';
 import '../../repository/api_service.dart';
 import '../../repository/evaluation_form_repository/evanluation_form_repo.dart';
 import '../../services/evaluation_fome_service/evaluation_form_service.dart';
@@ -20,7 +20,6 @@ import '../../utils/app_config.dart';
 import '../../widgets/button_widget.dart';
 import '../../widgets/constants.dart';
 import '../../widgets/widgets.dart';
-import '../uvdesk/ticket_chat_screens/ticket_chat_screen.dart';
 import 'check_box_settings.dart';
 import 'package:http/http.dart' as http;
 
@@ -174,8 +173,6 @@ class _EvaluationFormPage2State extends State<EvaluationFormPage2> {
 
   @override
   void initState() {
-    // TODO: implement initState
-    // Start timer when entering screen
     _startTime = DateTime.now();
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
@@ -405,7 +402,7 @@ class _EvaluationFormPage2State extends State<EvaluationFormPage2> {
                 },
                 text: 'Submit',
                 isLoading: isSubmitPressed,
-                buttonWidth: 18.w,
+                // buttonWidth: 18.w,
               ),
             ),
           ],
@@ -2435,7 +2432,7 @@ class _EvaluationFormPage2State extends State<EvaluationFormPage2> {
         .submitEvaluationFormService(form, medicalReports);
     print("eval form response" + res.runtimeType.toString());
     if (res.runtimeType == ReportUploadModel) {
-      ReportUploadModel result = res;
+      // ReportUploadModel result = res;
       setState(() {
         isSubmitPressed = false;
       });

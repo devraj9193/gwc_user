@@ -1,28 +1,55 @@
+import 'dart:ui';
+
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
 import 'package:get/get.dart';
-import 'package:gwc_customer_web/providers/auth_provider.dart';
-import 'package:gwc_customer_web/providers/meal_plan_providers.dart';
-import 'package:gwc_customer_web/splash_screen.dart';
-import 'package:gwc_customer_web/utils/app_config.dart';
+import 'package:gwc_customer_web/controllers/providers/consultation_provider.dart';
+import 'package:gwc_customer_web/controllers/providers/mpg_form_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'dart:html' as html;
+import 'package:flutter/foundation.dart' show kIsWeb, kReleaseMode;
+
+import 'providers/auth_provider.dart';
 import 'providers/dashboard_provider.dart';
+import 'controllers/providers/eval_provider.dart';
+import 'controllers/providers/explanation_call_provider.dart';
+import 'controllers/providers/home_remedies_provider.dart';
+import 'controllers/providers/notification_provider.dart';
+import 'controllers/providers/profile_provider.dart';
+import 'controllers/providers/shipment_providers.dart';
 import 'providers/evaluation_provider.dart';
+import 'controllers/providers/meal_plan_providers.dart';
 import 'services/consultation_service/consultation_service.dart';
 import 'services/vlc_service/check_state.dart';
-
-// 👇 add this
-import 'dart:html' as html;
-import 'package:flutter/foundation.dart' show kReleaseMode;
+import 'splash_screen.dart';
+import 'utils/app_config.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  FlutterError.onError = (FlutterErrorDetails details) {
+    FlutterError.presentError(details);
+
+    debugPrint("Flutter Error");
+    debugPrint(details.exceptionAsString());
+    debugPrint(details.stack.toString());
+  };
+
+  PlatformDispatcher.instance.onError = (error, stack) {
+    debugPrint("Platform Error");
+    debugPrint(error.toString());
+    debugPrint(stack.toString());
+    return true;
+  };
+
   // ✅ disable right click only in release mode
-  if (kReleaseMode) {
-    html.document.onContextMenu.listen((event) => event.preventDefault());
+  if (kIsWeb && kReleaseMode) {
+    // ignore: undefined_prefixed_name
+    html.document.onContextMenu.listen(
+          (event) => event.preventDefault(),
+    );
   }
 
   AppConfig().preferences = await SharedPreferences.getInstance();
@@ -44,10 +71,18 @@ class _MyAppState extends State<MyApp> {
         providers: [
           ChangeNotifierProvider(create: (_) => CheckState()),
           ChangeNotifierProvider(create: (_) => AuthProvider()),
+          ChangeNotifierProvider(create: (_) => EvalProvider()..loadUser()),
           ChangeNotifierProvider(create: (_) => EvaluationProvider()),
+          ChangeNotifierProvider(create: (_) => HomeRemediesProvider()),
+          ChangeNotifierProvider(create: (_) => ConsultationProvider()),
+          ChangeNotifierProvider(create: (_) => NotificationProvider()),
           ChangeNotifierProvider(create: (_) => DashboardProvider()),
+          ChangeNotifierProvider(create: (_) => ProfileProvider()),
           ChangeNotifierProvider(create: (_) => ConsultationService()),
+          ChangeNotifierProvider(create: (_) => ShipmentProviders()),
           ChangeNotifierProvider(create: (_) => MealPlanProvider()),
+          ChangeNotifierProvider(create: (_) => ExplanationCallProvider()),
+          ChangeNotifierProvider(create: (_) => MpgFormProvider()),
         ],
         child: GetMaterialApp(
           supportedLocales: const [Locale("en")],
@@ -70,6 +105,7 @@ class MyCustomScrollBehavior extends MaterialScrollBehavior {
   Set<PointerDeviceKind> get dragDevices => {
     PointerDeviceKind.touch,
     PointerDeviceKind.mouse,
+    PointerDeviceKind.trackpad,
   };
 }
 

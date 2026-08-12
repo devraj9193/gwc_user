@@ -6,7 +6,10 @@ import 'package:gwc_customer_web/screens/new_profile_screens/reports_screens/my_
 import 'package:gwc_customer_web/screens/new_profile_screens/yoga_screens/my_yoga_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:badges/badges.dart' as badges;
+import '../../new_screens/eval_screens/eval_screen.dart';
+import '../../new_screens/mpg_forms/mpg_form.dart';
 import '../../utils/app_config.dart';
+import '../../utils/responsive_helper.dart';
 import '../../widgets/constants.dart';
 import '../../widgets/widgets.dart';
 import '../appointment_screens/consultation_screens/upload_files.dart';
@@ -27,6 +30,7 @@ import 'feedback_screen/feedback_screen.dart';
 import 'get_evaluation_screen/get_evaluation_screen.dart';
 import 'gut_reset_reflection_screens/gut_reset_reflection_screen.dart';
 import 'my_order_screens/my_order_screen.dart';
+import 'my_profile.dart';
 
 class NewProfileScreen extends StatefulWidget {
   final bool? showBadge;
@@ -45,6 +49,8 @@ class _NewProfileScreenState extends State<NewProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final responsive = ResponsiveHelper(context);
+
     return Scaffold(
       backgroundColor: gsecondaryColor,
       body: SafeArea(
@@ -91,10 +97,7 @@ class _NewProfileScreenState extends State<NewProfileScreen> {
                         Expanded(
                           child: SingleChildScrollView(
                             child: SizedBox(
-                              width:
-                                  MediaQuery.of(context).size.shortestSide > 600
-                                      ? 50.w
-                                      : double.maxFinite,
+                              width: double.maxFinite,
                               child: Column(
                                 children: [
                                   SizedBox(
@@ -217,9 +220,10 @@ class _NewProfileScreenState extends State<NewProfileScreen> {
                                       "My Profile", () {
                                     Navigator.of(context).push(
                                       MaterialPageRoute(
-                                        builder: (context) =>
-                                            const ProfileDetailsScreen(),
-                                      ),
+                                          builder: (context) =>
+                                              const MyProfile()
+                                          // const ProfileDetailsScreen(),
+                                          ),
                                     );
                                   }),
                                   profileTile(
@@ -289,40 +293,63 @@ class _NewProfileScreenState extends State<NewProfileScreen> {
                                           MaterialPageRoute(
                                             builder: (context) =>
                                                 // const ScratchCardScreen(),
-                                                const EvaluationFormScreen(),
+                                                const EvalScreen(),
                                           ),
                                         );
                                       })),
-                                  profileTile(
-                                    "assets/images/noun-chat-5153452.png",
-                                    "Chat Support",
-                                    () {
-                                      Navigator.push(
-                                        context,
-                                        MaterialPageRoute(
-                                          builder: (_) => TicketChatScreen(
-                                            userName:
-                                                "${_pref.getString(AppConfig.User_Name)}",
-                                            thumbNail:
-                                                "${_pref.getString(AppConfig.User_Profile)}",
-                                            ticketId: _pref.getString(
-                                                    AppConfig.User_ticket_id) ??
-                                                '',
-                                            subject: '',
-                                            email:
-                                                "${_pref.getString(AppConfig.User_Email)}",
-                                            ticketStatus: 1,
+                                  Visibility(
+                                    visible: kDebugMode,
+                                    child: profileTile(
+                                      "assets/images/Group 2753.png",
+                                      "MPG Forms",
+                                      () {
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (context) =>
+                                                const MpgForm(currentForm: 1),
                                           ),
-                                        ),
-                                      );
-                                    },
-                                    showBadge: widget.showBadge,
+                                        );
+                                      },
+                                      showIcon: true,
+                                    ),
                                   ),
-                                  profileTile(
-                                      "assets/images/new_ds/support.png",
-                                      "Call Support", () {
-                                    showSupportCallSheet(context);
-                                  }),
+                                  Visibility(
+                                    visible: kDebugMode,
+                                    child: profileTile(
+                                      "assets/images/noun-chat-5153452.png",
+                                      "Chat Support",
+                                      () {
+                                        Navigator.push(
+                                          context,
+                                          MaterialPageRoute(
+                                            builder: (_) => TicketChatScreen(
+                                              userName:
+                                                  "${_pref.getString(AppConfig.User_Name)}",
+                                              thumbNail:
+                                                  "${_pref.getString(AppConfig.User_Profile)}",
+                                              ticketId: _pref.getString(
+                                                      AppConfig
+                                                          .User_ticket_id) ??
+                                                  '',
+                                              subject: '',
+                                              email:
+                                                  "${_pref.getString(AppConfig.User_Email)}",
+                                              ticketStatus: 1,
+                                            ),
+                                          ),
+                                        );
+                                      },
+                                      showBadge: widget.showBadge,
+                                    ),
+                                  ),
+                                  Visibility(
+                                    visible: kDebugMode,
+                                    child: profileTile(
+                                        "assets/images/new_ds/support.png",
+                                        "Call Support", () {
+                                      showSupportCallSheet(context);
+                                    }),
+                                  ),
                                 ],
                               ),
                             ),

@@ -17,8 +17,8 @@ import 'package:gwc_customer_web/widgets/widgets.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
 import 'package:http/http.dart' as http;
 import 'package:get/get.dart';
-import 'package:image_network/image_network.dart';
 import '../../repository/home_remedies_repository/home_remedies_repository.dart';
+import '../../widgets/iamge_picker_widget/thumbnail_view.dart';
 import 'new_know_more_screen.dart';
 
 class HomeRemediesScreen extends StatefulWidget {
@@ -193,37 +193,43 @@ class _HomeRemediesScreenState extends State<HomeRemediesScreen> {
                                     ),
                                     child: Align(
                                       alignment: Alignment.center,
-                                      child: ImageNetwork(
-                                        image: problemList[index].thumbnail,
+                                      child: ThumbnailView(
+                                        context: context,
+                                        imageUrl:  problemList[index].thumbnail,
                                         height: 23.h,
                                         width: 15.w,
-                                        fitAndroidIos: BoxFit.contain,
-                                        fitWeb: BoxFitWeb.contain,
-                                        onLoading:
-                                            const CircularProgressIndicator(
-                                          color: Colors.indigoAccent,
-                                        ),
-                                        onError: Image.asset(
-                                            "assets/images/placeholder.png"),
-                                        onTap: () {
-                                          Get.to(
-                                            () => NewKnowMoreScreen(
-                                              knowMore:
-                                                  problemList[index].knowMore,
-                                              healAtHome:
-                                                  problemList[index].healAtHome,
-                                              healAnywhere: problemList[index]
-                                                  .healAnywhere,
-                                              whenToReachUs: problemList[index]
-                                                  .whenToReachUs,
-                                              title: problemList[index]
-                                                  .name
-                                                  .toString(),
-                                            ),
-                                          );
-                                          debugPrint("©gabriel_patrick_souza");
-                                        },
                                       ),
+                                      // ImageNetwork(
+                                      //   image: problemList[index].thumbnail,
+                                      //   height: 23.h,
+                                      //   width: 15.w,
+                                      //   fitAndroidIos: BoxFit.contain,
+                                      //   fitWeb: BoxFitWeb.contain,
+                                      //   onLoading:
+                                      //       const CircularProgressIndicator(
+                                      //     color: Colors.indigoAccent,
+                                      //   ),
+                                      //   onError: Image.asset(
+                                      //       "assets/images/placeholder.png"),
+                                      //   onTap: () {
+                                      //     Get.to(
+                                      //       () => NewKnowMoreScreen(
+                                      //         knowMore:
+                                      //             problemList[index].knowMore,
+                                      //         healAtHome:
+                                      //             problemList[index].healAtHome,
+                                      //         healAnywhere: problemList[index]
+                                      //             .healAnywhere,
+                                      //         whenToReachUs: problemList[index]
+                                      //             .whenToReachUs,
+                                      //         title: problemList[index]
+                                      //             .name
+                                      //             .toString(),
+                                      //       ),
+                                      //     );
+                                      //     debugPrint("©gabriel_patrick_souza");
+                                      //   },
+                                      // ),
                                     ),
                                   ),
                                   SizedBox(height: 1.5.h),
@@ -335,37 +341,43 @@ class _HomeRemediesScreenState extends State<HomeRemediesScreen> {
                                         )),
                                     child: Align(
                                       alignment: Alignment.center,
-                                      child: ImageNetwork(
-                                        image: problemList[index].thumbnail,
+                                      child: ThumbnailView(
+                                        context: context,
+                                        imageUrl:  problemList[index].thumbnail,
                                         height: 23.h,
                                         width: 15.w,
-                                        fitAndroidIos: BoxFit.contain,
-                                        fitWeb: BoxFitWeb.contain,
-                                        onLoading:
-                                            const CircularProgressIndicator(
-                                          color: Colors.indigoAccent,
-                                        ),
-                                        onError: Image.asset(
-                                            "assets/images/placeholder.png"),
-                                        onTap: () {
-                                          Get.to(
-                                            () => NewKnowMoreScreen(
-                                              knowMore:
-                                                  problemList[index].knowMore,
-                                              healAtHome:
-                                                  problemList[index].healAtHome,
-                                              healAnywhere: problemList[index]
-                                                  .healAnywhere,
-                                              whenToReachUs: problemList[index]
-                                                  .whenToReachUs,
-                                              title: problemList[index]
-                                                  .name
-                                                  .toString(),
-                                            ),
-                                          );
-                                          debugPrint("©gabriel_patrick_souza");
-                                        },
                                       ),
+                                      // ImageNetwork(
+                                      //   image: problemList[index].thumbnail,
+                                      //   height: 23.h,
+                                      //   width: 15.w,
+                                      //   fitAndroidIos: BoxFit.contain,
+                                      //   fitWeb: BoxFitWeb.contain,
+                                      //   onLoading:
+                                      //       const CircularProgressIndicator(
+                                      //     color: Colors.indigoAccent,
+                                      //   ),
+                                      //   onError: Image.asset(
+                                      //       "assets/images/placeholder.png"),
+                                      //   onTap: () {
+                                      //     Get.to(
+                                      //       () => NewKnowMoreScreen(
+                                      //         knowMore:
+                                      //             problemList[index].knowMore,
+                                      //         healAtHome:
+                                      //             problemList[index].healAtHome,
+                                      //         healAnywhere: problemList[index]
+                                      //             .healAnywhere,
+                                      //         whenToReachUs: problemList[index]
+                                      //             .whenToReachUs,
+                                      //         title: problemList[index]
+                                      //             .name
+                                      //             .toString(),
+                                      //       ),
+                                      //     );
+                                      //     debugPrint("©gabriel_patrick_souza");
+                                      //   },
+                                      // ),
                                     ),
                                   ),
                                   SizedBox(height: 1.5.h),

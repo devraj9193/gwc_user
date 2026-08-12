@@ -1,109 +1,73 @@
-<!DOCTYPE html><html><head>
-  <!--
-    If you are serving your web app in a path other than the root, change the
-    href value below to reflect the base path you are serving from.
-
-    The path provided below has to start and end with a slash "/" in order for
-    it to work correctly.
-
-    For more details:
-    * https://developer.mozilla.org/en-US/docs/Web/HTML/Element/base
-
-    This is a placeholder for base href that will be replaced by the value of
-    the `--base-href` argument provided to `flutter build`.
-  -->
+<!DOCTYPE html>
+<html>
+<head>
   <base href="$FLUTTER_BASE_HREF">
 
   <meta charset="UTF-8">
   <meta content="IE=Edge" http-equiv="X-UA-Compatible">
   <meta name="description" content="Gut Reset Program">
 
-  <!-- iOS meta tags & icons -->
-  <meta name="apple-mobile-web-app-capable" content="yes">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet">
+
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black">
-  <meta name="apple-mobile-web-app-title" content="gwc_customer_web">
-  <link rel="apple-touch-icon" href="logo.png">
+  <meta name="apple-mobile-web-app-title" content="Get Wellness Club">
 
-  <!-- Favicon -->
-  <link rel="icon" type="image/png" href="logo.png">
+  <link rel="icon" type="image/png" href="favicon.png">
+  <link rel="apple-touch-icon" href="favicon.png">
 
-  <title>Gut Wellness Club WebApp</title>
+  <title>Gut Wellness Club</title>
   <link rel="manifest" href="manifest.json">
 
-<!--  Right Click disable in web-->
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+
+  <meta
+          name="viewport"
+          content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
 <!--  <script>-->
-<!--  document.addEventListener('contextmenu', function(e) {-->
-<!--    e.preventDefault();-->
-<!--  });-->
-
-<!--  document.onkeydown = function(e) {-->
-<!--    // F12 key-->
-<!--    if(e.keyCode == 123) {-->
-<!--      return false;-->
-<!--    }-->
-<!--    // Ctrl+Shift+I-->
-<!--    if(e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)) {-->
-<!--      return false;-->
-<!--    }-->
-<!--    // Ctrl+Shift+C-->
-<!--    if(e.ctrlKey && e.shiftKey && e.keyCode == 'C'.charCodeAt(0)) {-->
-<!--      return false;-->
-<!--    }-->
-<!--    // Ctrl+Shift+J-->
-<!--    if(e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)) {-->
-<!--      return false;-->
-<!--    }-->
-<!--    // Ctrl+U-->
-<!--    if(e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) {-->
-<!--      return false;-->
-<!--    }-->
-<!--  }-->
+<!--    window.flutterWebRenderer = "canvaskit";-->
 <!--  </script>-->
-
-  <script>
-    // The value below is injected by flutter build, do not touch.
-    const serviceWorkerVersion = null;
-  </script>
-  <!-- This script adds the flutter initialization JS code -->
-  <script src="flutter.js" defer=""></script>
 
   <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
 
-  <!-- Croppie -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/croppie/2.6.5/croppie.css">
-  <script defer="" src="https://cdnjs.cloudflare.com/ajax/libs/exif-js/2.3.0/exif.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/exif-js/2.3.0/exif.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/croppie/2.6.5/croppie.min.js"></script>
 
-  <script type="application/javascript" src="/assets/packages/flutter_inappwebview_web/assets/web/web_support.js" defer=""></script>
-
-  <script src="//cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.min.js"></script>
-  <script type="text/javascript">
-   pdfjsLib.GlobalWorkerOptions.workerSrc = "//cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.worker.min.js";
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.min.js"></script>
+  <script>
+    pdfjsLib.GlobalWorkerOptions.workerSrc =
+      "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.worker.min.js";
   </script>
 
-  <!-- cropperjs -->
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.css">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.2/cropper.min.js"></script>
 
-  <script src="https://cdn.jsdelivr.net/npm/pica@9.0.1/dist/pica.min.js" ></script>
+  <script src="https://cdn.jsdelivr.net/npm/pica@9.0.1/dist/pica.min.js"></script>
 
-  <!-- or -->
+  <script
+          src="/assets/packages/flutter_inappwebview_web/assets/web/web_support.js"
+          type="application/javascript"
+          defer>
+  </script>
 
-  <script src="https://unpkg.com/pica/dist/pica.min.js" ></script>
-  
-    <!-- ... -->
-    <script type="application/javascript" src="/assets/packages/flutter_inappwebview_web/assets/web/web_support.js" defer=""></script>
-    <!-- ... -->
-    <style id="splash-screen-style">
+  <style id="splash-screen-style">
     html {
-      height: 100%
+      height: 100%;
     }
 
     body {
       margin: 0;
       min-height: 100%;
       background-color: #E8D574;
-          background-size: 100% 100%;
+      background-size: 100% 100%;
     }
 
     .center {
@@ -111,24 +75,26 @@
       position: absolute;
       top: 50%;
       left: 50%;
-      -ms-transform: translate(-50%, -50%);
       transform: translate(-50%, -50%);
     }
 
     .contain {
-      display:block;
-      width:100%; height:100%;
+      display: block;
+      width: 100%;
+      height: 100%;
       object-fit: contain;
     }
 
     .stretch {
-      display:block;
-      width:100%; height:100%;
+      display: block;
+      width: 100%;
+      height: 100%;
     }
 
     .cover {
-      display:block;
-      width:100%; height:100%;
+      display: block;
+      width: 100%;
+      height: 100%;
       object-fit: cover;
     }
 
@@ -136,7 +102,6 @@
       position: absolute;
       bottom: 0;
       left: 50%;
-      -ms-transform: translate(-50%, 0);
       transform: translate(-50%, 0);
     }
 
@@ -155,117 +120,100 @@
     @media (prefers-color-scheme: dark) {
       body {
         background-color: #E8D574;
-          }
+      }
     }
   </style>
+
   <script id="splash-screen-script">
     function removeSplashFromWeb() {
       document.getElementById("splash")?.remove();
       document.getElementById("splash-branding")?.remove();
       document.body.style.background = "transparent";
     }
-  </script>
-  <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport">
-  <script type="text/javascript">
-    window.flutterWebRenderer = "html";
-  </script>
 
-  <script type="text/javascript" src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1"></script>
+    window.removeSplashFromWeb = removeSplashFromWeb;
 
-  <script type="text/javascript">
-  window.initCastPlayer = function () {
-    const castButton = document.getElementById("cast-button");
-    const video = document.getElementById("video");
+    window.initCastPlayer = function () {
+      const castButton = document.getElementById("cast-button");
+      const video = document.getElementById("video");
 
-    castButton?.addEventListener("click", async () => {
+      if (!castButton || !video || !window.cast) return;
+
+      castButton.addEventListener("click", async () => {
+        try {
+          const context = cast.framework.CastContext.getInstance();
+          context.setOptions({
+            receiverApplicationId: chrome.cast.media.DEFAULT_MEDIA_RECEIVER_APP_ID,
+            autoJoinPolicy: chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED
+          });
+
+          const session = await context.requestSession();
+          const mediaInfo = new chrome.cast.media.MediaInfo(video.src, "video/mp4");
+          const request = new chrome.cast.media.LoadRequest(mediaInfo);
+          await session.loadMedia(request);
+        } catch (e) {
+          console.error("Casting failed:", e);
+        }
+      });
+    };
+
+    window.castToTV = async function (url) {
       try {
         const context = cast.framework.CastContext.getInstance();
         context.setOptions({
           receiverApplicationId: chrome.cast.media.DEFAULT_MEDIA_RECEIVER_APP_ID,
-          autoJoinPolicy: chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED,
+          autoJoinPolicy: chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED
         });
 
-        const session = await context.requestSession();
-        const mediaInfo = new chrome.cast.media.MediaInfo(video.src, "video/mp4");
+        const mediaInfo = new chrome.cast.media.MediaInfo(url, "video/mp4");
         const request = new chrome.cast.media.LoadRequest(mediaInfo);
-        session.loadMedia(request);
-      } catch (e) {
-        console.error("Casting failed:", e);
-      }
-    });
-  };
 
-  window.addEventListener("load", () => {
-    const script = document.createElement("script");
-    script.src = "https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1";
-    script.onload = window.initCastPlayer;
-    document.head.appendChild(script);
-  });
-  </script>
-
-  <meta name="flutter-web-renderer" content="canvaskit">
-
-</head>
-
-
-<body>
-  <picture id="splash">
-      <source srcset="splash/img/light-1x.gif 1x, splash/img/light-2x.gif 2x, splash/img/light-3x.gif 3x, splash/img/light-4x.gif 4x" media="(prefers-color-scheme: light)">
-      <source srcset="splash/img/dark-1x.gif 1x, splash/img/dark-2x.gif 2x, splash/img/dark-3x.gif 3x, splash/img/dark-4x.gif 4x" media="(prefers-color-scheme: dark)">
-      <img class="center" aria-hidden="true" src="splash/img/light-1x.gif" alt="">
-  </picture>
-  <script>
-    window.addEventListener('load', function(ev) {
-      // Download main.dart.js
-      _flutter.loader.loadEntrypoint({
-        serviceWorker: {
-          serviceWorkerVersion: serviceWorkerVersion,
-        },
-        onEntrypointLoaded: function(engineInitializer) {
-          engineInitializer.initializeEngine().then(function(appRunner) {
-            appRunner.runApp();
-          });
-        }
-      });
-    });
-  </script>
-  <script type="text/javascript">
-    window['castToTV'] = function (url) {
-      console.log("Trying to cast: " + url);
-
-      const context = cast.framework.CastContext.getInstance();
-      context.setOptions({
-        receiverApplicationId: chrome.cast.media.DEFAULT_MEDIA_RECEIVER_APP_ID,
-        autoJoinPolicy: chrome.cast.AutoJoinPolicy.ORIGIN_SCOPED
-      });
-
-      const mediaInfo = new chrome.cast.media.MediaInfo(url, 'video/mp4');
-      const request = new chrome.cast.media.LoadRequest(mediaInfo);
-
-      context.requestSession().then(() => {
+        await context.requestSession();
         const session = context.getCurrentSession();
-        session.loadMedia(request).then(
-          function () {
-            console.log("Cast started!");
-          },
-          function (error) {
-            console.error("Cast loadMedia error:", error);
-          }
-        );
-      }).catch(function (err) {
-        console.error("Cast session error:", err);
-      });
+        await session.loadMedia(request);
+      } catch (e) {
+        console.error("Cast error:", e);
+      }
     };
   </script>
+</head>
 
-  <script type="module" async>
-    import * as pdfjsLib from 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.9.155/pdf.min.mjs';
-    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.9.155/pdf.worker.min.mjs";
-  </script>
+<body>
+<picture id="splash">
+  <source
+          srcset="splash/img/light-1x.gif 1x, splash/img/light-2x.gif 2x, splash/img/light-3x.gif 3x, splash/img/light-4x.gif 4x"
+          media="(prefers-color-scheme: light)">
+  <source
+          srcset="splash/img/dark-1x.gif 1x, splash/img/dark-2x.gif 2x, splash/img/dark-3x.gif 3x, splash/img/dark-4x.gif 4x"
+          media="(prefers-color-scheme: dark)">
+  <img class="center" aria-hidden="true" src="splash/img/light-1x.gif" alt="">
+</picture>
 
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.min.js"></script>
-  <script type="text/javascript">
-    pdfjsLib.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.11.338/pdf.worker.min.js";
-  </script>
+<script>
+  window.addEventListener('load', function () {
+    var script = document.createElement('script');
+    script.src = "main.dart.js?v=2.6.3";
+    document.body.appendChild(script);
+  });
+</script>
 
-</body></html>
+<script>
+  // Enable spellcheck globally for Flutter Web
+  document.addEventListener('DOMContentLoaded', function() {
+    const observer = new MutationObserver(function(mutations) {
+      const inputs = document.querySelectorAll('input[type="text"], input[type="email"], input[type="search"], input[type="tel"], input[type="url"], textarea');
+      inputs.forEach(input => {
+        input.setAttribute('spellcheck', 'true');
+        input.setAttribute('autocorrect', 'on');
+        input.setAttribute('autocapitalize', 'sentences');
+      });
+    });
+
+    observer.observe(document.body, {
+      childList: true,
+      subtree: true
+    });
+  });
+</script>
+</body>
+</html>

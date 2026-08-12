@@ -7,11 +7,12 @@ import '../../../repository/api_service.dart';
 import '../../../repository/profile_repository/settings_repo.dart';
 import '../../../services/profile_screen_service/settings_service.dart';
 import '../../../utils/app_config.dart';
+import '../../../utils/responsive_helper.dart';
 import '../../../widgets/constants.dart';
-import '../../../widgets/unfocus_widget.dart';
 import '../../../widgets/widgets.dart';
 import '../../profile_screens/faq_screens/faq_answers_screen.dart';
 import '../../profile_screens/faq_screens/faq_detailed_list_screen.dart';
+import 'faq_hover_grid_item.dart';
 
 class WebFaqScreen extends StatefulWidget {
   const WebFaqScreen({Key? key}) : super(key: key);
@@ -22,55 +23,20 @@ class WebFaqScreen extends StatefulWidget {
 
 class _WebFaqScreenState extends State<WebFaqScreen> {
   final searchController = TextEditingController();
-  //FAQs
-  //
-  // GENERAL QUERY
-  //
-  // 1. Can I skip a day and restart?
-  // No, this will drastically reduce the efficacy.
-  //
-  // 2. Can the program be followed by a family member?
-  // No, each program is customized based on your gut & hence will not work for another person.
-  //
-  // 3. Will I get a refund if i can't continue?
-  // Once your program has been created we will not be able to issue a refund.
-
-  // YOGA PLAN QUERY
-  //
-  // 1. Can I skip yoga?
-  // Not at all, Yoga does 30% of the work in your program & is vital.
-  //
-  // 2. When should I do yoga?
-  // Please follow your yoga modules as prescribed in your Diet & Yoga plans
-  //
-  // 3. I am not fit enough to do the yoga modules.
-  // Get in touch with us & we’ll have it changed for you.
-
-  // 1. Can I have ice cream/supplements/curd/egg/apple cider vinegar?
-  // No, None. This will drastically reduce the efficacy.
-  //
-  // 2. Can I add flavoring to the meals?
-  // Yes but only the ones prescribed in your plan. Honey is something you can add.
-  //
-  // 3. I am out the whole day today & will be unable to follow my plan, can I have something from
-  // outside?
-  // Only fruits, boiled vegetables, fruit juices & tender coconut water. No milk, No sugar.
 
   List<GridTileItems> faqGridList = [
-    // GridTileItems("Transaction", "assets/images/faq/transaction_faq.png"),
-    // GridTileItems("Subscription", "assets/images/faq/subscription_faq.png"),
-    GridTileItems(0, "Consultation", "assets/images/faq/consultation_faq.png"),
-    GridTileItems(1, "Our products", "assets/images/faq/ourproducts_faq.png"),
-    GridTileItems(2, "Program Based", "assets/images/faq/program_faq.png"),
-    GridTileItems(3, "Meals/Recipe", "assets/images/faq/meals_faq.png"),
-    GridTileItems(4, "Food\nPrescriptions", "assets/images/faq/food_faq.png"),
-    GridTileItems(5, "Post Program", "assets/images/faq/postprogram_faq.png"),
+    GridTileItems(0, "Consultation", "assets/images/faq/consultation.png"),
+    GridTileItems(1, "Our products", "assets/images/faq/our_products.png"),
+    GridTileItems(2, "Program Based", "assets/images/faq/program_based.png"),
+    GridTileItems(3, "Meals/Recipe", "assets/images/faq/meals.png"),
+    GridTileItems(4, "Food\nPrescriptions", "assets/images/faq/food.png"),
+    GridTileItems(5, "Post Program", "assets/images/faq/post_program.png"),
     GridTileItems(
-        6, "Medicines/\nSupplements", "assets/images/faq/medicines_faq.png"),
+        6, "Medicines/\nSupplements", "assets/images/faq/medicines.png"),
     GridTileItems(
-        7, "Challenges and Adherence", "assets/images/faq/challenges_faq.png"),
+        7, "Challenges and Adherence", "assets/images/faq/challenges.png"),
     GridTileItems(8, "Program\nOutcomes", "assets/images/faq/outcomes_faq.png"),
-    GridTileItems(9, "Move", "assets/images/faq/yoga.png"),
+    GridTileItems(9, "Move", "assets/images/faq/move.png"),
     GridTileItems(10, "Calm", "assets/images/faq/calm.png"),
   ];
 
@@ -87,6 +53,7 @@ class _WebFaqScreenState extends State<WebFaqScreen> {
   }
 
   bool showLoading = true;
+
   getFaqListData() async {
     final res = await SettingsService(repository: repo).getFaqListService();
 
@@ -139,144 +106,163 @@ class _WebFaqScreenState extends State<WebFaqScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final responsive = ResponsiveHelper(context);
+
     return showLoading
         ? Padding(
             padding: EdgeInsets.symmetric(vertical: 30.h),
             child: buildCircularIndicator(),
           )
-        : showGrids();
+        : showGrids(responsive);
   }
 
-  showGrids() {
-    return SingleChildScrollView(
-      child: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12.0),
-            child: Center(
-              child: Text(
-                "How Can We Help You ?",
-                style: TextStyle(
-                    fontFamily: kFontBold,
-                    color: gBlackColor,
-                    fontSize: eUser().mainHeadingFontSize),
+  final List<Map<String, dynamic>> items = [
+    {"title": "Consultation", "icon": Icons.local_hospital},
+    {"title": "Our products", "icon": Icons.shopping_bag},
+    {"title": "Program Based", "icon": Icons.calendar_month},
+    {"title": "Meals/Recipe", "icon": Icons.menu_book},
+    {"title": "Food Prescriptions", "icon": Icons.restaurant},
+    {"title": "Post Program", "icon": Icons.volunteer_activism},
+    {"title": "Medicines/\nSupplements", "icon": Icons.medication},
+    {"title": "Challenges and\nAdherence", "icon": Icons.assignment},
+    {"title": "Program Outcomes", "icon": Icons.person},
+    {"title": "Move", "icon": Icons.self_improvement},
+  ];
+
+  showGrids(ResponsiveHelper responsive) {
+    return Column(
+      children: [
+        Padding(
+          padding: EdgeInsets.only(top: 3.h, bottom: 2.h),
+          child: Center(
+            child: Text(
+              "How Can We Help You ?",
+              style: TextStyle(
+                fontFamily: fontMedium,
+                color: gBlackColor,
+                fontSize: fontSize18,
               ),
             ),
           ),
-          SizedBox(height: 1.h),
-          buildSearchWidget(),
-          SizedBox(height: 3.h),
-          searchController.text.isNotEmpty ? buildSearchList() : buildGrids(),
-        ],
-      ),
+        ),
+        buildSearchWidget(),
+        SizedBox(height: 5.h),
+        Expanded(
+          child: GridView.builder(
+            padding: EdgeInsets.symmetric(
+                horizontal: responsive.isDesktop ? 2.w : 3.w),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: responsive.screenWidth < 1100
+                  ? 5
+                  : 6,
+              crossAxisSpacing: 16,
+              mainAxisSpacing: 16,
+              mainAxisExtent: responsive.screenWidth < 1100
+                  ? 160
+                  : 140,
+            ),
+            itemCount: faqGridList.length,
+            itemBuilder: (context, idx) {
+              final item = faqGridList[idx];
+
+              return HoverGridItem(
+                item: item,
+                onTap: () {
+                  goToScreen(
+                    FaqDetailedList(
+                      title: item.name,
+                      faqList: item.faqList,
+                    ),
+                  );
+                },
+              );
+            },
+          ),
+        ),
+        // Expanded(
+        //   child: SingleChildScrollView(
+        //     child: Wrap(
+        //       spacing: 1.w,
+        //       runSpacing: 2.h,
+        //       children: List.generate(faqGridList.length, (idx) {
+        //         final item = faqGridList[idx];
+        //         return SizedBox(
+        //           width: (100.w - 2.w) / 9.5,
+        //           height: 135,
+        //           child: HoverGridItem(
+        //             item: item,
+        //             onTap: () {
+        //               goToScreen(FaqDetailedList(title: item.name,faqList: item.faqList));
+        //             },
+        //           ),
+        //         );
+        //       }),
+        //     ),
+        //   ),
+        // ),
+      ],
     );
   }
 
   buildSearchWidget() {
-    return Center(
-      child: Container(
-        width: 50.w,
-        height: 6.h,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(10),
-          color: Colors.white,
-          // border: Border.all(color: gHintTextColor, width: 1.0),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.grey.withOpacity(0.3),
-              blurRadius: 2,
-            ),
-          ],
-        ),
+    return Card(
+      elevation: 5,
+      color: gWhiteColor,
+      shadowColor: Colors.black.withOpacity(0.3),
+      margin: EdgeInsets.symmetric(horizontal: 10.w),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: SizedBox(
+        height: 55,
         child: Row(
-          // crossAxisAlignment: CrossAxisAlignment.center,
-          // mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            /// 🔴 SEARCH ICON SECTION
             Container(
-              height: 6.h,
-              padding: EdgeInsets.symmetric(horizontal: 1.w),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.only(
-                  topLeft: Radius.circular(10),
-                  bottomLeft: Radius.circular(10),
-                ),
-                color: gsecondaryColor,
-              ),
-              child: Icon(
-                Icons.search,
-                color: gWhiteColor,
-                size: 2.5.h,
-              ),
+              width: 55,
+              height: double.infinity,
+              color:
+                  Colors.red, // ✅ no need borderRadius (handled by Card clip)
+              alignment: Alignment.center,
+              child: const Icon(Icons.search, color: Colors.white),
             ),
+
+            /// 🔍 INPUT
             Expanded(
               child: Padding(
-                padding: EdgeInsets.only(top: 1.h),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
                 child: TextFormField(
                   controller: searchController,
                   textAlign: TextAlign.start,
+                  style: TextStyle(
+                    fontFamily: "GothamBook",
+                    color: gBlackColor,
+                    fontSize: 13.sp,
+                  ),
                   decoration: InputDecoration(
-                    // prefixIconConstraints: BoxConstraints.tight(Size.square(30)),
-                    // prefixIcon: IntrinsicWidth(
-                    //   child: Container(
-                    //     decoration: BoxDecoration(
-                    //       borderRadius: BorderRadius.only(
-                    //           topLeft: Radius.circular(6),
-                    //           bottomLeft: Radius.circular(6)
-                    //       ),
-                    //       color: gsecondaryColor,
-                    //     ),
-                    //     child: Icon(
-                    //       Icons.search,
-                    //       color: gWhiteColor,
-                    //       size: 14.sp,
-                    //     ),
-                    //   ),
-                    // ),
-                    suffixIcon: GestureDetector(
-                      onTap: () {
-                        setState(() {
-                          searchController.clear();
-                          searchedFAQResults.clear();
-                        });
-                      },
-                      child: Padding(
-                        padding: EdgeInsets.only(bottom: 1.h),
-                        child: Icon(
-                          Icons.cancel_outlined,
-                          color: gBlackColor,
-                          size: 2.5.h,
-                        ),
-                      ),
-                    ),
-                    contentPadding: EdgeInsets.only(left: 20),
                     hintText: "Search...",
-                    // suffixIcon: searchController.text.isNotEmpty
-                    //     ? GestureDetector(
-                    //         child:
-                    //             Icon(Icons.close_outlined, size: 2.h, color: gBlackColor),
-                    //         onTap: () {
-                    //           searchController.clearComposing();
-                    //           FocusScope.of(context).requestFocus(FocusNode());
-                    //         },
-                    //       )
-                    //     : null,
                     hintStyle: TextStyle(
                       fontFamily: kFontBook,
-                      color: gBlackColor,
+                      color: gBlackColor.withOpacity(0.5),
                       fontSize: 11.sp,
                     ),
                     border: InputBorder.none,
+                    isDense: true, // ✅ better vertical alignment
                   ),
-                  style: TextStyle(
-                      fontFamily: "GothamBook",
-                      color: gBlackColor,
-                      fontSize: 13.sp),
-                  onChanged: (value) {
-                    onSearchTextChanged(value);
-                  },
+                  onChanged: onSearchTextChanged,
                 ),
               ),
-            )
+            ),
+
+            /// ❓ HELP ICON
+            Padding(
+              padding: const EdgeInsets.only(right: 12),
+              child: Icon(
+                Icons.help_outline,
+                color: Colors.grey.shade400,
+              ),
+            ),
           ],
         ),
       ),
@@ -284,76 +270,110 @@ class _WebFaqScreenState extends State<WebFaqScreen> {
     // return Center(
     //   child: Container(
     //     width: 50.w,
-    //     height: 30,
+    //     height: 7.h,
     //     decoration: BoxDecoration(
-    //       borderRadius: BorderRadius.circular(6),
+    //       borderRadius: BorderRadius.circular(10),
     //       color: Colors.white,
     //       // border: Border.all(color: gHintTextColor, width: 1.0),
     //       boxShadow: [
     //         BoxShadow(
-    //           color: Colors.grey.withOpacity(0.3),
-    //           blurRadius: 2,
+    //           color: gGreyColor.withOpacity(0.1),
+    //           blurRadius: 3,
+    //           offset: const Offset(2, 3)
     //         ),
     //       ],
+    //       border: Border.all(color: borderColor),
     //     ),
-    //     margin: EdgeInsets.symmetric(horizontal: 0.w, vertical: 1.h),
-    //     child: TextFormField(
-    //       controller: searchController,
-    //       textAlign: TextAlign.left,
-    //       decoration: InputDecoration(
-    //         prefixIconConstraints: BoxConstraints.tight(Size.square(30)),
-    //         prefixIcon: IntrinsicWidth(
-    //           child: Container(
-    //             decoration: BoxDecoration(
-    //               borderRadius: BorderRadius.only(
-    //                   topLeft: Radius.circular(6),
-    //                   bottomLeft: Radius.circular(6)),
-    //               color: gsecondaryColor,
+    //     child: Row(
+    //       // crossAxisAlignment: CrossAxisAlignment.center,
+    //       // mainAxisAlignment: MainAxisAlignment.center,
+    //       children: [
+    //         Container(
+    //           height: 6.h,
+    //           padding: EdgeInsets.symmetric(horizontal: 1.w),
+    //           decoration: BoxDecoration(
+    //             borderRadius: BorderRadius.only(
+    //               topLeft: Radius.circular(10),
+    //               bottomLeft: Radius.circular(10),
     //             ),
-    //             child: Icon(
-    //               Icons.search,
-    //               color: gWhiteColor,
-    //               size: 14.sp,
-    //             ),
+    //             color: gsecondaryColor,
     //           ),
-    //         ),
-    //         suffixIcon: GestureDetector(
-    //           onTap: () {
-    //             setState(() {
-    //               searchController.clear();
-    //               searchedFAQResults.clear();
-    //             });
-    //           },
     //           child: Icon(
-    //             Icons.cancel_outlined,
-    //             color: gBlackColor,
-    //             size: 14.sp,
+    //             Icons.search,
+    //             color: gWhiteColor,
+    //             size: 2.5.h,
     //           ),
     //         ),
-    //         contentPadding: EdgeInsets.only(left: 20),
-    //         hintText: "Search...",
-    //         // suffixIcon: searchController.text.isNotEmpty
-    //         //     ? GestureDetector(
-    //         //         child:
-    //         //             Icon(Icons.close_outlined, size: 2.h, color: gBlackColor),
-    //         //         onTap: () {
-    //         //           searchController.clearComposing();
-    //         //           FocusScope.of(context).requestFocus(FocusNode());
-    //         //         },
-    //         //       )
-    //         //     : null,
-    //         hintStyle: TextStyle(
-    //           fontFamily: kFontBook,
-    //           color: gBlackColor,
-    //           fontSize: 9.sp,
-    //         ),
-    //         border: InputBorder.none,
-    //       ),
-    //       style: TextStyle(
-    //           fontFamily: "GothamBook", color: gBlackColor, fontSize: 11.sp),
-    //       onChanged: (value) {
-    //         onSearchTextChanged(value);
-    //       },
+    //         Expanded(
+    //           child: Padding(
+    //             padding: EdgeInsets.only(top: 1.h),
+    //             child: TextFormField(
+    //               controller: searchController,
+    //               textAlign: TextAlign.start,
+    //               decoration: InputDecoration(
+    //                 // prefixIconConstraints: BoxConstraints.tight(Size.square(30)),
+    //                 // prefixIcon: IntrinsicWidth(
+    //                 //   child: Container(
+    //                 //     decoration: BoxDecoration(
+    //                 //       borderRadius: BorderRadius.only(
+    //                 //           topLeft: Radius.circular(6),
+    //                 //           bottomLeft: Radius.circular(6)
+    //                 //       ),
+    //                 //       color: gsecondaryColor,
+    //                 //     ),
+    //                 //     child: Icon(
+    //                 //       Icons.search,
+    //                 //       color: gWhiteColor,
+    //                 //       size: 14.sp,
+    //                 //     ),
+    //                 //   ),
+    //                 // ),
+    //                 suffixIcon: GestureDetector(
+    //                   onTap: () {
+    //                     setState(() {
+    //                       searchController.clear();
+    //                       searchedFAQResults.clear();
+    //                     });
+    //                   },
+    //                   child: Padding(
+    //                     padding: EdgeInsets.only(bottom: 1.h),
+    //                     child: Icon(
+    //                       Icons.cancel_outlined,
+    //                       color: gBlackColor,
+    //                       size: 2.5.h,
+    //                     ),
+    //                   ),
+    //                 ),
+    //                 contentPadding: EdgeInsets.only(left: 20),
+    //                 hintText: "Search...",
+    //                 // suffixIcon: searchController.text.isNotEmpty
+    //                 //     ? GestureDetector(
+    //                 //         child:
+    //                 //             Icon(Icons.close_outlined, size: 2.h, color: gBlackColor),
+    //                 //         onTap: () {
+    //                 //           searchController.clearComposing();
+    //                 //           FocusScope.of(context).requestFocus(FocusNode());
+    //                 //         },
+    //                 //       )
+    //                 //     : null,
+    //                 hintStyle: TextStyle(
+    //                   fontFamily: kFontBook,
+    //                   color: gBlackColor,
+    //                   fontSize: 11.sp,
+    //                 ),
+    //                 border: InputBorder.none,
+    //               ),
+    //               style: TextStyle(
+    //                   fontFamily: "GothamBook",
+    //                   color: gBlackColor,
+    //                   fontSize: 13.sp),
+    //               onChanged: (value) {
+    //                 onSearchTextChanged(value);
+    //               },
+    //             ),
+    //           ),
+    //         )
+    //       ],
     //     ),
     //   ),
     // );
@@ -456,7 +476,7 @@ class _WebFaqScreenState extends State<WebFaqScreen> {
           physics: const ScrollPhysics(),
           shrinkWrap: true,
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-            mainAxisSpacing: 30,
+            mainAxisSpacing: 25,
             crossAxisSpacing: 15,
             crossAxisCount:
                 MediaQuery.of(context).size.shortestSide < 600 ? 3 : 5,
@@ -476,6 +496,7 @@ class _WebFaqScreenState extends State<WebFaqScreen> {
       onTap: () {
         goToScreen(
           FaqDetailedList(
+            title: items.name,
             faqList: items.faqList,
           ),
         );
@@ -514,7 +535,7 @@ class _WebFaqScreenState extends State<WebFaqScreen> {
           padding: EdgeInsets.all(10),
           decoration: BoxDecoration(
             color: gWhiteColor,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: BorderRadius.circular(30),
             boxShadow: [
               BoxShadow(
                 color: kLineColor,
@@ -524,7 +545,7 @@ class _WebFaqScreenState extends State<WebFaqScreen> {
             ],
           ),
           child: Column(
-            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Flexible(
                 child: Center(
@@ -539,7 +560,7 @@ class _WebFaqScreenState extends State<WebFaqScreen> {
                   child: Text(
                     items.name,
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontFamily: kFontMedium, fontSize: 14.sp),
+                    style: TextStyle(fontFamily: kFontMedium, fontSize: 13.sp),
                   ),
                 ),
               )

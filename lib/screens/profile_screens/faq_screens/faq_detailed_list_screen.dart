@@ -1,13 +1,16 @@
 import 'package:flutter/material.dart';
-import 'package:gwc_customer_web/model/faq_model/faq_list_model.dart';
-import 'package:gwc_customer_web/widgets/constants.dart';
-import 'package:gwc_customer_web/widgets/widgets.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
+
+import '../../../model/faq_model/faq_list_model.dart';
+import '../../../widgets/app_bar_widgets/common_app_bar_widget.dart';
+import '../../../widgets/constants.dart';
 import 'faq_answers_screen.dart';
 
 class FaqDetailedList extends StatefulWidget {
   final List<FaqList>? faqList;
-  const FaqDetailedList({Key? key, this.faqList}) : super(key: key);
+  final String title;
+  const FaqDetailedList({Key? key, this.faqList, required this.title})
+      : super(key: key);
 
   @override
   State<FaqDetailedList> createState() => _FaqDetailedListState();
@@ -15,6 +18,7 @@ class FaqDetailedList extends StatefulWidget {
 
 class _FaqDetailedListState extends State<FaqDetailedList> {
   List<FaqList> questions = [];
+  int expandedIndex = 0;
 
   @override
   void initState() {
@@ -32,175 +36,121 @@ class _FaqDetailedListState extends State<FaqDetailedList> {
 
   @override
   Widget build(BuildContext context) {
-    return expansionQueries();
-  }
+    return Scaffold(
+      appBar: CommonAppBarWidget(
+        showTitleText: true,
+        title: widget.title,
+        onBackTap: () => Navigator.pop(context),
+      ),
+      backgroundColor: gBgColor,
+      body: ListView.builder(
+        itemCount: questions.length,
+        itemBuilder: (context, index) {
+          final item = questions[index];
+          final isOpen = expandedIndex == index;
 
-  expansionQueries() {
-    return SafeArea(
-        child: Scaffold(
-      backgroundColor: profileBackGroundColor,
-      body: Column(
-        children: [
-          SizedBox(height: 1.h),
-          buildAppBar(() {
-            Navigator.pop(context);
-          }),
-          SizedBox(height: 3.h),
-          Expanded(
-            child: (questions.isNotEmpty)
-                ? ListView.builder(
-                    physics: const ScrollPhysics(),
-                    shrinkWrap: true,
-                    scrollDirection: Axis.vertical,
-                    itemCount: questions.length,
-                    itemBuilder: (_, index) {
-                      print("checking");
-                      print(questions[index].question!);
-                      return buildList(
-                        questions[index].question ?? '',(){
-                        Navigator.of(context).push(
-                          _createRoute(
-                            FaqAnswerScreen(
-                              faqList:questions[index],
+          return Padding(
+            padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 1.h),
+            child: Card(
+              elevation: isOpen ? 4 : 2,
+              shadowColor: gBlackColor.withOpacity(0.08),
+              margin: EdgeInsets.zero,
+
+              /// 🔥 IMPORTANT (avoid grey tint)
+              color: gWhiteColor,
+              surfaceTintColor: Colors.transparent,
+
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
+                side: BorderSide(
+                  color: isOpen ? gsecondaryColor : borderColor,
+                  width: isOpen ? 1.5 : 1,
+                ),
+              ),
+
+              child: InkWell(
+                borderRadius: BorderRadius.circular(20),
+                onTap: () {
+                  setState(() {
+                    expandedIndex = isOpen ? -1 : index;
+                  });
+                },
+                hoverColor: Colors.transparent,
+                splashColor: Colors.transparent,
+                highlightColor: Colors.transparent,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    /// 🔹 HEADER
+                    Padding(
+                      padding: EdgeInsets.only(
+                          left: 1.w, right: 1.w, top: 3.h, bottom: 2.h),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.center,
+                        children: [
+                          /// ICON
+                          CircleAvatar(
+                            radius: 16,
+                            backgroundColor:
+                                isOpen ? Colors.red : Colors.grey.shade200,
+                            child: Text(
+                              "Q",
+                              style: TextStyle(
+                                color: isOpen ? Colors.white : Colors.red,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
-                        );
-                      }
-                      );
-                      //   ExpansionTile(
-                      //   expandedAlignment: Alignment.topLeft,
-                      //   title: Text(
-                      //     questions[index].question ?? '',
-                      //     style: TextStyle(
-                      //       color: gTextColor,
-                      //       fontSize: 14.dp,
-                      //       fontFamily: kFontMedium,
-                      //     ),
-                      //   ),
-                      //   // leading: Image(
-                      //   //   image: AssetImage("assets/images/Group 2747.png"),
-                      //   // ),
-                      //   children: [
-                      //     Padding(
-                      //       padding: EdgeInsets.symmetric(
-                      //           horizontal: 1.w, vertical: 1.h),
-                      //       child: buildMenuItem(
-                      //         text: Bidi.stripHtmlIfNeeded(
-                      //             questions[index].answer!),
-                      //       ),
-                      //     )
-                      //   ],
-                      // );
-                    })
-                : const Center(
-                    child: Image(
-                      image: AssetImage("assets/images/no_data_found.png"),
-                      fit: BoxFit.scaleDown,
-                    ),
-                  ),
-          ),
-        ],
-      ),
-    ));
-  }
 
-  buildList(String question, func) {
-    return Center(
-      child: GestureDetector(
-        onTap: func,
-        child: Container(
-          width: MediaQuery.of(context).size.shortestSide > 600
-              ? 50.w
-              : double.maxFinite,
-          height: 15.h,
-          padding: EdgeInsets.symmetric(vertical: 1.5.h, horizontal: 3.w),
-          margin: EdgeInsets.symmetric(vertical: 2.h, horizontal: 5.w),
-          decoration: BoxDecoration(
-            color: gWhiteColor,
-            borderRadius: BorderRadius.circular(20),
-            boxShadow: const [
-              BoxShadow(
-                color: Colors.black12,
-                blurRadius: 10,
-                spreadRadius: 2,
-              ),
-            ],
-          ),
-          child: Center(
-            child: Text(
-              question,
-              style: TextStyle(
-                color: gTextColor,
-                fontSize: 18.dp,
-                fontFamily: kFontMedium,
+                          SizedBox(width: 1.w),
+
+                          /// QUESTION
+                          Expanded(
+                            child: Text(
+                              item.question ?? '',
+                              style: TextStyle(
+                                color: isOpen ? gsecondaryColor : gBlackColor,
+                                fontSize: fontSize15,
+                                fontFamily: kFontMedium,
+                                height: 1.3, // 🔥 better readability
+                              ),
+                            ),
+                          ),
+
+                          SizedBox(width: 2.w),
+
+                          /// ARROW
+                          Icon(
+                            isOpen
+                                ? Icons.keyboard_arrow_up
+                                : Icons.keyboard_arrow_down,
+                            color: Colors.grey,
+                          ),
+                        ],
+                      ),
+                    ),
+
+                    /// 🔹 DIVIDER + ANSWER
+                    AnimatedCrossFade(
+                      duration: const Duration(milliseconds: 250),
+                      crossFadeState: isOpen
+                          ? CrossFadeState.showFirst
+                          : CrossFadeState.showSecond,
+                      firstChild: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          FaqAnswerScreen(faqList: item),
+                        ],
+                      ),
+                      secondChild: const SizedBox.shrink(),
+                    ),
+                  ],
+                ),
               ),
             ),
-          ),
-        ),
+          );
+        },
       ),
     );
   }
-
-  Widget buildMenuItem({
-    required String text,
-    VoidCallback? onClicked,
-  }) {
-    // const color = kPrimaryColor;
-    // const hoverColor = Colors.grey;
-
-    return Padding(
-      padding: EdgeInsets.symmetric(vertical: 2),
-      child: Text(
-        text,
-        textAlign: TextAlign.left,
-        style: TextStyle(
-          height: 1.3,
-          fontFamily: eUser().userTextFieldFont,
-          color: eUser().userTextFieldColor,
-          fontSize: eUser().userTextFieldFontSize,
-        ),
-      ),
-    );
-    // return ListTile(
-    //   minLeadingWidth: 0,
-    //   title: Text(
-    //     text,
-    //     style: TextStyle(
-    //       height: 1.3,
-    //       fontFamily: eUser().userTextFieldFont,
-    //       color: eUser().userTextFieldColor,
-    //       fontSize: eUser().userTextFieldFontSize,
-    //     ),
-    //   ),
-    //   hoverColor: hoverColor,
-    //   onTap: onClicked,
-    // );
-  }
-
-  // goto(FaqList faq) {
-  //   Navigator.push(
-  //       context,
-  //       MaterialPageRoute(
-  //           builder: (_) => FaqAnswerScreen(
-  //             faqList: faq,
-  //             // question: faq.questions,
-  //             // icon: faq.path,
-  //             // answer: faq.answers
-  //           )));
-  // }
-}
-
-Route _createRoute(screenName) {
-  return PageRouteBuilder(
-    pageBuilder: (context, animation, secondaryAnimation) => screenName,
-    transitionsBuilder: (context, animation, secondaryAnimation, child) {
-      return Align(
-        child: SizeTransition(
-          sizeFactor: animation,
-          axisAlignment: 0.0,
-          child: child,
-        ),
-      );
-    },
-  );
 }

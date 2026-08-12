@@ -470,7 +470,7 @@ class _FollowUpCallDateScreenState extends State<FollowUpCallDateScreen> {
                                     },
                                     text: 'Submit',
                                     isLoading: showSubmitProgress,
-                                    buttonWidth: 20.w,
+                                    // buttonWidth: 20.w,
                                   ),
                                   // IntrinsicWidth(
                                   //   child: GestureDetector(

@@ -2,7 +2,6 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_stepper/easy_stepper.dart';
 import 'package:flutter/material.dart';
 import 'package:get/utils.dart';
-import 'package:image_network/image_network.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
 
@@ -16,6 +15,7 @@ import '../../repository/api_service.dart';
 import '../../repository/program_repository/program_repository.dart';
 import '../../services/program_service/program_service.dart';
 import '../../widgets/constants.dart';
+import '../../widgets/iamge_picker_widget/thumbnail_view.dart';
 import '../home_screens/meal_plan_progress.dart';
 import 'package:http/http.dart' as http;
 
@@ -711,22 +711,28 @@ class _ProgramProgressState extends State<ProgramProgress> {
                         Positioned(
                           top: 3.h,
                           left: 8.w,
-                          child: ImageNetwork(
-                            image: e.itemImage!,
+                          child: ThumbnailView(
+                            context: context,
+                            imageUrl:  e.itemImage!,
                             height: 50,
                             width: 50,
-                            duration: 1000,
-                            curve: Curves.easeIn,
-                            onPointer: true,
-                            debugPrint: false,
-                            fitAndroidIos: BoxFit.cover,
-                            fitWeb: BoxFitWeb.contain,
-                            borderRadius: BorderRadius.circular(100),
-                            onError: const Image(image: AssetImage('assets/images/yoga_placeholder.png'),),
-                            onTap: () {
-                              debugPrint("©gabriel_patrick_souza");
-                            },
                           ),
+                          // ImageNetwork(
+                          //   image: e.itemImage!,
+                          //   height: 50,
+                          //   width: 50,
+                          //   duration: 1000,
+                          //   curve: Curves.easeIn,
+                          //   onPointer: true,
+                          //   debugPrint: false,
+                          //   fitAndroidIos: BoxFit.cover,
+                          //   fitWeb: BoxFitWeb.contain,
+                          //   borderRadius: BorderRadius.circular(100),
+                          //   onError: const Image(image: AssetImage('assets/images/yoga_placeholder.png'),),
+                          //   onTap: () {
+                          //     debugPrint("©gabriel_patrick_souza");
+                          //   },
+                          // ),
                         ),
                       ],
                     );}

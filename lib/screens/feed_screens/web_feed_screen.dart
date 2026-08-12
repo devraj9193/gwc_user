@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
 import 'package:gwc_customer_web/widgets/constants.dart';
-import 'package:image_network/image_network.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:smooth_page_indicator/smooth_page_indicator.dart';
 import '../../../utils/app_config.dart';
@@ -14,6 +13,7 @@ import '../../repository/new_user_repository/about_program_repository.dart';
 import '../../services/new_user_service/about_program_service.dart';
 import 'package:http/http.dart' as http;
 
+import '../../widgets/iamge_picker_widget/thumbnail_view.dart';
 import '../../widgets/widgets.dart';
 import '../combined_meal_plan/video_player/yoga_video_screen.dart';
 import 'feeds_details_screen.dart';
@@ -448,25 +448,11 @@ class _WebFeedScreenState extends State<WebFeedScreen> {
                             blurRadius: 2, color: Colors.grey.withOpacity(0.5))
                       ],
                     ),
-                    child: ImageNetwork(
-                      image: lst.feed?.addedBy?.profile ?? '',
+                    child: ThumbnailView(
+                      context: context,
+                      imageUrl: lst.feed?.addedBy?.profile ?? '',
                       height: 40,
                       width: 40,
-                      // duration: 1500,
-                      curve: Curves.easeIn,
-                      onPointer: true,
-                      debugPrint: false,
-                      // fullScreen: false,
-                      fitAndroidIos: BoxFit.fill,
-                      fitWeb: BoxFitWeb.fill,
-                      borderRadius: BorderRadius.circular(70),
-                      onError: const Icon(
-                        Icons.error,
-                        color: Colors.red,
-                      ),
-                      onTap: () {
-                        debugPrint("©gabriel_patrick_souza");
-                      },
                     ),
                   ),
                   // CircleAvatar(
@@ -647,7 +633,7 @@ class _WebFeedScreenState extends State<WebFeedScreen> {
               SizedBox(
                 height: MediaQuery.of(context).size.shortestSide < 600
                     ? 60.h
-                    : 120.h,
+                    : 60.h,
                 child: PageView(
                   controller: pageController,
                   children: [
@@ -714,7 +700,7 @@ class _WebFeedScreenState extends State<WebFeedScreen> {
               return ClipRRect(
                 borderRadius: BorderRadius.circular(10),
                 child: Image(
-                  image: NetworkImage(file),
+                  image: NetworkImage(file),height: 30.h,
                   fit: BoxFit.contain,
                 ),
                 // ImageNetwork(

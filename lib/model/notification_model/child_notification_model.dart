@@ -42,6 +42,8 @@
 // 	}
 // }
 
+import 'package:flutter/material.dart';
+
 class ChildNotificationModel {
 	int? id;
 	int? userId;
@@ -65,6 +67,10 @@ class ChildNotificationModel {
 	String? successMember;
 	String? createdAt;
 	String? updatedAt;
+
+	Color? color;
+	IconData? icon;
+	String? tag;
 
 	ChildNotificationModel.fromJsonMap(Map<String, dynamic> map)
 			: id = map["id"],

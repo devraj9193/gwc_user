@@ -483,8 +483,8 @@ class _ProgramFeedbackFormState extends State<ProgramFeedbackForm> {
         isLoading: false,
         textColor: (selectedProgramStatus == title) ? gWhiteColor : gBlackColor,
         radius: 10,
-        buttonWidth:
-            MediaQuery.of(context).size.shortestSide > 600 ? 10.w : 23.w,
+        // buttonWidth:
+        //     MediaQuery.of(context).size.shortestSide > 600 ? 10.w : 23.w,
         color: color,
         font: (selectedProgramStatus == title) ? kFontMedium : kFontBook,
       ),
@@ -2279,7 +2279,7 @@ class _ProgramFeedbackFormState extends State<ProgramFeedbackForm> {
                   },
                   isLoading: isLoading,
                   radius: 10,
-                  buttonWidth: 20.w,
+                  // buttonWidth: 20.w,
                 ),
               ],
             ),
@@ -2467,7 +2467,7 @@ class _ProgramFeedbackFormState extends State<ProgramFeedbackForm> {
             textColor: selectedItems.contains(kitItems.title)
                 ? gWhiteColor
                 : gBlackColor,
-            buttonWidth: double.maxFinite,
+            // buttonWidth: double.maxFinite,
             radius: 10,
             font: selectedItems.contains(kitItems.title)
                 ? kFontMedium

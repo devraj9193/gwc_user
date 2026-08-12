@@ -12,6 +12,8 @@ import '../../widgets/constants.dart';
 import '../../widgets/pdf_view.dart';
 import '../combined_meal_plan/meal_plan_portrait_video.dart';
 import '../prepratory plan/new/meal_plan_recipe_details.dart';
+import 'day_tracker.dart';
+import 'widgets/important_note_button.dart';
 
 class NewPrepScreen extends StatefulWidget {
   final ChildPrepModel prepPlanDetails;
@@ -127,12 +129,12 @@ class _NewPrepScreenState extends State<NewPrepScreen>
 
       print("meal note : $mealNote");
 
-      if (mealNote == "null" || mealNote == "") {
-      } else {
-        Future.delayed(const Duration(seconds: 0)).then((value) {
-          return showMoreBenefitsTextSheet(mealNote, isMealNote: true);
-        });
-      }
+      // if (mealNote == "null" || mealNote == "") {
+      // } else {
+      //   Future.delayed(const Duration(seconds: 0)).then((value) {
+      //     return showMoreBenefitsTextSheet(mealNote, isMealNote: true);
+      //   });
+      // }
 
       if (slotNamesForTabs.isNotEmpty) {
         selectedIndex = 0;
@@ -157,61 +159,23 @@ class _NewPrepScreenState extends State<NewPrepScreen>
           children: <Widget>[
             Padding(
               padding:
-                  EdgeInsets.only(left: 3.w, top: 2.h, bottom: 0.h, right: 3.w),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  EdgeInsets.only(left: 3.w, top: 2.h, bottom: 1.h, right: 3.w),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    'Preparatory Phase',
-                    style: TextStyle(
-                        fontFamily: eUser().mainHeadingFont,
-                        color: eUser().mainHeadingColor,
-                        fontSize: eUser().mainHeadingFontSize),
-                  ),
+                  // Text(
+                  //   'Preparatory Phase',
+                  //   style: TextStyle(
+                  //       fontFamily: eUser().mainHeadingFont,
+                  //       color: eUser().mainHeadingColor,
+                  //       fontSize: eUser().mainHeadingFontSize),
+                  // ),SizedBox(height: 1.h),
                   (widget.mealNote == "null" || widget.mealNote == "")
                       ? const SizedBox()
-                      : GestureDetector(
-                          onTap: () {
-                            print("meal note : ${widget.mealNote}");
-
-                            // showModalBottomSheet(
-                            //   context: context,
-                            //   isDismissible: true,
-                            //   backgroundColor: Colors.transparent,
-                            //   isScrollControlled: true, // Full-screen control over bottom sheet
-                            //   shape: RoundedRectangleBorder(
-                            //     borderRadius: BorderRadius.circular(10),
-                            //   ),
-                            //   builder: (context) => MealBottomSheet(notes: widget.mealNote,),
-                            // );
-
-                            Future.delayed(const Duration(seconds: 0))
-                                .then((value) {
-                              return showMoreBenefitsTextSheet(widget.mealNote,
-                                  isMealNote: true);
-                            });
-                          },
-                          child: Container(
-                            padding: EdgeInsets.symmetric(
-                                vertical: 1.h, horizontal: 3.w),
-                            decoration: BoxDecoration(
-                              color: gsecondaryColor,
-                              borderRadius: BorderRadius.circular(8),
-                              border: Border.all(color: gMainColor, width: 1),
-                            ),
-                            child: Text(
-                              'Important Note',
-                              style: TextStyle(
-                                fontFamily: kFontMedium,
-                                color: gWhiteColor,
-                                fontSize: 13.dp,
-                              ),
-                            ),
-                          ),
-                        ),
+                      : ImportantNoteButton(title: "Preparatory",note: widget.mealNote),
                 ],
               ),
             ),
+
             Padding(
               padding: EdgeInsets.only(left: 3.w),
               child: (presentDay == 0)
@@ -444,7 +408,7 @@ class _NewPrepScreenState extends State<NewPrepScreen>
           Navigator.push(
             context,
             MaterialPageRoute(
-                builder: (context) => NewTrackerScreen(
+                builder: (context) => MealTrackerScreen(
                       phases: "1",
                       proceedProgramDayModel: SubmitMealPlanTrackerModel(
                         day: 1.toString(),

@@ -1,5 +1,94 @@
 import 'app_config.dart';
 
+class GwcApi {
+  /// GET API"S
+  // MY PROFILE API'S
+  static String getUserProfileUrl() => "${AppConfig().BASE_URL}/api/user";
+
+  // NOTIFICATION API'S
+  static String getNotificationApiUrl() =>
+      "${AppConfig().BASE_URL}/api/getData/notification_list";
+
+  static String  getEvaluationDataUrl() =>
+      "${AppConfig().BASE_URL}/api/getData/get_evaluation_data";
+
+  // DASHBOARD API"S
+  static String getDashUrl() =>
+      "${AppConfig().BASE_URL}/api/getData/get_dashboard_data";
+
+  //CONSULTATION SLOTS API"S
+  static String getConsultationSlotsUrl(String selectedDate) =>
+      "${AppConfig().BASE_URL}/api/getDataValue/get_unique_slots/$selectedDate";
+
+  static String getPpcAppointmentSlotUrl(String selectedDate, String doctorId) =>
+      "${AppConfig().BASE_URL}/api/postCETData/getPPCDoctorSlots/?date=$selectedDate&doctorId=$doctorId";
+
+  // SHIPMENT STAGE API"S
+  static String availablePartnerApiUrl(String userPinCode) =>
+      "${AppConfig().BASE_URL}/api/shippingUpdateData/getShiprocketCourierServiceability?pickup_postcode=560092&delivery_postcode=$userPinCode&weight=3&cod=0";
+
+  static String getUserAddressApiUrl() =>
+      "${AppConfig().BASE_URL}/api/getData/getUserAddress";
+
+  static String getPinCodeFormApiUrl(String pinCode) =>
+      "${AppConfig().BASE_URL}/api/getData/pincode/$pinCode";
+
+  static String getShipmentItemsApiUrl() =>
+      "${AppConfig().BASE_URL}/api/getData/get_shopping_list";
+
+  //EXPLANATION CALL API"S
+  static String getExplanationCallSlotsApiUrl(String date) =>
+      "${AppConfig().BASE_URL}/api/getData/getExplanationSlots?date=$date";
+
+  static String getBookedExplanationCallSlotsApiUrl() =>
+      "${AppConfig().BASE_URL}/api/submitForm/getBookedExplanationSlots";
+
+  //HOME REMEDIES API'S
+  static String getHomeRemediesApiUrl() =>
+      "${AppConfig().BASE_URL}/api/list/home_remedies";
+
+  //USER REPORTS API'S
+  static String getUserReportListUrl() =>
+      "${AppConfig().BASE_URL}/api/getData/user_reports_list";
+
+  // MY ORDERS API'S
+  static String myOrderUrl(String phone) =>
+      "${AppConfig().BASE_URL}/api/postData/getAdditionalPackedOrders?phone=$phone";
+
+  // MPG FORM API"S
+  static String getChiefQuestionListUrl() =>
+      "${AppConfig().BASE_URL}/api/getData/getChiefComplaintsQuestions";
+
+  ///POST API"S
+  // SUBMIT EVAL FORM
+  static String submitEvaluationFormUrl() =>
+      "${AppConfig().BASE_URL}/api/submitForm/evaluation_form";
+
+  // UPDATE PROFILE API"S
+  static String updateUserProfileUrl() =>
+      "${AppConfig().BASE_URL}/api/submitForm/update_user_profile";
+
+  //SHIPMENT API"S
+  static String sendUserAddressApiUrl() =>
+      "${AppConfig().BASE_URL}/api/submitForm/postEditUserAddress";
+
+  static String shoppingApproveApiUrl() =>
+      "${AppConfig().BASE_URL}/api/submitForm/update_shipping_approval";
+
+  //EXPLANATION CALL API"S
+  static String bookExplanationCallApiUrl() =>
+      "${AppConfig().BASE_URL}/api/submitForm/bookExplanationSlot";
+
+  static String submitMedicalFeedbackFormUrl() =>
+      "${AppConfig().BASE_URL}/api/submitForm/medical_feedback";
+
+  static String submitProgramFeedbackFormUrl() =>
+      "${AppConfig().BASE_URL}/api/submitForm/program_feedback";
+
+  static String submitGutDiagnosisFormUrl() =>
+      "${AppConfig().BASE_URL}/api/submitForm/post_gut_type_diagnosis";
+}
+
 /// new API's
 var getProblemListUrl = "${AppConfig().BASE_URL}/api/list/problem_list";
 
@@ -17,7 +106,8 @@ var shipRocketTrackingApiUrl =
 
 var shippingApiUrl = "${AppConfig().shipRocket_AWB_URL}/courier/track/awb";
 
-var shipRocketChkServiceAbilityApiUrl = "${AppConfig().shipRocket_AWB_URL}/courier/serviceability/";
+var shipRocketChkServiceAbilityApiUrl =
+    "${AppConfig().shipRocket_AWB_URL}/courier/serviceability/";
 
 var shoppingListApiUrl =
     "${AppConfig().BASE_URL}/api/getData/get_shopping_list";
@@ -33,8 +123,7 @@ var getOtpUrl = "${AppConfig().BASE_URL}/api/sendOTP";
 
 var getAppointmentSlotsListUrl = "${AppConfig().BASE_URL}/api/getData/slots/";
 
-var getUserAddressApiUrl =
-    "${AppConfig().BASE_URL}/api/getData/getUserAddress";
+var getUserAddressApiUrl = "${AppConfig().BASE_URL}/api/getData/getUserAddress";
 
 var sensUserAddressApiUrl =
     "${AppConfig().BASE_URL}/api/submitForm/postEditUserAddress";
@@ -89,8 +178,7 @@ var getMealPlanDataUrl =
 var submitDayPlanDetailsUrl =
     "${AppConfig().BASE_URL}/api/submitData/patient_meal_tracking";
 
-var getGwcProductsUrl =
-    "https://gutandhealth.in/api/list/getProductList";
+var getGwcProductsUrl = "https://gutandhealth.in/api/list/getProductList";
 
 var submitGwcProductsUrl =
     "${AppConfig().BASE_URL}/api/postData/postRazorPayOrder";
@@ -161,11 +249,11 @@ var rewardPointsStagesUrl =
 
 var faqListUrl = "${AppConfig().BASE_URL}/api/getDataList/faq_list";
 
-var myOrderUrl = "${AppConfig().BASE_URL}/api/postData/getAdditionalPackedOrders?phone=";
+var myOrderUrl =
+    "${AppConfig().BASE_URL}/api/postData/getAdditionalPackedOrders?phone=";
 
 // var submitStatusTrackerUrl = "${AppConfig().BASE_URL}/api/submitData/patient_meal_tracking";
-var getNewHomeDetailsUrl =
-    "${AppConfig().BASE_URL}/api/getData/getHomeData";
+var getNewHomeDetailsUrl = "${AppConfig().BASE_URL}/api/getData/getHomeData";
 
 var getHomeDetailsUrl =
     "${AppConfig().BASE_URL}/api/getDataList/user_stages_data";
@@ -235,8 +323,7 @@ var getCombinedMealUrl =
 // "${AppConfig().BASE_URL}/api/getData/getMealPlans";
 // "${AppConfig().BASE_URL}/api/getData/NutriDelight";
 
-var getUserYogaListUrl =
-    "${AppConfig().BASE_URL}/api/getData/getYogaList/";
+var getUserYogaListUrl = "${AppConfig().BASE_URL}/api/getData/getYogaList/";
 
 /// home screen meal progress graph api
 var getGraphUrl = "${AppConfig().BASE_URL}/api/listData/progress";

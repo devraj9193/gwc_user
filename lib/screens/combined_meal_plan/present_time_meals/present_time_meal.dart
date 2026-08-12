@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
 import 'package:gwc_customer_web/widgets/constants.dart';
 import 'package:provider/provider.dart';
+import '../../../controllers/providers/meal_plan_providers.dart';
 import '../../../model/combined_meal_model/detox_nourish_model/detox_healing_common_model/child_meal_plan_details_model1.dart';
 import '../../../model/combined_meal_model/detox_nourish_model/detox_healing_common_model/detox_healing_model.dart';
 import '../../../model/combined_meal_model/meal_slot_model.dart';
@@ -10,7 +11,6 @@ import '../../../model/combined_meal_model/new_detox_model.dart';
 import '../../../model/combined_meal_model/new_healing_model.dart';
 import '../../../model/combined_meal_model/new_nourish_model.dart';
 import '../../../model/combined_meal_model/new_prep_model.dart';
-import '../../../providers/meal_plan_providers.dart';
 import '../../../widgets/widgets.dart';
 import 'meal_card_item.dart';
 
@@ -37,7 +37,7 @@ class _PresentTimeMealState extends State<PresentTimeMeal>
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) async {
       final provider = Provider.of<MealPlanProvider>(context, listen: false);
-      await provider.fetchMealPlan();
+      await provider.fetchMealPlan(context);
       initializeData();
     });
   }

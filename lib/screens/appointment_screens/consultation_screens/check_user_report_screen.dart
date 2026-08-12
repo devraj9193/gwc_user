@@ -1,100 +1,167 @@
-/*
-we r showing this screen when dashboard api
-consultation stage is check_user_reports
- */
-
 import 'package:flutter/material.dart';
-import 'package:gwc_customer_web/widgets/widgets.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
+
+import '../../../utils/responsive_helper.dart';
+import '../../../widgets/app_bar_widgets/common_app_bar_widget.dart';
 import '../../../widgets/button_widget.dart';
 import '../../../widgets/constants.dart';
 
-class CheckUserReportsScreen extends StatelessWidget {
+class CheckUserReportsScreen extends StatefulWidget {
   const CheckUserReportsScreen({Key? key}) : super(key: key);
 
   @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      body: Padding(
-        padding: EdgeInsets.only(
-          left: 4.w,
-          right: 4.w,
-          top: 4.h,
-        ),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.start,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            buildAppBar(() {
-              Navigator.pop(context);
-            }),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.center,
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                SizedBox(
-                  width: 80.w,
-                  height: 40.h,
-                  child: Image.asset("assets/images/chk_user_report.png",),
-                ),
-                Text("Reports Uploaded,\nawaiting your doctor response\nPlease Allow 24 Hours",
-                  style: TextStyle(
-                      fontSize: 14.sp,
-                      fontFamily: kFontBold,
-                      color: gTextColor
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                SizedBox(
-                  height: 15.h,
-                ),
+  State<CheckUserReportsScreen> createState() => _CheckUserReportsScreenState();
+}
 
-                Center(
-                  child: ButtonWidget(
+class _CheckUserReportsScreenState extends State<CheckUserReportsScreen>
+    with SingleTickerProviderStateMixin {
+  late AnimationController controller;
+  late Animation<double> floatingAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+
+    controller = AnimationController(
+      vsync: this,
+      duration: const Duration(seconds: 2),
+    )..repeat(reverse: true);
+
+    floatingAnimation = Tween<double>(
+      begin: -8,
+      end: 8,
+    ).animate(
+      CurvedAnimation(
+        parent: controller,
+        curve: Curves.easeInOut,
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final responsive = ResponsiveHelper(context);
+
+    return PopScope(
+      canPop: false,
+      child: Scaffold(
+        backgroundColor: const Color(0xfff8f6f7),
+        appBar: CommonAppBarWidget(
+          showLogo: true,
+          onBackTap: () {
+            Navigator.pop(context);
+          },
+        ),
+        body: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: EdgeInsets.symmetric(vertical: 2.h),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  SizedBox(height: 3.h),
+
+                  /// =========================
+                  /// TOP IMAGE SECTION
+                  /// =========================
+                  AnimatedBuilder(
+                    animation: floatingAnimation,
+                    builder: (_, child) {
+                      return Transform.translate(
+                        offset: Offset(
+                          0,
+                          floatingAnimation.value,
+                        ),
+                        child: child,
+                      );
+                    },
+                    child: Image.asset(
+                      "assets/images/chk_user_report.png",
+                      fit: BoxFit.cover,
+                      height:  40.h,
+                    ),
+                  ),
+
+                  SizedBox(height: 4.h),
+
+                  /// =========================
+                  /// TITLE
+                  /// =========================
+                  Text(
+                    "Reports Uploaded,",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: fontSize25,
+                      fontFamily: fontBold,
+                      color: const Color(0xff1e2f5d),
+                    ),
+                  ).animate().fadeIn(duration: 500.ms).slideY(
+                        begin: 0.4,
+                        end: 0,
+                        duration: 500.ms,
+                      ),
+
+                  SizedBox(height: 0.5.h),
+
+                  Text(
+                    "awaiting your doctor response",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: fontSize20,
+                      fontFamily: fontMedium,
+                      color: gsecondaryColor,
+                    ),
+                  ).animate(delay: 200.ms).fadeIn(duration: 500.ms).slideY(
+                        begin: 0.4,
+                        end: 0,
+                        duration: 500.ms,
+                      ),
+
+                  SizedBox(height: 2.h),
+
+                  /// =========================
+                  /// DESCRIPTION
+                  /// =========================
+                  Text(
+                    "Please Allow 24 Hours",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontSize: fontSize11,
+                      fontFamily: fontBook,
+                      color: const Color(0xff7b88a8),
+                    ),
+                  ).animate(delay: 350.ms).fadeIn(duration: 500.ms),
+
+                  SizedBox(height: 4.h),
+
+                  /// =========================
+                  /// BUTTON
+                  /// =========================
+                  ButtonWidget(
                     text: 'Got It',
                     onPressed: () {
                       Navigator.pop(context);
                     },
                     isLoading: false,
-                    color: eUser().buttonColor,
-                    radius: 8,buttonWidth: 20.w,
-                  ),
-                ),
-                // Center(
-                //   child: MediaQuery(
-                //     data: MediaQuery.of(context).copyWith(textScaleFactor: 0.8),
-                //     child: GestureDetector(
-                //       onTap: () {
-                //         Navigator.pop(context);
-                //       },
-                //       child: Container(
-                //         width: 40.w,
-                //         height: 5.h,
-                //         padding:
-                //         EdgeInsets.symmetric(vertical: 1.h, horizontal: 15.w),
-                //         decoration: BoxDecoration(
-                //           color: eUser().buttonColor,
-                //           borderRadius: BorderRadius.circular(eUser().buttonBorderRadius),
-                //           // border: Border.all(
-                //           //     color: eUser().buttonBorderColor,
-                //           //     width: eUser().buttonBorderWidth
-                //           // ),
-                //         ),
-                //         child: Center(child: Text(
-                //           'Got It',
-                //           style: TextStyle(
-                //             fontFamily: eUser().buttonTextFont,
-                //             color: eUser().buttonTextColor,
-                //             fontSize: eUser().buttonTextSize,
-                //           ),
-                //         )),
-                //       ),
-                //     ),
-                //   ),
-                // )
-              ],
-            )
-          ],
+                    radius: 8,
+                  ).animate(delay: 500.ms).fadeIn(duration: 500.ms).scale(
+                        begin: const Offset(0.9, 0.9),
+                        end: const Offset(1, 1),
+                      ),
+
+                  SizedBox(height: 4.h),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );

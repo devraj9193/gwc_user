@@ -128,7 +128,7 @@ class _CookKitTrackingState extends State<CookKitTracking> {
             currentStage: widget.currentStage,
             awbNumber: widget.awb_number,
             initialIndex: widget.initialIndex,
-      isForeign: widget.isForeign,
+            isForeign: widget.isForeign,
           )
         : (showTrackingProgress)
             ? buildCircularIndicator()
@@ -842,7 +842,7 @@ class _CookKitTrackingState extends State<CookKitTracking> {
             )
           : Center(child: showProductgifWhenTrackerSideError());
     } else if (widget.currentStage == 'meal_plan_completed') {
-      return NewShipmentApprovedScreen(isForeign: widget.isForeign,);
+      return NewShipmentApprovedScreen(isForeign: widget.isForeign);
     } else {
       return (showErrorText)
           ? Center(child: showProductgifWhenTrackerSideError())

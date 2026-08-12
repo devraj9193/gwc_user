@@ -21,8 +21,8 @@ class ShipTrackRepository{
     return await apiClient.shoppingDetailsListApi();
   }
 
-  Future sendSippingApproveStatusRepo(String approveStatus, String selectedDate) async{
-    return await apiClient.shippingApproveApi(approveStatus, selectedDate);
+  Future sendSippingApproveStatusRepo(String approveStatus, String selectedDate,String days) async{
+    return await apiClient.shippingApproveApi(approveStatus, selectedDate,days);
   }
 
   Future getUserAddressRepo() async{

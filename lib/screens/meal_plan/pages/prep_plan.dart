@@ -9,6 +9,7 @@ import '../../../model/combined_meal_model/new_prep_model.dart';
 import '../../../utils/app_config.dart';
 import '../../../utils/responsive_helper.dart';
 import '../../../widgets/constants.dart';
+import '../../combined_meal_plan/day_tracker.dart';
 import '../../combined_meal_plan/tracker_widgets/new_tracker_screen.dart';
 import '../../combined_meal_plan/widgets/thumbnail_widget.dart';
 
@@ -471,7 +472,7 @@ class _PrepPlanState extends State<PrepPlan> with TickerProviderStateMixin {
           Navigator.push(
             context,
             MaterialPageRoute(
-                builder: (context) => NewTrackerScreen(
+                builder: (context) => MealTrackerScreen(
                       phases: "1",
                       proceedProgramDayModel: SubmitMealPlanTrackerModel(
                         day: 1.toString(),

@@ -57,7 +57,7 @@ class _BottomSheetWidget extends State<BottomSheetWidget> {
                     text: "Yes",
                     isLoading: false,
                     radius: 5,
-                    buttonWidth: 15.w,
+                    // buttonWidth: 15.w,
                   ),
                   SizedBox(width: 5.w),
                   ButtonWidget(
@@ -65,7 +65,7 @@ class _BottomSheetWidget extends State<BottomSheetWidget> {
                     text: "No",
                     isLoading: false,
                     radius: 5,
-                    buttonWidth: 15.w,
+                    // buttonWidth: 15.w,
                     color: gWhiteColor,
                     textColor: gsecondaryColor,
                   ),
@@ -118,7 +118,7 @@ class _BottomSheetWidget extends State<BottomSheetWidget> {
                   text: "Logout",
                   isLoading: false,
                   radius: 5,
-                  buttonWidth: 15.w,
+                  // buttonWidth: 15.w,
                 ),
               ),
               SizedBox(height: 1.h)

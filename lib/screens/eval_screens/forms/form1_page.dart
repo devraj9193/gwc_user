@@ -511,7 +511,7 @@ class _Form1PageState extends State<Form1Page> {
                   },
                   text: 'Submit',
                   isLoading: provider.isSubmitEval,
-                  buttonWidth: 18.w,
+                  // buttonWidth: 18.w,
                 ),
               ),
             ],

@@ -10,7 +10,6 @@ import 'dart:developer';
 import 'package:flutter_sizer/flutter_sizer.dart';
 import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
-import 'package:image_network/image_network.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../../model/error_model.dart';
 import '../../../model/new_user_model/choose_your_problem/child_choose_problem.dart';
@@ -21,6 +20,7 @@ import '../../../repository/new_user_repository/choose_problem_repository.dart';
 import '../../../services/new_user_service/choose_problem_service.dart';
 import '../../../utils/app_config.dart';
 import '../../../widgets/constants.dart';
+import '../../../widgets/iamge_picker_widget/thumbnail_view.dart';
 import '../../../widgets/widgets.dart';
 import 'about_the_program.dart';
 import 'choose_problems_data.dart';
@@ -202,31 +202,37 @@ class _ChooseYourProblemScreenState extends State<ChooseYourProblemScreen> {
                                       // SizedBox(height: 1.h),
                                       Padding(
                                         padding: EdgeInsets.symmetric(vertical: 1.h),
-                                        child: ImageNetwork(
-                                          image:  problemList?[index].image ?? '',
+                                        child: ThumbnailView(
+                                          context: context,
+                                          imageUrl:problemList?[index].image ?? '',
                                           height: 100,
                                           width: 100,
-                                          duration: 1500,
-                                          curve: Curves.easeIn,
-                                          onPointer: true,
-                                          debugPrint: false,
-                                          // fullScreen: false,
-                                          fitAndroidIos: BoxFit.cover,
-                                          fitWeb: BoxFitWeb.contain,
-                                          borderRadius: BorderRadius.circular(10),
-                                          onLoading: const CircularProgressIndicator(
-                                            color: Colors.indigoAccent,
-                                          ),
-                                          onError: const Icon(
-                                            Icons.error,
-                                            color: Colors.red,
-                                          ),
-                                          onTap: () {
-                                            print("Problem: ${problemList?[index].name}");
-                                            buildChooseProblemOnClick(problemList![index]);
-                                            debugPrint("©gabriel_patrick_souza");
-                                          },
                                         ),
+                            // ImageNetwork(
+                            //               image:  problemList?[index].image ?? '',
+                            //               height: 100,
+                            //               width: 100,
+                            //               duration: 1500,
+                            //               curve: Curves.easeIn,
+                            //               onPointer: true,
+                            //               debugPrint: false,
+                            //               // fullScreen: false,
+                            //               fitAndroidIos: BoxFit.cover,
+                            //               fitWeb: BoxFitWeb.contain,
+                            //               borderRadius: BorderRadius.circular(10),
+                            //               onLoading: const CircularProgressIndicator(
+                            //                 color: Colors.indigoAccent,
+                            //               ),
+                            //               onError: const Icon(
+                            //                 Icons.error,
+                            //                 color: Colors.red,
+                            //               ),
+                            //               onTap: () {
+                            //                 print("Problem: ${problemList?[index].name}");
+                            //                 buildChooseProblemOnClick(problemList![index]);
+                            //                 debugPrint("©gabriel_patrick_souza");
+                            //               },
+                            //             ),
                                         // CachedNetworkImage(
                                         //   imageUrl: problemList?[index].image ?? '',
                                         //   height: 15.h,

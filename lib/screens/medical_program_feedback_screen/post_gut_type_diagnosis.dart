@@ -1434,7 +1434,7 @@ class _PostGutTypeDiagnosisState extends State<PostGutTypeDiagnosis> {
                       }
                     },
                     isLoading: isLoading,
-                    buttonWidth: 20.w,
+                    // buttonWidth: 20.w,
                   ),
                 )
                     // IntrinsicWidth(
@@ -1587,7 +1587,7 @@ class _PostGutTypeDiagnosisState extends State<PostGutTypeDiagnosis> {
       Navigator.of(context).pushAndRemoveUntil(
           MaterialPageRoute(
             builder: (context) => const DashboardScreen(
-              index: 2,
+              index: 0
             ),
           ),
           (route) => route.isFirst);

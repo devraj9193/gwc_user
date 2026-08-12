@@ -112,7 +112,7 @@ class FileUploadHelper {
                         child: ButtonWidget(
                           text: 'Submit',
                           isLoading: showSubmitProgress,
-                          buttonWidth: 20.w,
+                          // buttonWidth: 20.w,
                           onPressed: () => submitUserRequestedUploadReport(),
                         ),
                       ),

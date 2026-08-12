@@ -193,7 +193,7 @@ class _MealPlanScreenState extends State<MealPlanScreen>
   Future<bool> _onWillPop() async {
     print('back pressed splash');
     Get.to(
-      () => const DashboardScreen(index: 2),
+      () => const DashboardScreen(index: 0),
     );
     return Future.value(false);
   }
@@ -209,7 +209,7 @@ class _MealPlanScreenState extends State<MealPlanScreen>
               title: buildAppBar(
                 () {
                   Get.to(
-                    () => const DashboardScreen(index: 2),
+                    () => const DashboardScreen(index: 0),
                   );
                 },
               ),

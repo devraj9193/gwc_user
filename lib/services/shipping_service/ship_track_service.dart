@@ -21,8 +21,8 @@ class ShipTrackService{
     return await repository.getShoppingDetailsListRepo();
   }
 
-  Future sendShippingApproveStatusService(String approveStatus, {String? selectedDate}) async{
-    return await repository.sendSippingApproveStatusRepo(approveStatus, selectedDate!);
+  Future sendShippingApproveStatusService(String approveStatus, {String? selectedDate,String? days,}) async{
+    return await repository.sendSippingApproveStatusRepo(approveStatus, selectedDate!,days ?? '');
   }
 
   Future getUserAddressService() async{

@@ -17,6 +17,8 @@ const String requestedReportStage2SubText =
 const String requestedReportStage3SubText =
     "View all your reports related to program here.";
 
+const String mrReportOnHold4SubText = "user is in day 2 of prep, but filled day 1 detox tracker";
+
 const String prepstageText =
     "Before your program starts we must prime your gut for the detox & healing it will undergo, Start preparing your gut now\nWhile we customize your plan & kit for your program over the next 2-3 days.";
 const String prepStage2SubText =
@@ -128,8 +130,8 @@ List<DashboardStagesData> stageData = [
       title: "GRR Program",
       // "GMG Program",
       subTitle:
-      "This is the concluding milestone of the Gut Rhythm Reset program. The purpose of this is not just to “end,” but to integrate learnings, celebrate progress, and provide continuity.",
-          // "Gut maintenance guide is your hand book to ensure a healthy gut for the years to come. We hope you are able to make the most of your learnings with us.",
+          "This is the concluding milestone of the Gut Rhythm Reset program. The purpose of this is not just to “end,” but to integrate learnings, celebrate progress, and provide continuity.",
+      // "Gut maintenance guide is your hand book to ensure a healthy gut for the years to come. We hope you are able to make the most of your learnings with us.",
       rightImage: "assets/images/dashboard_stages/Mask Group 43511.png",
       step: "10",
       btn1Name: "Program Analysis",
@@ -207,8 +209,8 @@ List<DashboardStagesData> defaultStageData = [
   DashboardStagesData(
       title: "GMG Program",
       subTitle:
-      "This is the concluding milestone of the Gut Rhythm Reset program. The purpose of this is not just to “end,” but to integrate learnings, celebrate progress, and provide continuity.",
-          // "Gut maintenance guide is your hand book to ensure a healthy gut for the years to come. We hope you are able to make the most of your learnings with us.",
+          "This is the concluding milestone of the Gut Rhythm Reset program. The purpose of this is not just to “end,” but to integrate learnings, celebrate progress, and provide continuity.",
+      // "Gut maintenance guide is your hand book to ensure a healthy gut for the years to come. We hope you are able to make the most of your learnings with us.",
       rightImage: "assets/images/dashboard_stages/Mask Group 43511.png",
       step: "9",
       // btn1Name: "View GMG",

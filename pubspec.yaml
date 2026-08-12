@@ -73,6 +73,8 @@ dependencies:
   shared_preferences: any
   #  flutter_zoom_sdk: ^1.1.0+4
   im_animations: ^0.1.2
+  flutter_animate: ^4.5.2
+  wheel_slider: ^1.2.2
   syncfusion_flutter_pdfviewer: 22.2.12
 #  pdf_viewer_minimal: any
   image_picker: ^1.0.7
@@ -150,8 +152,9 @@ dependencies:
   flutter_windowmanager: any
   lazy_loading_list: any
   flutter_sizer: any
+  marquee: ^2.2.3
 
-  image_network: ^2.6.0
+#  image_network: ^2.6.0
   flutter_pdfview: ^1.0.1
 
   percent_indicator: ^4.2.3
@@ -161,7 +164,7 @@ dependencies:
 
   #home screens
   #  alarm: any
-  flutter_inappwebview: any
+#  flutter_inappwebview: any
 #  webviewx: any
 
   just_audio: ^0.9.5
@@ -177,6 +180,8 @@ dependencies:
 
   flutter_custom_clippers: ^2.1.0
 
+  flutter_typeahead: ^4.0.0
+#  image_network: ^2.6.0
 
 dependency_overrides:
   intl: any
@@ -229,6 +234,7 @@ flutter:
     - assets/logo_gif/
     - assets/images/social_media_links/
     - assets/images/gut_reset_reflection/
+    - assets/images/tracker/
   #   - images/a_dot_ham.jpeg
   #   - images/a_dot_ham.jpeg
 

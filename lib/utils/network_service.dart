@@ -1,19 +1,30 @@
 import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:http/http.dart' as http;
+
 import 'app_config.dart';
 
 class NetworkService {
-  static final _prefs = AppConfig().preferences;
-
+  /// =========================
+  /// TOKEN
+  /// =========================
   static String? getHeaderToken() {
-    if (_prefs != null) {
-      final token = _prefs?.getString(AppConfig().BEARER_TOKEN);
+
+    final prefs = AppConfig().preferences;
+
+    if (prefs != null) {
+
+      final token =
+      prefs.getString(AppConfig().BEARER_TOKEN);
+
+      debugPrint("TOKEN : $token");
+
       if (token != null && token.isNotEmpty) {
         return "Bearer $token";
       }
     }
-    return null;  // No token available
+
+    return null;
   }
 
   /// GET request with optional token

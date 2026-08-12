@@ -428,7 +428,7 @@ class _WebPage1State extends State<WebPage1> {
                   },
                   text: 'Submit',
                   isLoading: isSubmitPressed,
-                  buttonWidth: 18.w,
+                  // buttonWidth: 18.w,
                 ),
               ),
             ],

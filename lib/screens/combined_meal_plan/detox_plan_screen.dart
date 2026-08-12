@@ -20,15 +20,14 @@ for showing completed clap we using buildDayCompletedClap() function
 
 import 'dart:convert';
 import 'dart:ui' as ui;
-import 'package:auto_orientation/auto_orientation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
 import 'package:get/get.dart';
 import 'package:gwc_customer_web/model/program_model/program_days_model/child_program_day.dart';
 import 'package:gwc_customer_web/screens/combined_meal_plan/tracker_widgets/new_tracker_screen.dart';
 import 'package:gwc_customer_web/screens/combined_meal_plan/widgets/thumbnail_widget.dart';
+import 'package:gwc_customer_web/utils/navigation_helper.dart';
 import 'package:lottie/lottie.dart';
-import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
 import 'package:simple_tooltip/simple_tooltip.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
@@ -47,19 +46,20 @@ import '../../model/program_model/proceed_model/get_proceed_model.dart';
 import '../../repository/api_service.dart';
 import '../../repository/program_repository/program_repository.dart';
 import '../../services/program_service/program_service.dart';
-import '../../services/vlc_service/check_state.dart';
 import '../../utils/app_config.dart';
 import '../../utils/responsive_helper.dart';
+import '../../widgets/button_widget.dart';
 import '../../widgets/constants.dart';
 import '../../widgets/pdf_view.dart';
-import '../../widgets/pip_package.dart';
 import '../../widgets/unfocus_widget.dart';
 import '../../widgets/video/normal_video.dart';
 import '../../widgets/widgets.dart';
 import '../dashboard_screen.dart';
 import '../prepratory plan/new/meal_plan_recipe_details.dart';
 import '../program_plans/meal_pdf.dart';
+import 'day_tracker.dart';
 import 'meal_plan_portrait_video.dart';
+import 'widgets/important_note_button.dart';
 
 class DetoxPlanScreen extends StatefulWidget {
   /// this one not using
@@ -213,7 +213,7 @@ class _DetoxPlanScreenState extends State<DetoxPlanScreen> {
   // for tracker video player
   // final _trackerKey = GlobalKey<VlcPlayerWithControlsState>();
 
-  // var checkState;
+  var checkState;
 
   /// to check enable / disable
   bool isEnabled = false;
@@ -300,10 +300,22 @@ class _DetoxPlanScreenState extends State<DetoxPlanScreen> {
                         )
                       : GestureDetector(
                           onTap: () {
-                            selectedDay = int.parse(dayNumber!);
-                            // getMeals();
-                            getMealFromDay(selectedDay!);
-                            Navigator.pop(context);
+                            NavigationHelper.push(
+                              context,
+                              MealTrackerScreen(
+                                phases: "2",
+                                proceedProgramDayModel:
+                                    SubmitMealPlanTrackerModel(
+                                  day: dayNumber,
+                                  mealPlanType: "1",
+                                ),
+                                trackerVideoLink: widget.trackerVideoLink,
+                              ),
+                            );
+                            // selectedDay = int.parse(dayNumber!);
+                            // // getMeals();
+                            // getMealFromDay(selectedDay!);
+                            // Navigator.pop(context);
                           },
                           child: Center(
                             child: Container(
@@ -315,7 +327,8 @@ class _DetoxPlanScreenState extends State<DetoxPlanScreen> {
                                 border: Border.all(color: gMainColor, width: 1),
                               ),
                               child: Text(
-                                'Go to - Day$dayNumber',
+                                'Tracker',
+                                // 'Go to - Day$dayNumber',
                                 style: TextStyle(
                                   fontFamily: kFontMedium,
                                   color: gWhiteColor,
@@ -378,9 +391,7 @@ class _DetoxPlanScreenState extends State<DetoxPlanScreen> {
                     Navigator.pushAndRemoveUntil(
                         context,
                         MaterialPageRoute(
-                            builder: (_) => DashboardScreen(
-                                  index: 2,
-                                )),
+                            builder: (_) => DashboardScreen(index: 0)),
                         (route) => true);
                   },
                   child: Container(
@@ -594,14 +605,15 @@ class _DetoxPlanScreenState extends State<DetoxPlanScreen> {
                                   child: (showShimmer)
                                       ? IgnorePointer(
                                           child: Shimmer.fromColors(
-                                          baseColor:
-                                              Colors.grey.withOpacity(0.3),
-                                          highlightColor:
-                                              Colors.grey.withOpacity(0.7),
-                                          child: mainView(),
-                                          period:
-                                              const Duration(microseconds: 0),
-                                        ))
+                                            baseColor:
+                                                Colors.grey.withOpacity(0.3),
+                                            highlightColor:
+                                                Colors.grey.withOpacity(0.7),
+                                            child: mainView(),
+                                            period:
+                                                const Duration(microseconds: 0),
+                                          ),
+                                        )
                                       : mainView(),
                                 ),
                               ),
@@ -620,7 +632,7 @@ class _DetoxPlanScreenState extends State<DetoxPlanScreen> {
 
   void updateFlagsForDay(int day) {
     final data = listData.firstWhere(
-          (e) => int.parse(e.dayNumber!) == day,
+      (e) => int.parse(e.dayNumber!) == day,
       orElse: () => listData.first,
     );
 
@@ -636,50 +648,50 @@ class _DetoxPlanScreenState extends State<DetoxPlanScreen> {
     return GestureDetector(
       onTap: (widget.viewDay1Details)
           ? () {
-        // View-only mode
-        setState(() {
-          showShimmer = true;
-          selectedDay = int.parse(listData[index].dayNumber!);
-        });
-        updateFlagsForDay(selectedDay!);
-        getMealFromDay(selectedDay!);
-      }
+              // View-only mode
+              setState(() {
+                showShimmer = true;
+                selectedDay = int.parse(listData[index].dayNumber!);
+              });
+              updateFlagsForDay(selectedDay!);
+              getMealFromDay(selectedDay!);
+            }
           : checkOnTapCondition(index, listData)
-          ? () {
-        int tappedDay = int.parse(listData[index].dayNumber!);
-        selectedDay = tappedDay;
+              ? () {
+                  int tappedDay = int.parse(listData[index].dayNumber!);
+                  selectedDay = tappedDay;
 
-        setState(() {
-          showShimmer = true;
-        });
+                  setState(() {
+                    showShimmer = true;
+                  });
 
-        // 🔥 Check if any previous day tracker is missing
-        bool missingFound = false;
-        for (int i = 0; i < presentDay! - 1; i++) {
-          if (listData[i].isTrackerSubmitted == 0 &&
-              listData[index].dayNumber != listData[i].dayNumber) {
-            missingFound = true;
+                  // 🔥 Check if any previous day tracker is missing
+                  bool missingFound = false;
+                  for (int i = 0; i < presentDay! - 1; i++) {
+                    if (listData[i].isTrackerSubmitted == 0 &&
+                        listData[index].dayNumber != listData[i].dayNumber) {
+                      missingFound = true;
 
-            WidgetsBinding.instance.addPostFrameCallback((_) {
-              showMoreTextSheet(listData[i].dayNumber);
-            });
-            break;
-          }
-        }
+                      WidgetsBinding.instance.addPostFrameCallback((_) {
+                        showMoreTextSheet(listData[i].dayNumber);
+                      });
+                      break;
+                    }
+                  }
 
-        if (!missingFound) {
-          // 🔥 Update UI flags (Completed / Submitted)
-          updateFlagsForDay(tappedDay);
+                  if (!missingFound) {
+                    // 🔥 Update UI flags (Completed / Submitted)
+                    updateFlagsForDay(tappedDay);
 
-          print("isDayCompleted: $isDayCompleted");
-          print("isTrackerSubmitted: $isTrackerSubmitted");
+                    print("isDayCompleted: $isDayCompleted");
+                    print("isTrackerSubmitted: $isTrackerSubmitted");
 
-          getMealFromDay(tappedDay);
-        }
-      }
-          : () {
-        print("Disabled");
-      },
+                    getMealFromDay(tappedDay);
+                  }
+                }
+              : () {
+                  print("Disabled");
+                },
       child: Opacity(
         opacity: widget.viewDay1Details ? 1.0 : getOpacity(index, listData),
         child: Container(
@@ -695,10 +707,10 @@ class _DetoxPlanScreenState extends State<DetoxPlanScreen> {
             color: (listData[index].dayNumber == selectedDay.toString())
                 ? kNumberCircleAmber
                 : (listData[index].isCompleted == 1)
-                ? MealPlanConstants().dayBgSelectedColor
-                : (listData[index].dayNumber == presentDay.toString())
-                ? MealPlanConstants().dayBgPresentdayColor
-                : MealPlanConstants().dayBgNormalColor,
+                    ? MealPlanConstants().dayBgSelectedColor
+                    : (listData[index].dayNumber == presentDay.toString())
+                        ? MealPlanConstants().dayBgPresentdayColor
+                        : MealPlanConstants().dayBgNormalColor,
           ),
           margin: EdgeInsets.symmetric(vertical: 0.h, horizontal: 1.w),
           padding: EdgeInsets.symmetric(horizontal: 2.w, vertical: 0.h),
@@ -707,16 +719,16 @@ class _DetoxPlanScreenState extends State<DetoxPlanScreen> {
               'DAY ${listData[index].dayNumber!}',
               style: TextStyle(
                 fontSize: (listData[index].dayNumber == presentDay.toString() ||
-                    listData[index].dayNumber == nextDay.toString())
+                        listData[index].dayNumber == nextDay.toString())
                     ? MealPlanConstants().presentDayTextSize
                     : MealPlanConstants().DisableDayTextSize,
                 fontFamily:
-                (listData[index].dayNumber == presentDay.toString() ||
-                    listData[index].dayNumber == nextDay.toString())
-                    ? MealPlanConstants().dayTextFontFamily
-                    : MealPlanConstants().dayUnSelectedTextFontFamily,
+                    (listData[index].dayNumber == presentDay.toString() ||
+                            listData[index].dayNumber == nextDay.toString())
+                        ? MealPlanConstants().dayTextFontFamily
+                        : MealPlanConstants().dayUnSelectedTextFontFamily,
                 color: (listData[index].isCompleted == 1 ||
-                    listData[index].dayNumber == presentDay.toString())
+                        listData[index].dayNumber == presentDay.toString())
                     ? MealPlanConstants().dayTextSelectedColor
                     : MealPlanConstants().dayTextColor,
               ),
@@ -1056,6 +1068,10 @@ class _DetoxPlanScreenState extends State<DetoxPlanScreen> {
           mainAxisSize: MainAxisSize.min,
           children: [
             SizedBox(height: 1.h),
+            (widget.mealNote == "null" || widget.mealNote == "")
+                ? const SizedBox()
+                : ImportantNoteButton(title: "Detox", note: widget.mealNote),
+            SizedBox(height: 1.h),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -1069,41 +1085,64 @@ class _DetoxPlanScreenState extends State<DetoxPlanScreen> {
                       color: eUser().mainHeadingColor,
                       fontSize: eUser().mainHeadingFontSize),
                 ),
-                (widget.mealNote == "null" || widget.mealNote == "")
-                    ? const SizedBox()
-                    : GestureDetector(
-                        onTap: () {
-                          print("meal note : ${widget.mealNote}");
-                          WidgetsBinding.instance.addPostFrameCallback((_) {
-                            setState(() {
-                              showMoreBenefitsTextSheet(widget.mealNote,
-                                  isMealNote: true);
-                            });
-                          });
-                          // Future.delayed(const Duration(seconds: 0))
-                          //     .then((value) {
-                          //   return showMoreBenefitsTextSheet(widget.mealNote,
-                          //       isMealNote: true);
-                          // });
-                        },
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                              vertical: 1.h, horizontal: 3.w),
-                          decoration: BoxDecoration(
-                            color: gsecondaryColor,
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: gMainColor, width: 1),
-                          ),
-                          child: Text(
-                            'Important Note',
-                            style: TextStyle(
-                              fontFamily: kFontMedium,
-                              color: gWhiteColor,
-                              fontSize: 13.dp,
-                            ),
+                Visibility(
+                  visible: isTrackerSubmitted == true,
+                  // (isDayCompleted == true && isTrackerSubmitted == true),
+                  // (!buttonVisibility() &&
+                  //     ((presentDay ?? 0) >= (selectedDay ?? 1)) &&
+                  //     !widget.viewDay1Details),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: const BoxDecoration(
+                            color: gPrimaryColor, shape: BoxShape.circle),
+                        child: Center(
+                          child: Icon(
+                            Icons.done_outlined,
+                            color: gWhiteColor,
+                            size: 2.h,
                           ),
                         ),
                       ),
+                      SizedBox(width: 0.5.w),
+                      Text(
+                        "Day $selectedDay Submitted",
+                        style: TextStyle(
+                            fontFamily: eUser().mainHeadingFont,
+                            color: gTextColor,
+                            fontSize: eUser().mainHeadingFontSize),
+                      )
+                    ],
+                  ),
+                ),
+                Visibility(
+                  visible: (_childDetoxModel?.currentDay != null &&
+                          _childDetoxModel!.currentDay != "null" &&
+                          _childDetoxModel!.currentDay != "0") &&
+                      (selectedDay.toString() ==
+                          _childDetoxModel!.currentDay.toString()) &&
+                      (isTrackerSubmitted == false),
+                  child: ButtonWidget(
+                    text: "Tracker",
+                    onPressed: () {
+                      NavigationHelper.push(
+                        context,
+                        MealTrackerScreen(
+                          phases: "2",
+                          proceedProgramDayModel: SubmitMealPlanTrackerModel(
+                            day: selectedDay.toString(),
+                            mealPlanType: "1",
+                          ),
+                          trackerVideoLink: widget.trackerVideoLink,
+                        ),
+                      );
+                    },
+                    isLoading: isSent,
+                    radius: 8,
+                  ),
+                ),
               ],
             ),
             if (presentDay == 0 && selectedDay == 0)
@@ -1124,6 +1163,7 @@ class _DetoxPlanScreenState extends State<DetoxPlanScreen> {
             //   ),
             // ),
             SizedBox(height: 1.h),
+
             ...groupList(),
             // if (presentDay != 0)
             //   Visibility(
@@ -1273,104 +1313,6 @@ class _DetoxPlanScreenState extends State<DetoxPlanScreen> {
             //       ),
             //     ),
             //   ),
-            Visibility(
-              visible: (selectedDay! > presentDay!)
-                  ? false // ❌ future day → hide
-                  : (selectedDay == presentDay)
-                      ? (isTrackerSubmitted == false
-                  // && DateTime.now().hour >= 18
-              ) // ✅ today after 6 PM
-                      : (isTrackerSubmitted ==
-                          false), // ✅ past day if not submitted
-              child: Center(
-                child: IntrinsicWidth(
-                  child: GestureDetector(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (ctx) => NewTrackerScreen(
-                            phases: "2",
-                            proceedProgramDayModel: SubmitMealPlanTrackerModel(
-                              day: selectedDay.toString(),
-                              mealPlanType: "1",
-                            ),
-                            trackerVideoLink: widget.trackerVideoLink,
-                          ),
-                        ),
-                      );
-                    },
-                    child: Container(
-                      margin: EdgeInsets.symmetric(vertical: 2.h),
-                      padding: EdgeInsets.symmetric(
-                          horizontal: 5.w, vertical: 1.5.h),
-                      decoration: BoxDecoration(
-                        color: eUser().buttonColor,
-                        borderRadius:
-                            BorderRadius.circular(eUser().buttonBorderRadius),
-                      ),
-                      child: Center(
-                        child: isSent
-                            ? buildThreeBounceIndicator(color: gWhiteColor)
-                            : Text(
-                                "Tracker",
-                                style: TextStyle(
-                                  fontFamily: eUser().buttonTextFont,
-                                  color: eUser().buttonTextColor,
-                                  fontSize: eUser().buttonTextSize,
-                                ),
-                              ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            Visibility(
-              visible: isTrackerSubmitted == true,
-              // (isDayCompleted == true && isTrackerSubmitted == true),
-              // (!buttonVisibility() &&
-              //     ((presentDay ?? 0) >= (selectedDay ?? 1)) &&
-              //     !widget.viewDay1Details),
-              child: Center(
-                child: IntrinsicWidth(
-                  child: Container(
-                    padding: EdgeInsets.all(8),
-                    margin: EdgeInsets.symmetric(vertical: 5),
-                    child: Center(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            padding: EdgeInsets.all(5),
-                            decoration: BoxDecoration(
-                                color: gPrimaryColor, shape: BoxShape.circle),
-                            child: Center(
-                              child: Icon(
-                                Icons.done_outlined,
-                                color: gWhiteColor,
-                                size: 3.h,
-                              ),
-                            ),
-                          ),
-                          SizedBox(
-                            width: 8,
-                          ),
-                          Text(
-                            // "Day ${widget.day} Meal Plan",
-                            "Day ${selectedDay} Submitted",
-                            style: TextStyle(
-                                fontFamily: eUser().mainHeadingFont,
-                                color: gTextColor,
-                                fontSize: eUser().mainHeadingFontSize),
-                          )
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            )
           ],
         ),
       ),
@@ -1545,8 +1487,10 @@ class _DetoxPlanScreenState extends State<DetoxPlanScreen> {
                                 tooltipDirection: TooltipDirection.up,
                                 child: ThumbnailWidget(
                                   mealName: e.mealTypeName,
-                                  thumbnail: (e.flavours != null && e.flavours!.isNotEmpty)
-                                      ? e.flavours!.first.thumbnail ?? e.itemImage
+                                  thumbnail: (e.flavours != null &&
+                                          e.flavours!.isNotEmpty)
+                                      ? e.flavours!.first.thumbnail ??
+                                          e.itemImage
                                       : e.itemImage,
                                   type: e.type,
                                   func: e.type == 'item'
@@ -1609,11 +1553,11 @@ class _DetoxPlanScreenState extends State<DetoxPlanScreen> {
                               )
                             : ThumbnailWidget(
                                 mealName: e.mealTypeName,
-                          thumbnail: (e.flavours != null && e.flavours!.isNotEmpty)
-                              ? e.flavours!.first.thumbnail ?? e.itemImage
-                              : e.itemImage,
-
-                          type: e.type,
+                                thumbnail: (e.flavours != null &&
+                                        e.flavours!.isNotEmpty)
+                                    ? e.flavours!.first.thumbnail ?? e.itemImage
+                                    : e.itemImage,
+                                type: e.type,
                                 func: e.type == 'item'
                                     ? (e.howToPrepare == null)
                                         ? () {
@@ -1673,7 +1617,6 @@ class _DetoxPlanScreenState extends State<DetoxPlanScreen> {
                                                 ),
                                               ),
                                             );
-
                                           }
                                         : () => showVideo(e),
                               ),
@@ -1701,16 +1644,17 @@ class _DetoxPlanScreenState extends State<DetoxPlanScreen> {
                               Text(
                                 (e.flavours != null && e.flavours!.isNotEmpty)
                                     ? (e.flavours!.first.finalMealName ?? '')
-                                    : ((e.mealTypeName == "null" || e.mealTypeName!.isEmpty)
-                                    ? (e.name ?? '')
-                                    : (e.mealTypeName ?? '')),
+                                    : ((e.mealTypeName == "null" ||
+                                            e.mealTypeName!.isEmpty)
+                                        ? (e.name ?? '')
+                                        : (e.mealTypeName ?? '')),
                                 style: TextStyle(
-                                  fontSize: MealPlanConstants().mealNameFontSize,
+                                  fontSize:
+                                      MealPlanConstants().mealNameFontSize,
                                   fontFamily: MealPlanConstants().mealNameFont,
                                   color: gHintTextColor,
                                 ),
                               ),
-
                               SizedBox(height: 1.5.h),
                               // e.type == "item"
                               //     ? (e.benefits != null || e.benefits != "")
@@ -1757,12 +1701,109 @@ class _DetoxPlanScreenState extends State<DetoxPlanScreen> {
                               //           )
                               //         : const SizedBox()
                               //     : const SizedBox(),
-                              SizedBox(
-                                height: 0.5.h
-                              ),
+                              SizedBox(height: 0.5.h),
                             ],
                           ),
                         ),
+                        // Visibility(
+                        //   visible: !widget.viewDay1Details,
+                        //   child: GestureDetector(
+                        //     onTap: () {
+                        //       print(selectedDay);
+                        //       print(presentDay);
+                        //
+                        //       // if (
+                        //       // // !buttonVisibility() &&
+                        //       // //     ((presentDay ?? 0) >=
+                        //       // //         (selectedDay ?? 1)) &&
+                        //       //     !widget.viewDay1Details) {
+                        //       //   return;
+                        //       // } else {
+                        //       showFollowedSheet(e);
+                        //       // }ddddddd
+                        //     },
+                        //     child: (statusList.isNotEmpty &&
+                        //         statusList.containsKey(e.itemId) &&
+                        //         statusList[e.itemId] == list[0])
+                        //         ? Align(
+                        //       alignment: Alignment.topCenter,
+                        //       child: Container(
+                        //         padding: const EdgeInsets.symmetric(
+                        //             horizontal: 6, vertical: 4),
+                        //         decoration: BoxDecoration(
+                        //             borderRadius: BorderRadius.circular(
+                        //                 eUser().buttonBorderRadius),
+                        //             color: gPrimaryColor),
+                        //         child: Row(
+                        //           mainAxisSize: MainAxisSize.min,
+                        //           children: [
+                        //             Text(
+                        //               'Followed',
+                        //               style: TextStyle(
+                        //                   fontSize: 10.dp,
+                        //                   fontFamily: kFontMedium,
+                        //                   color: gWhiteColor),
+                        //             ),
+                        //             Image.asset(
+                        //               'assets/images/followed2.png',
+                        //               width: 20,
+                        //               height: 20,
+                        //             )
+                        //           ],
+                        //         ),
+                        //       ),
+                        //     )
+                        //         : (statusList.isNotEmpty &&
+                        //         statusList.containsKey(e.itemId) &&
+                        //         statusList[e.itemId] == list[1])
+                        //         ? Align(
+                        //       alignment: Alignment.topCenter,
+                        //       child: Container(
+                        //         padding: const EdgeInsets.symmetric(
+                        //             horizontal: 6, vertical: 4),
+                        //         decoration: BoxDecoration(
+                        //             borderRadius:
+                        //             BorderRadius.circular(eUser()
+                        //                 .buttonBorderRadius),
+                        //             color: gsecondaryColor),
+                        //         child: Row(
+                        //           mainAxisSize: MainAxisSize.min,
+                        //           children: [
+                        //             Text(
+                        //               'Missed It',
+                        //               style: TextStyle(
+                        //                   fontSize: 10.dp,
+                        //                   fontFamily: kFontMedium,
+                        //                   color: gWhiteColor),
+                        //             ),
+                        //             Image.asset(
+                        //               'assets/images/unfollowed.png',
+                        //               width: 20,
+                        //               height: 20,
+                        //             )
+                        //           ],
+                        //         ),
+                        //       ),
+                        //     )
+                        //         : Align(
+                        //       alignment: Alignment.bottomCenter,
+                        //       child: Container(
+                        //         padding: EdgeInsets.symmetric(
+                        //             horizontal: 10, vertical: 8),
+                        //         decoration: BoxDecoration(
+                        //             borderRadius:
+                        //             BorderRadius.circular(eUser()
+                        //                 .buttonBorderRadius),
+                        //             color: Colors.grey),
+                        //         child: Text(
+                        //           'Status',
+                        //           style: TextStyle(
+                        //               fontSize: 10.dp,
+                        //               fontFamily: kFontMedium,
+                        //               color: gWhiteColor),
+                        //         ),
+                        //       ),
+                        //     ),),),
                       ],
                     ),
                   ),
@@ -2135,7 +2176,7 @@ class _DetoxPlanScreenState extends State<DetoxPlanScreen> {
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (ctx) => NewTrackerScreen(
+          builder: (ctx) => MealTrackerScreen(
             phases: "2",
             proceedProgramDayModel: model,
             trackerVideoLink: widget.trackerVideoLink,
@@ -2598,11 +2639,11 @@ class _DetoxPlanScreenState extends State<DetoxPlanScreen> {
 
       if (mealNote == "null" || mealNote == "") {
       } else {
-        WidgetsBinding.instance.addPostFrameCallback((_) {
-          setState(() {
-            showMoreBenefitsTextSheet(mealNote, isMealNote: true);
-          });
-        });
+        // WidgetsBinding.instance.addPostFrameCallback((_) {
+        //   setState(() {
+        //     showMoreBenefitsTextSheet(mealNote, isMealNote: true);
+        //   });
+        // });
         // Future.delayed(const Duration(seconds: 0)).then((value) {
         //   return showMoreBenefitsTextSheet(mealNote, isMealNote: true);
         // });

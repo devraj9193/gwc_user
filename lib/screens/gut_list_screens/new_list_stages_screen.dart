@@ -221,6 +221,7 @@ import 'dart:ui' as ui;
 import 'package:chewie/chewie.dart';
 import 'package:flutter/material.dart';
 import 'package:gwc_customer_web/screens/gut_list_screens/ppc_popup.dart';
+import 'package:gwc_customer_web/utils/navigation_helper.dart';
 import 'package:gwc_customer_web/widgets/logout_widget.dart';
 import 'package:jwt_decode/jwt_decode.dart';
 import 'package:shimmer/shimmer.dart';
@@ -228,6 +229,7 @@ import 'package:flutter_sizer/flutter_sizer.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
+
 import '../../model/chief_qa_model/send_qa_model.dart';
 import '../../model/combined_meal_model/meal_plan_tracker_modl/send_meal_plan_tracker_model.dart';
 import '../../model/dashboard_model/get_appointment/get_appointment_after_appointed.dart';
@@ -242,6 +244,7 @@ import '../../model/program_model/start_post_program_model.dart';
 import '../../model/ship_track_model/sipping_approve_model.dart';
 import '../../model/user_slot_for_schedule_model/user_slot_days_schedule_model.dart';
 import '../../model/uvdesk_model/new_ticket_details_model.dart';
+import '../../new_screens/auth_screens/auth_screen.dart';
 import '../../repository/api_service.dart';
 import '../../repository/chief_question_repo/chief_question_repo.dart';
 import '../../repository/dashboard_repo/gut_repository/dashboard_repository.dart';
@@ -272,12 +275,16 @@ import '../appointment_screens/consultation_screens/upload_files.dart';
 import '../appointment_screens/new_screens/new_appointment_join_screen.dart';
 import '../appointment_screens/new_screens/new_appointment_screen.dart';
 import '../combined_meal_plan/combined_meal_screen.dart';
+import '../combined_meal_plan/day_tracker.dart';
+import '../combined_meal_plan/program_start_screens/program_start_screen.dart';
 import '../combined_meal_plan/tracker_widgets/new_tracker_screen.dart';
 import '../cook_kit_shipping_screens/all_shopping_list_items.dart';
 import '../cook_kit_shipping_screens/cook_kit_tracking.dart';
 import '../cook_kit_shipping_screens/new_shopping_list_screen.dart';
 import '../cook_kit_shipping_screens/tracking_pop_up.dart';
 import '../evalution_form/get_eval/get_eval_Screen.dart';
+import '../follow_up_Call_screens/follow_up_call_screen.dart';
+import '../follow_up_Call_screens/old_screen.dart';
 import '../follow_up_Call_screens/web_follow_up_call.dart';
 import '../help_screens/help_screen.dart';
 import 'package:intl/intl.dart';
@@ -291,6 +298,7 @@ import '../new_profile_screens/get_evaluation_screen/get_evaluation_screen.dart'
 import '../new_profile_screens/gut_reset_reflection_screens/gut_reset_reflection_screen.dart';
 import '../new_profile_screens/reports_screens/my_reports_screen.dart';
 import '../new_profile_screens/reports_screens/widgets/file_uploader.dart';
+import '../notification.dart';
 import '../notification_screen.dart';
 import '../post_program_screens/new_post_program/pp_levels_demo.dart';
 import '../post_program_screens/protcol_guide_details.dart';
@@ -308,7 +316,7 @@ class NewDsPage extends StatefulWidget {
 }
 
 class _NewDsPageState extends State<NewDsPage> {
-  // final _scrollController = ScrollController();
+  final _scrollController = ScrollController();
   static const newCompletedStageColor = Color(0xff68B881);
   static const newCompletedStageBtnColor = Color(0xFF93C2A2);
   static const newCurrentStageColor = Color(0xffFFD23F);
@@ -380,23 +388,13 @@ class _NewDsPageState extends State<NewDsPage> {
       "Your doctor would like to connect with you. Please book your call now!";
 
   @override
-  void setState(VoidCallback fn) {
-    // TODO: implement setState
-    if (mounted) {
-      super.setState(fn);
-    }
-  }
-
-  @override
   void initState() {
-    // TODO: implement initState
     // chkPpcBookPopUp();
     // getThreadsList();
     // getFollowUpCallDetails();
     super.initState();
     getUserProfile();
     WakelockPlus.disable();
-    getIsTimePassedOrNot("09:00");
     // getShippingDetails();
     if (_pref!.getString(AppConfig().shipRocketBearer) == null ||
         _pref!.getString(AppConfig().shipRocketBearer)!.isEmpty) {
@@ -412,153 +410,9 @@ class _NewDsPageState extends State<NewDsPage> {
     }
   }
 
-  ///ticket isReplied save
-  late final UvDeskService _uvDeskService =
-      UvDeskService(uvDeskRepo: ticketRepository);
-
-  NewTicketDetailsModel? threadsListModel;
-
-  getThreadsList() async {
-    final result = await _uvDeskService.getTicketDetailsByIdService(
-        _pref?.getString(AppConfig.User_ticket_id) ?? '');
-    print("result: $result");
-
-    if (result.runtimeType == NewTicketDetailsModel) {
-      print("Threads List");
-      NewTicketDetailsModel model = result as NewTicketDetailsModel;
-      threadsListModel = model;
-      setState(() {
-        _pref?.setBool("isReplied", model.response.ticket!.isReplied!);
-        // isReplied = model.ticket!.isReplied!;
-
-        print("isReplied : ${_pref?.getBool("isReplied")!}");
-      });
-    } else {
-      ErrorModel model = result as ErrorModel;
-      print("error: ${model.message}");
-    }
-    print(result);
-  }
-
-  final UvDeskRepo ticketRepository = UvDeskRepo(
-    apiClient: ApiClient(
-      httpClient: http.Client(),
-    ),
-  );
-
   bool isFollowUpBook = false;
 
   String followUpSlot = "";
-
-  /// poll question
-  String? selectedPollQus; // Stores the selected value
-  final List<String> options = [
-    "I’ve read and understood it, but I have a few questions.",
-    "I’ve read and understood it, and I plan to follow it diligently.",
-    "I’ve read it, but I find it challenging to follow.",
-    'I’ve read it, but I’d prefer a quick explanation from the doctor.',
-    'I’ve not read it yet.',
-  ]; // List of options
-
-  pollQuePopUp() {
-    print("----- poll question popup --------");
-
-    return AppConfig().showSheet(
-        context,
-        StatefulBuilder(builder: (_, setstate) {
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Center(
-                child: Text(
-                  "Optimal health starts with a gut-focused meal protocol, and we’re excited to support you! How’s it going so far? Let us know— we’re here to help you make the most of it!",
-                  style: TextStyle(
-                      fontSize: bottomSheetHeadingFontSize,
-                      fontFamily: bottomSheetHeadingFontFamily,
-                      height: 1.4),
-                  textAlign: TextAlign.center,
-                ),
-              ),
-              const Padding(
-                padding: EdgeInsets.symmetric(horizontal: 15),
-                child: Divider(
-                  color: kLineColor,
-                  thickness: 1.2,
-                ),
-              ),
-              SizedBox(height: 1.5.h),
-              ...options.map((option) {
-                return RadioListTile<String>(
-                  title: Text(option),
-                  value: option,
-                  activeColor: gsecondaryColor,
-                  groupValue: selectedPollQus,
-                  onChanged: (value) {
-                    setstate(() {
-                      selectedPollQus = value;
-                    });
-                  },
-                );
-              }).toList(),
-              Center(
-                child: ButtonWidget(
-                  text: 'Submit',
-                  onPressed: submitLoading
-                      ? () {}
-                      : () {
-                          sendDataToApi(setstate);
-                        },
-                  isLoading: submitLoading,
-                  radius: 10,
-                  buttonWidth: 20.w,
-                ),
-              ),
-              SizedBox(height: 1.h),
-            ],
-          );
-        }),
-        bottomSheetHeight: 80.h,
-        isDismissible: false,
-        isSheetCloseNeeded: false,
-        sheetCloseOnTap: () {
-          Navigator.pop(context);
-        });
-  }
-
-  bool submitLoading = false;
-
-  Future<void> sendDataToApi(setstate) async {
-    if (selectedPollQus!.isNotEmpty) {
-      setstate(() {
-        submitLoading = true;
-      });
-
-      Map<String, dynamic> data = {
-        'mp_poll': selectedPollQus,
-      };
-
-      final res = await pollRepository.submitPollQuestionAnswerRepo(data);
-
-      print("sendDataToApi:$res");
-      print("res.runtimeType: ${res.runtimeType}");
-
-      if (res.runtimeType == SendChiefQaModel) {
-        SendChiefQaModel response = res;
-        print("response : $response");
-        Navigator.pop(context);
-      } else {
-        String result = (res as ErrorModel).message ?? '';
-        AppConfig().showSnackbar(context, result, isError: true, duration: 4);
-      }
-      setstate(() {
-        submitLoading = false;
-      });
-    } else {
-      AppConfig().showSnackbar(context, 'Please select an option',
-          isError: true, duration: 4);
-    }
-  }
 
   /// once we got data from api
   /// if any date is today than we r showing showFollowUpDetailsInPopup
@@ -634,25 +488,6 @@ class _NewDsPageState extends State<NewDsPage> {
         }
       }
     });
-  }
-
-  /// enable this when we need to hide followup sheet after consultation
-  getIsTimePassedOrNot(String date) {
-    // final today = DateTime.now();
-    print("getIsTimePassedOrNot");
-    print(DateFormat('hh:mm').parse(date));
-    final getT = DateFormat('hh:mm').parse(date);
-    final time = DateFormat('hh:mm').parse("10:15");
-    final diff = getT.difference(time).inMinutes;
-    print(time);
-    print(diff);
-    // print("days: ${today.difference(DateFormat('hh:mm').parse(date)).inMinutes}");
-    // if(today.difference(DateFormat('dd-MM-yyyy').parse(date)).inDays > 0){
-    //   return true;
-    // }
-    // else{
-    //   return false;
-    // }
   }
 
   /// if any date is today than we r showing showFollowUpDetailsInPopup
@@ -980,10 +815,16 @@ class _NewDsPageState extends State<NewDsPage> {
         });
   }
 
+  bool _isLoaded = false;
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    getData();
+
+    if (!_isLoaded) {
+      _isLoaded = true;
+      getData();
+    }
   }
 
   void getShipRocketToken() async {
@@ -1011,7 +852,14 @@ class _NewDsPageState extends State<NewDsPage> {
       isProgressDialogOpened = false;
       // if we get connection closed message again we calling this function
       if (model.message!.toLowerCase().contains("connection closed")) {
-        getData();
+        Future.delayed(
+          const Duration(seconds: 2),
+          () {
+            if (mounted) {
+              getData();
+            }
+          },
+        );
       } else {
         String errorMsg = "";
         if (model.message!.contains("Failed host lookup")) {
@@ -1039,21 +887,9 @@ class _NewDsPageState extends State<NewDsPage> {
           _getData as GetDashboardDataModel;
 
       if (_getDashboardDataModel.getTeamPatient?.onHold == "3") {
-        _pref?.setBool(AppConfig.isLogin, false);
-        _pref?.remove(AppConfig().BEARER_TOKEN);
+        _pref?.clear();
 
-        _pref?.remove(AppConfig.User_Name);
-        _pref?.remove(AppConfig.USER_ID);
-        _pref?.remove(AppConfig.QB_USERNAME);
-        _pref?.remove(AppConfig.QB_CURRENT_USERID);
-        _pref?.remove(AppConfig.KALEYRA_USER_ID);
-        _pref?.remove(AppConfig.User_Name);
-        _pref?.remove(AppConfig.User_Profile);
-        _pref?.remove(AppConfig.User_Number);
-
-        Navigator.of(context).pushReplacement(MaterialPageRoute(
-          builder: (context) => const ExistingUser(),
-        ));
+        NavigationHelper.push(context,  const ExistingUser());
 
         updateStageData();
       } else {
@@ -1168,16 +1004,16 @@ class _NewDsPageState extends State<NewDsPage> {
                 "RESCHEDULE : ${_getDashboardDataModel.postprogram_consultation?.data}");
             postProgramStage = _postConsultationAppointment?.data;
 
-            final _consultationHistory = _getDashboardDataModel
-                .normal_consultation!.historyWithMrValue!.consultationHistory;
+            // final _consultationHistory = _getDashboardDataModel
+            //     .normal_consultation!.historyWithMrValue!.consultationHistory;
+            //
+            // var ppcStage =
+            //     _getDashboardDataModel.postprogram_consultation!.data;
 
-            var ppcStage =
-                _getDashboardDataModel.postprogram_consultation!.data;
-
-            if (_getDashboardDataModel.postprogram_consultation?.data ==
-                "post_appointment_booked") {
-              showPpcPopUp(_consultationHistory, ppcStage);
-            }
+            // if (_getDashboardDataModel.postprogram_consultation?.data ==
+            //     "post_appointment_booked") {
+            //   showPpcPopUp(_consultationHistory, ppcStage);
+            // }
           }
 
           if (_getDashboardDataModel.getPPCPluckCards != null) {
@@ -1334,10 +1170,12 @@ class _NewDsPageState extends State<NewDsPage> {
                     showNotificationIcon: true,
                     notificationOnTap: () {
                       Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                  builder: (_) => const NotificationScreen()))
-                          .then((value) => reloadUI());
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => const NotificationPage(),
+                          // const NotificationScreen(),
+                        ),
+                      ).then((value) => reloadUI());
                     },
                     showHelpIcon: false,
                     helpOnTap: () {
@@ -1367,10 +1205,10 @@ class _NewDsPageState extends State<NewDsPage> {
                       )
                     : RefreshIndicator(
                         child: cards(),
-                        onRefresh: () {
-                          getData();
-                          return Future.value();
-                        }),
+                        onRefresh: () async {
+                          await getData();
+                        },
+                      ),
               ),
             ],
           ),
@@ -1380,7 +1218,7 @@ class _NewDsPageState extends State<NewDsPage> {
   }
 
   cards() {
-    return CustomScrollView(slivers: [
+    return CustomScrollView(controller: _scrollController, slivers: [
       SliverToBoxAdapter(
         child: Column(
           children: [
@@ -1466,8 +1304,9 @@ class _NewDsPageState extends State<NewDsPage> {
                   //         Navigator.push(
                   //           context,
                   //           MaterialPageRoute(
-                  //             builder: (_) => const WebFollowUpCall(),
-                  //             // const FollowUpCallScreen(),
+                  //             builder: (_) =>
+                  //                 // const WebFollowUpCall(),
+                  //                 const FollowUpCallScreen(),
                   //             // const NewScheduleScreen(),
                   //           ),
                   //         );
@@ -2753,7 +2592,8 @@ class _NewDsPageState extends State<NewDsPage> {
         stageData[2].bgColor = gsecondaryColor;
         stageData[2].subTitle = _gutDataModel?.rejectedCase?.reason ?? '';
 
-        stageData[4].btn1Name = "View MR";
+        stageData[4].btn1Name =
+            getTeamPatientModel?.onHold == "4" ? null : "View MR";
         break;
       case 'report_upload':
         stageData[0].subTitle = stageCompletedSubText;
@@ -2768,7 +2608,12 @@ class _NewDsPageState extends State<NewDsPage> {
         stageData[1].btn1Name = "Status";
 
         stageData[2].btn1Name = "View User Reports";
-        stageData[4].btn1Name = "View MR";
+        stageData[4].subTitle = getTeamPatientModel?.onHold == "4"
+            ? mrReportOnHold4SubText
+            : stageData[4].subTitle;
+
+        stageData[4].btn1Name =
+            getTeamPatientModel?.onHold == "4" ? null : "View MR";
         stageData[2].bgColor = newCompletedStageColor;
 
         break;
@@ -2853,7 +2698,8 @@ class _NewDsPageState extends State<NewDsPage> {
         final _consultationHistory =
             _gutDataModel!.historyWithMrValue!.consultationHistory;
         stageData[5].subTitle =
-            "$shippingProcess1 ${_consultationHistory?.shippingDeliveryDate}." '\n' +
+            "$shippingProcess1 ${_consultationHistory?.shippingDeliveryDate}."
+                    '\n' +
                 shippingProcess2;
 
         // stageData[5].subTitle = prepStage3SubText;
@@ -2938,11 +2784,17 @@ class _NewDsPageState extends State<NewDsPage> {
         stageData[5].btn2Color = newCurrentStageButtonColor;
         stageData[5].btn2Name = "Track Kit";
         // stageData[5].btn3Name = "Shopping";
-        if (_prepratoryModel!.value!.isPrepratoryStarted == false) {
+        if (_prepratoryModel != null && _prepratoryModel!.value != null) {
+          if (_prepratoryModel!.value!.isPrepratoryStarted == false) {
+            stageData[7].btn1Name = "Start Prep";
+          } else {
+            stageData[7].btn1Name = "Prep";
+          }
+        } else {
+          /// fallback
           stageData[7].btn1Name = "Start Prep";
-        } else if (_prepratoryModel!.value!.isPrepratoryStarted == true) {
-          stageData[7].btn1Name = "Prep";
         }
+
         stageData[7].btn2Name = null;
         // stageData[7].btn2Name = "Start Program";
         stageData[7].btn1Color = newCurrentStageButtonColor;
@@ -3132,7 +2984,8 @@ class _NewDsPageState extends State<NewDsPage> {
 
         // stageData[3].btn1Name = "Status";
         // stageData[3].subTitle = consultationStage3SubText;
-        stageData[4].btn1Name = "View MR";
+        stageData[4].btn1Name =
+            getTeamPatientModel?.onHold == "4" ? null : "View MR";
 
         stageData[5].btn1Name = "Completed";
 
@@ -3208,7 +3061,8 @@ class _NewDsPageState extends State<NewDsPage> {
 
         // stageData[3].btn1Name = "Status";
         // stageData[3].subTitle = consultationStage3SubText;
-        stageData[4].btn1Name = "View MR";
+        stageData[4].btn1Name =
+            getTeamPatientModel?.onHold == "4" ? null : "View MR";
 
         stageData[5].btn1Name = null;
 
@@ -3251,7 +3105,8 @@ class _NewDsPageState extends State<NewDsPage> {
         stageData[2].btn1Name = "View User Reports";
         stageData[2].subTitle = requestedReportStage3SubText;
 
-        stageData[4].btn1Name = "View MR";
+        stageData[4].btn1Name =
+            getTeamPatientModel?.onHold == "4" ? null : "View MR";
 
         // stageData[6].btn1Name = "Completed";
         // stageData[6].btn1Color = newCompletedStageBtnColor;
@@ -3294,7 +3149,8 @@ class _NewDsPageState extends State<NewDsPage> {
 
         // stageData[3].btn1Name = "Status";
         // stageData[3].subTitle = consultationStage3SubText;
-        stageData[4].btn1Name = "View MR";
+        stageData[4].btn1Name =
+            getTeamPatientModel?.onHold == "4" ? null : "View MR";
 
         // stageData[6].btn1Name = "Completed";
         // stageData[6].btn1Color = newCompletedStageBtnColor;
@@ -3311,7 +3167,7 @@ class _NewDsPageState extends State<NewDsPage> {
         if (_transModel!.value!.isGutDiagnosisSubmitted == false) {
           stageData[9].btn1Name = "Program Analysis";
 
-            stageData[9].btn2Name = null;
+          stageData[9].btn2Name = null;
 
           stageData[9].btn3Name = null;
         } else {
@@ -3346,7 +3202,9 @@ class _NewDsPageState extends State<NewDsPage> {
 
         // stageData[3].btn1Name = "Status";
         // stageData[3].subTitle = consultationStage3SubText;
-        stageData[4].btn1Name = "View MR";
+
+        stageData[4].btn1Name =
+            getTeamPatientModel?.onHold == "4" ? null : "View MR";
 
         // stageData[6].btn1Name = "Completed";
         // stageData[6].btn1Color = newCompletedStageBtnColor;
@@ -3377,8 +3235,7 @@ class _NewDsPageState extends State<NewDsPage> {
     switch (type) {
       case StageType.evaluation:
         goToScreen(
-          const GetEvalScreen(
-              isDash: true),
+          const GetEvalScreen(isDash: true),
           // const GetEvaluationScreen(),
         );
         break;
@@ -3762,15 +3619,7 @@ class _NewDsPageState extends State<NewDsPage> {
       //******* Shopping Process stage Card6 ******************
 
       case StageType.shopping:
-        Navigator.of(context)
-            .push(
-              MaterialPageRoute(
-                builder: (context) => const AllShoppingListItems(),
-                // const NewShoppingListScreen(),
-              ),
-            )
-            .then((value) => reloadUI());
-
+        NavigationHelper.push(context, const AllShoppingListItems());
         break;
 
       //******* End Shopping Process stage Card6 ******************
@@ -4192,11 +4041,15 @@ class _NewDsPageState extends State<NewDsPage> {
         Navigator.of(context)
             .push(
               MaterialPageRoute(
-                builder: (context) => ProgramPlanScreen(
-                  from: ProgramMealType.prepratory.name,
-                  videoLink: _prepratoryModel?.value?.startVideo ?? "",
-                ),
-              ),
+                  builder: (context) => ProgramStartScreen(
+                        from: ProgramPhaseType.preparatory.name,
+                        videoLink: _prepratoryModel?.value?.startVideo ?? "",
+                      )
+                  //     ProgramPlanScreen(
+                  //   from: ProgramMealType.prepratory.name,
+                  //   videoLink: _prepratoryModel?.value?.startVideo ?? "",
+                  // ),
+                  ),
             )
             .then((value) => reloadUI());
       } else {
@@ -4204,7 +4057,7 @@ class _NewDsPageState extends State<NewDsPage> {
           context,
           MaterialPageRoute(
             builder: (context) => (_prepratoryModel!.value!.isPrepCompleted!)
-                ? NewTrackerScreen(
+                ? MealTrackerScreen(
                     phases: "1",
                     proceedProgramDayModel: SubmitMealPlanTrackerModel(
                       day: 1.toString(),
@@ -4231,11 +4084,15 @@ class _NewDsPageState extends State<NewDsPage> {
         Navigator.of(context)
             .push(
               MaterialPageRoute(
-                builder: (context) => ProgramPlanScreen(
-                  from: ProgramMealType.transition.name,
-                  videoLink: _transModel?.value?.startVideo ?? "",
-                ),
-              ),
+                  builder: (context) => ProgramStartScreen(
+                        from: ProgramPhaseType.transition.name,
+                        videoLink: _transModel?.value?.startVideo ?? "",
+                      )
+                  //     ProgramPlanScreen(
+                  //   from: ProgramMealType.transition.name,
+                  //   videoLink: _transModel?.value?.startVideo ?? "",
+                  // ),
+                  ),
             )
             .then((value) => reloadUI());
       } else {
@@ -4310,22 +4167,32 @@ class _NewDsPageState extends State<NewDsPage> {
         Navigator.of(context)
             .push(
               MaterialPageRoute(
-                builder: (context) =>
-                    // MealPlanScreens(
-                    //     stage: (_gutProgramModel!.value!.startProgram == "1" &&
-                    //         _gutProgramModel!.value!.isDetoxCompleted == "1")
-                    //         ? 2
-                    //         : 1
-                    // ),
-                    ProgramPlanScreen(
-                  from: (_gutProgramModel!.value!.startProgram == "1" &&
-                          _gutProgramModel!.value!.isDetoxCompleted == "1")
-                      ? ProgramMealType.healing.name
-                      : ProgramMealType.detox.name,
-                  // videoLink: _gutProgramModel?.value?.startVideoUrl ?? "",
-                  isPrepCompleted: _prepratoryModel!.value!.isPrepCompleted,
-                ),
-              ),
+                  builder: (context) =>
+                      // MealPlanScreens(
+                      //     stage: (_gutProgramModel!.value!.startProgram == "1" &&
+                      //         _gutProgramModel!.value!.isDetoxCompleted == "1")
+                      //         ? 2
+                      //         : 1
+                      // ),
+                      ProgramStartScreen(
+                        from: (_gutProgramModel!.value!.startProgram == "1" &&
+                                _gutProgramModel!.value!.isDetoxCompleted ==
+                                    "1")
+                            ? ProgramPhaseType.healing.name
+                            : ProgramPhaseType.detox.name,
+                        // videoLink: _gutProgramModel?.value?.startVideoUrl ?? "",
+                        isPrepCompleted:
+                            _prepratoryModel!.value!.isPrepCompleted,
+                      )
+                  //     ProgramPlanScreen(
+                  //   from: (_gutProgramModel!.value!.startProgram == "1" &&
+                  //           _gutProgramModel!.value!.isDetoxCompleted == "1")
+                  //       ? ProgramMealType.healing.name
+                  //       : ProgramMealType.detox.name,
+                  //   // videoLink: _gutProgramModel?.value?.startVideoUrl ?? "",
+                  //   isPrepCompleted: _prepratoryModel!.value!.isPrepCompleted,
+                  // ),
+                  ),
             )
             .then((value) => reloadUI());
       } else {

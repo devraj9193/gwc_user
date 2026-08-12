@@ -1,4 +1,4 @@
-/*
+ /*
 Healing plan
 
 this screen is called in combinedmealplan screen under healing tab
@@ -24,6 +24,8 @@ import 'package:get/get.dart';
 import 'package:gwc_customer_web/model/program_model/program_days_model/child_program_day.dart';
 import 'package:gwc_customer_web/screens/combined_meal_plan/tracker_widgets/new_tracker_screen.dart';
 import 'package:gwc_customer_web/screens/combined_meal_plan/widgets/thumbnail_widget.dart';
+import 'package:gwc_customer_web/utils/navigation_helper.dart';
+import 'package:gwc_customer_web/widgets/button_widget.dart';
 import 'package:lottie/lottie.dart';
 import 'package:provider/provider.dart';
 import 'package:shimmer/shimmer.dart';
@@ -57,7 +59,9 @@ import '../dashboard_screen.dart';
 import '../prepratory plan/new/meal_plan_recipe_details.dart';
 import '../program_plans/meal_pdf.dart';
 import 'combined_meal_screen.dart';
+import 'day_tracker.dart';
 import 'meal_plan_portrait_video.dart';
+import 'widgets/important_note_button.dart';
 
 class HealingPlanScreen extends StatefulWidget {
   final String? transStage;
@@ -283,9 +287,7 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
                         height: 1.4),
                     textAlign: TextAlign.center,
                   ),
-                  SizedBox(
-                    height: 1.h,
-                  ),
+                  SizedBox(height: 4.h),
                   previousDay!
                       ? GestureDetector(
                           onTap: () {
@@ -314,33 +316,69 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
                             ),
                           ),
                         )
-                      : GestureDetector(
-                          onTap: () {
-                            selectedDay = int.parse(dayNumber!);
-                            // getMeals();
-                            getMealFromDay(selectedDay!);
-                            Navigator.pop(context);
-                          },
-                          child: Center(
-                            child: Container(
-                              padding: EdgeInsets.symmetric(
-                                  vertical: 1.h, horizontal: 10.w),
-                              decoration: BoxDecoration(
-                                color: gsecondaryColor,
-                                borderRadius: BorderRadius.circular(8),
-                                border: Border.all(color: gMainColor, width: 1),
-                              ),
-                              child: Text(
-                                'Go to - Day$dayNumber',
-                                style: TextStyle(
-                                  fontFamily: kFontMedium,
-                                  color: gWhiteColor,
-                                  fontSize: 13.dp,
+                      : ButtonWidget(
+                          text: 'Tracker',
+                          // 'Go to - Day$dayNumber',
+                          onPressed: () {
+                            NavigationHelper.push(
+                              context,
+                              MealTrackerScreen(
+                                phases: "3",
+                                proceedProgramDayModel:
+                                    SubmitMealPlanTrackerModel(
+                                  day: dayNumber,
+                                  mealPlanType: "2",
                                 ),
+                                trackerVideoLink: widget.trackerVideoLink,
                               ),
-                            ),
-                          ),
+                            );
+                            // selectedDay = int.parse(dayNumber!);
+                            // // getMeals();
+                            // getMealFromDay(selectedDay!);
+                            // Navigator.pop(context);
+                          },
+                          isLoading: false,
+                          radius: 8,
                         ),
+                  // GestureDetector(
+                  //         onTap: () {
+                  //           NavigationHelper.push(
+                  //             context,
+                  //             MealTrackerScreen(
+                  //               phases: "3",
+                  //               proceedProgramDayModel: SubmitMealPlanTrackerModel(
+                  //                 day: dayNumber,
+                  //                 mealPlanType: "2",
+                  //               ),
+                  //               trackerVideoLink: widget.trackerVideoLink,
+                  //             ),
+                  //           );
+                  //           // selectedDay = int.parse(dayNumber!);
+                  //           // // getMeals();
+                  //           // getMealFromDay(selectedDay!);
+                  //           // Navigator.pop(context);
+                  //         },
+                  //         child: Center(
+                  //           child: Container(
+                  //             padding: EdgeInsets.symmetric(
+                  //                 vertical: 1.h, horizontal: 10.w),
+                  //             decoration: BoxDecoration(
+                  //               color: gsecondaryColor,
+                  //               borderRadius: BorderRadius.circular(8),
+                  //               border: Border.all(color: gMainColor, width: 1),
+                  //             ),
+                  //             child: Text(
+                  //               'Tracker',
+                  //               // 'Go to - Day$dayNumber',
+                  //               style: TextStyle(
+                  //                 fontFamily: kFontMedium,
+                  //                 color: gWhiteColor,
+                  //                 fontSize: 13.dp,
+                  //               ),
+                  //             ),
+                  //           ),
+                  //         ),
+                  //       ),
                 ],
               ),
             ),
@@ -394,9 +432,7 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
                     Navigator.pushAndRemoveUntil(
                         context,
                         MaterialPageRoute(
-                            builder: (_) => DashboardScreen(
-                                  index: 2,
-                                )),
+                            builder: (_) => DashboardScreen(index: 0)),
                         (route) => true);
                   },
                   child: Container(
@@ -488,6 +524,14 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
   bool isDetoxDayCompleted = false;
 
   showPendingDetoxPlan(String? dayNumber, {bool? previousDay = false}) {
+    print("Current tab : ${widget.tabIndex.index}");
+
+    // Only allow Healing tab
+    if (widget.tabIndex.index != 2 || !mounted) {
+      print("Popup blocked");
+      return;
+    }
+
     return AppConfig().showSheet(
       context,
       Column(
@@ -1146,7 +1190,11 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
           mainAxisAlignment: MainAxisAlignment.center,
           mainAxisSize: MainAxisSize.min,
           children: [
-            SizedBox(height: 2.h),
+            SizedBox(height: 1.h),
+            (widget.mealNote == "null" || widget.mealNote == "")
+                ? const SizedBox()
+                : ImportantNoteButton(title: "Healing", note: widget.mealNote),
+            SizedBox(height: 1.h),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -1160,35 +1208,68 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
                       color: eUser().mainHeadingColor,
                       fontSize: eUser().mainHeadingFontSize),
                 ),
-                (widget.mealNote == "null" || widget.mealNote == "")
-                    ? const SizedBox()
-                    : GestureDetector(
-                        onTap: () {
-                          print("meal note : ${widget.mealNote}");
-                          Future.delayed(const Duration(seconds: 0))
-                              .then((value) {
-                            return showMoreBenefitsTextSheet(widget.mealNote,
-                                isMealNote: true);
-                          });
-                        },
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                              vertical: 1.h, horizontal: 3.w),
-                          decoration: BoxDecoration(
-                            color: gsecondaryColor,
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: gMainColor, width: 1),
-                          ),
-                          child: Text(
-                            'Important Note',
-                            style: TextStyle(
-                              fontFamily: kFontMedium,
+                if (isTrackerSubmitted == true)
+                  Visibility(
+                    visible: isTrackerSubmitted == true,
+                    // (isDayCompleted == true && isTrackerSubmitted == true),
+                    // (!buttonVisibility() &&
+                    //     ((presentDay ?? 0) >= (selectedDay ?? 1)) &&
+                    //     !widget.viewDay1Details),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(3),
+                          decoration: const BoxDecoration(
+                              color: gPrimaryColor, shape: BoxShape.circle),
+                          child: Center(
+                            child: Icon(
+                              Icons.done_outlined,
                               color: gWhiteColor,
-                              fontSize: 13.dp,
+                              size: 2.h,
                             ),
                           ),
                         ),
-                      ),
+                        SizedBox(width: 0.5.w),
+                        Text(
+                          // "Day ${widget.day} Meal Plan",
+                          "Day $selectedDay Submitted",
+                          style: TextStyle(
+                              fontFamily: eUser().mainHeadingFont,
+                              color: gTextColor,
+                              fontSize: eUser().mainHeadingFontSize),
+                        )
+                      ],
+                    ),
+                  ),
+                Visibility(
+                  visible: (selectedDay! > presentDay!)
+                      ? false // ❌ future day → hide
+                      : (selectedDay == presentDay)
+                          ? (isTrackerSubmitted == false
+                              // && DateTime.now().hour >= 18
+                              ) // ✅ today after 6 PM
+                          : (isTrackerSubmitted ==
+                              false), // ✅ past day if not submitted
+                  child: ButtonWidget(
+                    text: "Tracker",
+                    onPressed: () {
+                      NavigationHelper.push(
+                        context,
+                        MealTrackerScreen(
+                          phases: "3",
+                          proceedProgramDayModel: SubmitMealPlanTrackerModel(
+                            day: selectedDay.toString(),
+                            mealPlanType: "2",
+                          ),
+                          trackerVideoLink: widget.trackerVideoLink,
+                        ),
+                      );
+                    },
+                    isLoading: isSent,
+                    radius: 8,
+                  ),
+                ),
               ],
             ),
             // not showing these when we came from slide screen
@@ -1360,112 +1441,6 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
             //       ),
             //     ),
             //   ),
-            Visibility(
-              visible: (selectedDay! > presentDay!)
-                  ? false // ❌ future day → hide
-                  : (selectedDay == presentDay)
-                  ? (isTrackerSubmitted == false
-                  // && DateTime.now().hour >= 18
-              ) // ✅ today after 6 PM
-                  : (isTrackerSubmitted ==
-                  false), // ✅ past day if not submitted
-              child: Center(
-                child: IntrinsicWidth(
-                  child: GestureDetector(
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (ctx) => NewTrackerScreen(
-                            phases: "3",
-                            proceedProgramDayModel: SubmitMealPlanTrackerModel(
-                              day: selectedDay.toString(),
-                              mealPlanType: "2",
-                            ),
-                            trackerVideoLink: widget.trackerVideoLink,
-                          ),
-                        ),
-                      );
-                    },
-                    child: Container(
-                      margin: EdgeInsets.symmetric(vertical: 2.h),
-                      padding: EdgeInsets.symmetric(
-                          horizontal: 5.w, vertical: 1.5.h),
-                      // width:
-                      //     btnText.length > 22 ? 75.w : 60.w,
-                      // height: 5.h,
-                      decoration: BoxDecoration(
-                        color: eUser().buttonColor,
-                        // (statusList.length == lst.length)
-                        //     ? eUser().buttonColor
-                        //     : tableHeadingBg,
-                        borderRadius:
-                            BorderRadius.circular(eUser().buttonBorderRadius),
-                        // border: Border.all(color: eUser().buttonBorderColor,
-                        //     width: eUser().buttonBorderWidth),
-                      ),
-                      child: Center(
-                        child: isSent
-                            ? buildThreeBounceIndicator(color: gWhiteColor)
-                            : Text(
-                                "Tracker",
-                                // 'Proceed to Day $proceedToDay',
-                                style: TextStyle(
-                                  fontFamily: eUser().buttonTextFont,
-                                  color: eUser().buttonTextColor,
-                                  // color: (statusList.length != lst.length) ? gPrimaryColor : gMainColor,
-                                  fontSize: eUser().buttonTextSize,
-                                ),
-                              ),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
-            Visibility(
-              visible: isTrackerSubmitted == true,
-              // (isDayCompleted == true && isTrackerSubmitted == true),
-              // (!buttonVisibility() &&
-              //     ((presentDay ?? 0) >= (selectedDay ?? 1)) &&
-              //     !widget.viewDay1Details),
-              child: Center(
-                child: IntrinsicWidth(
-                  child: Container(
-                    padding: EdgeInsets.all(8),
-                    margin: EdgeInsets.symmetric(vertical: 5),
-                    child: Center(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Container(
-                            padding: const EdgeInsets.all(5),
-                            decoration: const BoxDecoration(
-                                color: gPrimaryColor, shape: BoxShape.circle),
-                            child: Center(
-                              child: Icon(
-                                Icons.done_outlined,
-                                color: gWhiteColor,
-                                size: 3.h,
-                              ),
-                            ),
-                          ),
-                          SizedBox(width: 1.w),
-                          Text(
-                            // "Day ${widget.day} Meal Plan",
-                            "Day $selectedDay Submitted",
-                            style: TextStyle(
-                                fontFamily: eUser().mainHeadingFont,
-                                color: gTextColor,
-                                fontSize: eUser().mainHeadingFontSize),
-                          )
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            )
           ],
         ),
       ),
@@ -1692,7 +1667,6 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
             ),
           ),
           ...value.map((e) {
-
             final a = e.recipeVideoUrl;
             final file = a?.split(".").last;
             String format = file.toString();
@@ -1714,22 +1688,29 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
               type: e.type,
               func: e.type == 'item'
                   ? (e.howToPrepare == null)
-                  ? () => AppConfig().showSnackbar(context, "No Recipe Found", isError: true, bottomPadding: 10)
-                  : () {
-                setState(() => showToolTip = false);
-                format == "mp4" || format == "mp3"
-                    ? Get.to(() => MealPlanPortraitVideo(
-                  videoUrl: e.recipeVideoUrl ?? '',
-                  heading: (e.mealTypeName?.isEmpty ?? true) ? e.name ?? '' : e.mealTypeName!,
-                  videoType: (e.mealTypeName?.isEmpty ?? true) ? e.name ?? '' : e.mealTypeName!,
-                ))
-                    : Navigator.push(
-                  context,
-                  MaterialPageRoute(
-                    builder: (_) => MealPlanRecipeDetails(mealPlanRecipe: e, isFromProgram: true),
-                  ),
-                );
-              }
+                      ? () => AppConfig().showSnackbar(
+                          context, "No Recipe Found",
+                          isError: true, bottomPadding: 10)
+                      : () {
+                          setState(() => showToolTip = false);
+                          format == "mp4" || format == "mp3"
+                              ? Get.to(() => MealPlanPortraitVideo(
+                                    videoUrl: e.recipeVideoUrl ?? '',
+                                    heading: (e.mealTypeName?.isEmpty ?? true)
+                                        ? e.name ?? ''
+                                        : e.mealTypeName!,
+                                    videoType: (e.mealTypeName?.isEmpty ?? true)
+                                        ? e.name ?? ''
+                                        : e.mealTypeName!,
+                                  ))
+                              : Navigator.push(
+                                  context,
+                                  MaterialPageRoute(
+                                    builder: (_) => MealPlanRecipeDetails(
+                                        mealPlanRecipe: e, isFromProgram: true),
+                                  ),
+                                );
+                        }
                   : () => showVideo(e),
             );
 
@@ -1737,7 +1718,8 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
               children: [
                 Container(
                   height: 140,
-                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -1753,11 +1735,13 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Visibility(
-                              visible: e.subTitle != null || e.subTitle!.isNotEmpty,
+                              visible:
+                                  e.subTitle != null || e.subTitle!.isNotEmpty,
                               child: Text(
                                 e.subTitle ?? "* Must Have",
                                 style: TextStyle(
-                                  fontSize: MealPlanConstants().mustHaveFontSize,
+                                  fontSize:
+                                      MealPlanConstants().mustHaveFontSize,
                                   fontFamily: MealPlanConstants().mustHaveFont,
                                   color: MealPlanConstants().mustHaveTextColor,
                                 ),
@@ -1767,9 +1751,10 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
                             Text(
                               (e.flavours != null && e.flavours!.isNotEmpty)
                                   ? (e.flavours!.first.finalMealName ?? '')
-                                  : ((e.mealTypeName == "null" || e.mealTypeName!.isEmpty)
-                                  ? (e.name ?? '')
-                                  : (e.mealTypeName ?? '')),
+                                  : ((e.mealTypeName == "null" ||
+                                          e.mealTypeName!.isEmpty)
+                                      ? (e.name ?? '')
+                                      : (e.mealTypeName ?? '')),
                               style: TextStyle(
                                 fontSize: MealPlanConstants().mealNameFontSize,
                                 fontFamily: MealPlanConstants().mealNameFont,
@@ -1821,6 +1806,115 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
                           ],
                         ),
                       ),
+                      // Visibility(
+                      //   visible: !widget.viewDay1Details,
+                      //   child: GestureDetector(
+                      //     onTap: () {
+                      //       print(selectedDay);
+                      //       print(presentDay);
+                      //       // if (
+                      //       // !buttonVisibility() &&
+                      //       //     ((presentDay ?? 0) >=
+                      //       //         (selectedDay ?? 1)) &&
+                      //       //     !widget.viewDay1Details) {
+                      //       //   return;
+                      //       // } else {
+                      //       showFollowedSheet(e);
+                      //       // }
+                      //
+                      //       // if(presentDay == selectedDay){
+                      //       // }
+                      //
+                      //       // print(
+                      //       //   value.indexWhere((element) {
+                      //       //     print(element.name);
+                      //       //     print(e.name);
+                      //       //     return element.name == e.name;
+                      //       //   }),
+                      //       // );
+                      //     },
+                      //     child: (statusList.isNotEmpty &&
+                      //         statusList.containsKey(e.itemId) &&
+                      //         statusList[e.itemId] == list[0])
+                      //         ? Align(
+                      //       alignment: Alignment.topCenter,
+                      //       child: Container(
+                      //         padding: EdgeInsets.symmetric(
+                      //             horizontal: 6, vertical: 4),
+                      //         decoration: BoxDecoration(
+                      //             borderRadius: BorderRadius.circular(
+                      //                 eUser().buttonBorderRadius),
+                      //             color: gPrimaryColor),
+                      //         child: Row(
+                      //           mainAxisSize: MainAxisSize.min,
+                      //           children: [
+                      //             Text(
+                      //               'Followed',
+                      //               style: TextStyle(
+                      //                   fontSize: 10.dp,
+                      //                   fontFamily: kFontMedium,
+                      //                   color: gWhiteColor),
+                      //             ),
+                      //             Image.asset(
+                      //               'assets/images/followed2.png',
+                      //               width: 20,
+                      //               height: 20,
+                      //             )
+                      //           ],
+                      //         ),
+                      //       ),
+                      //     )
+                      //         : (statusList.isNotEmpty &&
+                      //         statusList.containsKey(e.itemId) &&
+                      //         statusList[e.itemId] == list[1])
+                      //         ? Align(
+                      //       alignment: Alignment.topCenter,
+                      //       child: Container(
+                      //         padding: EdgeInsets.symmetric(
+                      //             horizontal: 6, vertical: 4),
+                      //         decoration: BoxDecoration(
+                      //             borderRadius: BorderRadius.circular(
+                      //                 eUser().buttonBorderRadius),
+                      //             color: gsecondaryColor),
+                      //         child: Row(
+                      //           mainAxisSize: MainAxisSize.min,
+                      //           children: [
+                      //             Text(
+                      //               'Missed It',
+                      //               style: TextStyle(
+                      //                   fontSize: 10.dp,
+                      //                   fontFamily: kFontMedium,
+                      //                   color: gWhiteColor),
+                      //             ),
+                      //             Image.asset(
+                      //               'assets/images/unfollowed.png',
+                      //               width: 20,
+                      //               height: 20,
+                      //             )
+                      //           ],
+                      //         ),
+                      //       ),
+                      //     )
+                      //         : Align(
+                      //       alignment: Alignment.bottomCenter,
+                      //       child: Container(
+                      //         padding: EdgeInsets.symmetric(
+                      //             horizontal: 10, vertical: 8),
+                      //         decoration: BoxDecoration(
+                      //             borderRadius: BorderRadius.circular(
+                      //                 eUser().buttonBorderRadius),
+                      //             color: Colors.grey),
+                      //         child: Text(
+                      //           'Status',
+                      //           style: TextStyle(
+                      //               fontSize: 10.dp,
+                      //               fontFamily: kFontMedium,
+                      //               color: gWhiteColor),
+                      //         ),
+                      //       ),
+                      //     ),
+                      //   ),
+                      // ),
                     ],
                   ),
                 ),
@@ -2623,7 +2717,7 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (ctx) => NewTrackerScreen(
+          builder: (ctx) => MealTrackerScreen(
             phases: "3",
             proceedProgramDayModel: model,
             trackerVideoLink: widget.trackerVideoLink,
@@ -2691,7 +2785,7 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
               builder: (ctx) => MealPlanPortraitVideo(
                     videoUrl: e.url ?? '',
                     heading: e.name ?? '',
-                videoType: e.name ?? '',
+                    videoType: e.name ?? '',
                   )));
 
       // YogaVideoPlayer(
@@ -3128,12 +3222,12 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
 
       print("meal note : $mealNote");
 
-      if (mealNote == "null" || mealNote == "") {
-      } else {
-        Future.delayed(const Duration(seconds: 0)).then((value) {
-          return showMoreBenefitsTextSheet(mealNote, isMealNote: true);
-        });
-      }
+      // if (mealNote == "null" || mealNote == "") {
+      // } else {
+      //   Future.delayed(const Duration(seconds: 0)).then((value) {
+      //     return showMoreBenefitsTextSheet(mealNote, isMealNote: true);
+      //   });
+      // }
 
       if (healingModel.totalDays != null) {
         totalDays = healingModel.totalDays ?? 5;

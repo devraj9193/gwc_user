@@ -1,10 +1,10 @@
 // meal_image_widget.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
-import 'package:image_network/image_network.dart';
 
 import '../../../model/combined_meal_model/meal_slot_model.dart';
 import '../../../widgets/constants.dart';
+import '../../../widgets/iamge_picker_widget/thumbnail_view.dart';
 
 class MealImageWidget extends StatelessWidget {
   final MealSlot? meal;
@@ -51,18 +51,11 @@ class MealImageWidget extends StatelessWidget {
           radius: radius.h,
           backgroundColor: Colors.grey.shade200,
           child: ClipOval(
-            child: ImageNetwork(
-              image: imageUrl ?? '',
+            child: ThumbnailView(
+              context: context,
+              imageUrl: imageUrl ?? '',
               width: 2 * radius.h,
               height: 2 * radius.h,
-              fitWeb: BoxFitWeb.cover,
-              onLoading: const Center(
-                child: CircularProgressIndicator(strokeWidth: 2),
-              ),
-              onError: const Image(
-                image: AssetImage("assets/images/meal_placeholder.png"),
-                fit: BoxFit.cover,
-              ),
             ),
           ),
         ),

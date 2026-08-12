@@ -731,7 +731,7 @@ class _TransitionMealPlanScreenState extends State<TransitionMealPlanScreen> {
         Future.delayed(Duration(seconds: 2)).then((value) {
           Navigator.pushAndRemoveUntil(
               context,
-              MaterialPageRoute(builder: (_) => DashboardScreen(index: 2,)),
+              MaterialPageRoute(builder: (_) => DashboardScreen(index: 0)),
                   (route) => true);
         });
       }

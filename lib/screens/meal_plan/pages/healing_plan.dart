@@ -25,6 +25,7 @@ import '../../../widgets/pdf_view.dart';
 import '../../../widgets/unfocus_widget.dart';
 import '../../../widgets/widgets.dart';
 import '../../combined_meal_plan/combined_meal_screen.dart';
+import '../../combined_meal_plan/day_tracker.dart';
 import '../../combined_meal_plan/meal_plan_portrait_video.dart';
 import '../../combined_meal_plan/tracker_widgets/new_tracker_screen.dart';
 import '../../combined_meal_plan/widgets/thumbnail_widget.dart';
@@ -823,7 +824,7 @@ class _HealingPlanState extends State<HealingPlan> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (ctx) => NewTrackerScreen(
+                        builder: (ctx) => MealTrackerScreen(
                           phases: "3",
                           proceedProgramDayModel: SubmitMealPlanTrackerModel(
                             day: selectedDay.toString(),
@@ -1263,7 +1264,7 @@ class _HealingPlanState extends State<HealingPlan> {
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (ctx) => NewTrackerScreen(
+          builder: (ctx) => MealTrackerScreen(
             phases: "3",
             proceedProgramDayModel: model,
             trackerVideoLink: widget.trackerVideoLink,

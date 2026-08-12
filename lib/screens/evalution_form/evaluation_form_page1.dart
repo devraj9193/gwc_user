@@ -9,6 +9,7 @@ import 'package:gwc_customer_web/screens/evalution_form/web_eval_screens/web_eva
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 
+import '../../providers/dashboard_provider.dart';
 import '../../model/dashboard_model/report_upload_model/report_upload_model.dart';
 import '../../model/error_model.dart';
 import '../../model/evaluation_from_models/evaluation_model_format1.dart';
@@ -16,7 +17,6 @@ import '../../model/evaluation_from_models/get_country_details_model.dart';
 import '../../model/evaluation_from_models/get_evaluation_model/child_get_evaluation_data_model.dart';
 import '../../model/evaluation_from_models/get_evaluation_model/get_evaluationdata_model.dart';
 import '../../model/profile_model/user_profile/user_profile_model.dart';
-import '../../providers/dashboard_provider.dart';
 import '../../repository/api_service.dart';
 import '../../repository/evaluation_form_repository/evanluation_form_repo.dart';
 import '../../repository/profile_repository/get_user_profile_repo.dart';
@@ -137,7 +137,7 @@ class _EvaluationFormPage1State extends State<EvaluationFormPage1> {
   String maritalStatus = "";
   String gender = "";
   String? dateOfTime;
-  DateTime? dateOfBirth;
+  final dobController = TextEditingController();
   String foodPreference = "";
   String tasteYouEnjoy = "";
   String mealsYouHaveADay = "";
@@ -493,7 +493,7 @@ class _EvaluationFormPage1State extends State<EvaluationFormPage1> {
       if (model?.dateOfBirth != null &&
           model?.dateOfBirth != "null" &&
           model!.dateOfBirth!.isNotEmpty) {
-        dateOfBirth = DateTime.parse(model.dateOfBirth!);
+        dobController.text = model.dateOfBirth ?? '';
       }
       if (model?.timeOfBirth != null &&
           model?.timeOfBirth != "null" &&
@@ -783,7 +783,7 @@ class _EvaluationFormPage1State extends State<EvaluationFormPage1> {
                 },
                 text: 'Submit',
                 isLoading: isSubmitPressed,
-                buttonWidth: 18.w,
+                // buttonWidth: 18.w,
               ),
             ),
             // IntrinsicWidth(
@@ -1225,11 +1225,7 @@ class _EvaluationFormPage1State extends State<EvaluationFormPage1> {
                     SizedBox(height: 2.h),
                     CustomTextField(
                       height: 7.h,
-                      controller: TextEditingController(
-                        text: dateOfBirth != null
-                            ? DateFormat('dd/MM/yyyy').format(dateOfBirth!)
-                            : '',
-                      ),
+                      controller: dobController,
                       hintText: 'dd/mm/yyyy',
                       validator: (val) {
                         if (val == null || val.trim().isEmpty) {
@@ -1238,26 +1234,22 @@ class _EvaluationFormPage1State extends State<EvaluationFormPage1> {
                         return null;
                       },
                       onTap: () async {
-                        final DateTime now = DateTime.now();
+                        final now = DateTime.now();
+                        final lastDate =
+                        DateTime(now.year - 10, now.month, now.day);
+                        final firstDate =
+                        DateTime(lastDate.year - 100, now.month, now.day);
 
-                        // latest allowed = current year - 10 years
-                        final DateTime lastDate =
-                            DateTime(now.year - 10, now.month, now.day);
-
-                        // earliest allowed = 100 years before lastDate
-                        final DateTime firstDate =
-                            DateTime(lastDate.year - 100, now.month, now.day);
-
-                        final DateTime? picked = await showDatePicker(
+                        final picked = await showDatePicker(
                           context: context,
-                          initialDate: dateOfBirth ?? lastDate,
+                          initialDate: lastDate,
                           firstDate: firstDate,
                           lastDate: lastDate,
                         );
+
                         if (picked != null) {
-                          setState(() {
-                            dateOfBirth = picked;
-                          });
+                          dobController.text =
+                              DateFormat('dd/MM/yyyy').format(picked);
                         }
                       },
                       suffixIcon: Icons.calendar_today,
@@ -4007,7 +3999,7 @@ class _EvaluationFormPage1State extends State<EvaluationFormPage1> {
       email: emailController.text,
       age: ageController.text,
       gender: gender,
-      dateOfBirth: dateOfBirth.toString(),
+      dateOfBirth: dobController.text.toString(),
       birthOfTime: dateOfTime.toString(),
       profession: professionController.text.capitalize(),
       address1: "No. " + address1Controller.text,
@@ -4076,7 +4068,7 @@ class _EvaluationFormPage1State extends State<EvaluationFormPage1> {
             duration: const Duration(milliseconds: 1000));
         AppConfig().showSnackbar(context, "Please Select Marital Status",
             isError: true, bottomPadding: 100);
-      } else if (dateOfBirth == null) {
+      } else if (dobController.text.isEmpty) {
         Scrollable.ensureVisible(dateOfBirthKey.currentContext!,
             duration: const Duration(milliseconds: 1000));
         AppConfig().showSnackbar(context, "Please Select Date Of Birth",
@@ -4255,7 +4247,7 @@ class _EvaluationFormPage1State extends State<EvaluationFormPage1> {
             duration: const Duration(milliseconds: 1000));
         AppConfig().showSnackbar(context, "Please Select Marital Status",
             isError: true, bottomPadding: 100);
-      } else if (dateOfBirth == null) {
+      } else if (dobController.text.isEmpty) {
         Scrollable.ensureVisible(dateOfBirthKey.currentContext!,
             duration: const Duration(milliseconds: 1000));
         AppConfig().showSnackbar(context, "Please Select Date Of Birth",

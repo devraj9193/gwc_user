@@ -308,7 +308,7 @@ class _WebFeedbackScreenState extends State<WebFeedbackScreen> {
                             },
                             text: 'Submit',
                             isLoading: isSubmitted,
-                            buttonWidth: 20.w,
+                            // buttonWidth: 20.w,
                             radius: 8,
                             color: kNumberCircleAmber,
                             textColor: gBlackColor,

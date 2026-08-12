@@ -119,7 +119,7 @@ class _HelpScreenState extends State<HelpScreen> {
                     (!widget.isFromLogin) ?
                     Navigator.pop(context) :   Navigator.pushReplacement(
                         context, MaterialPageRoute(
-                        builder: (ctx) => DashboardScreen(index: 2,))
+                        builder: (ctx) => DashboardScreen(index: 0))
                     );
                     },
                   child: Container(
@@ -163,7 +163,7 @@ class _HelpScreenState extends State<HelpScreen> {
                               (!widget.isFromLogin) ?
                               Navigator.pop(context) :   Navigator.pushReplacement(
                                   context, MaterialPageRoute(
-                                  builder: (ctx) => DashboardScreen(index: 2,))
+                                  builder: (ctx) => DashboardScreen(index: 0))
                               );
                             },
                             child: Container(

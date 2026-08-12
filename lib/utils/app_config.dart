@@ -36,6 +36,9 @@ class AppConfig{
 
   final String BEARER_TOKEN = "Bearer";
 
+  final String userDetails = "user_details";
+
+
   // ****** QuickBlox Credentials ****************
 
   // static const String QB_APP_ID = "98585";

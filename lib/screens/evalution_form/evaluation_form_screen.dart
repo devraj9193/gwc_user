@@ -22,7 +22,7 @@ class EvaluationFormScreen extends StatefulWidget {
   const EvaluationFormScreen({Key? key, this.isFromSplashScreen = false})
       : super(key: key);
 
-  @override 
+  @override
   State<EvaluationFormScreen> createState() => _EvaluationFormScreenState();
 }
 
@@ -124,9 +124,7 @@ class _EvaluationFormScreenState extends State<EvaluationFormScreen> {
                         color: kTextColor,
                         fontSize: 13.dp),
                   ),
-                  SizedBox(
-                    height: 2.h,
-                  ),
+                  SizedBox(height: 2.h),
                   Padding(
                     padding: const EdgeInsets.only(right: 25.0),
                     child: Text(
@@ -161,23 +159,22 @@ class _EvaluationFormScreenState extends State<EvaluationFormScreen> {
                   //       color: kTextColor,
                   //       fontSize: 10.dp),
                   // ),
-                  SizedBox(
-                    height: 4.h,
-                  ),
+                  SizedBox(height: 4.h),
                   Center(
                     child: ButtonWidget(
                       onPressed: () {
                         Navigator.of(context).push(
                           MaterialPageRoute(
-                            builder: (context) =>  MediaQuery.of(context).size.shortestSide > 600
-                                ? const WebEvalScreen()
-                                : const EvaluationFormPage1(),
+                            builder: (context) =>
+                                MediaQuery.of(context).size.shortestSide > 600
+                                    ? const WebEvalScreen()
+                                    : const EvaluationFormPage1(),
                           ),
                         );
                       },
                       text: 'NEXT',
                       isLoading: false,
-                      buttonWidth: 18.w,
+                      // buttonWidth: 18.w,
                     ),
                   ),
                   // Center(
@@ -322,7 +319,7 @@ class _EvaluationFormScreenState extends State<EvaluationFormScreen> {
                       text: "Yes",
                       isLoading: false,
                       radius: 5,
-                      buttonWidth: 15.w,
+                      // buttonWidth: 15.w,
                     ),
                     SizedBox(width: 5.w),
                     ButtonWidget(
@@ -330,7 +327,7 @@ class _EvaluationFormScreenState extends State<EvaluationFormScreen> {
                       text: "No",
                       isLoading: false,
                       radius: 5,
-                      buttonWidth: 15.w,
+                      // buttonWidth: 15.w,
                       color: gWhiteColor,
                       textColor: gsecondaryColor,
                     ),
@@ -395,10 +392,10 @@ class _EvaluationFormScreenState extends State<EvaluationFormScreen> {
     //     await LoginWithOtpService(repository: repository).logoutService();
     //
     // if (res.runtimeType == LogoutModel) {
-      clearAllUserDetails();
-      Navigator.of(context).pushReplacement(MaterialPageRoute(
-        builder: (context) => const ExistingUser(),
-      ));
+    clearAllUserDetails();
+    Navigator.of(context).pushReplacement(MaterialPageRoute(
+      builder: (context) => const ExistingUser(),
+    ));
     // } else {
     //   ErrorModel model = res as ErrorModel;
     //   Get.snackbar(

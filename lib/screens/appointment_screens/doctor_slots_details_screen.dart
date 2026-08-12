@@ -774,7 +774,7 @@ class _DoctorSlotsDetailsScreenState extends State<DoctorSlotsDetailsScreen>
           Navigator.pushAndRemoveUntil(
               context,
               MaterialPageRoute(
-                builder: (context) => const DashboardScreen(index: 2,),
+                builder: (context) => const DashboardScreen(index: 0),
               ),
                   (route) => route.isFirst);
         }

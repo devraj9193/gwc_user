@@ -429,7 +429,7 @@ class ApiClient {
       final decodedBody = jsonDecode(response.body);
 
       if (response.statusCode == 200) {
-        result = GetServiceAbilityModel.fromJson(decodedBody);
+        result = AvailableCouriersModel.fromJson(decodedBody);
       } else {
         result = ErrorModel.fromJson(decodedBody);
       }
@@ -467,7 +467,7 @@ class ApiClient {
       result = ErrorModel(status: "0", message: AppConfig.oopsMessage);
     } else {
       final res = jsonDecode(response.body);
-      result = GetServiceAbilityModel.fromJson(res);
+      result = AvailableCouriersModel.fromJson(res);
     }
     } catch (e) {
       result = ErrorModel(status: "0", message: e.toString());
@@ -1729,13 +1729,13 @@ class ApiClient {
     return result;
   }
 
-  Future shippingApproveApi(String approveStatus, String selectedDate) async {
+  Future shippingApproveApi(String approveStatus, String selectedDate,String days) async {
     final String path = shoppingApproveApiUrl;
     dynamic result;
 
     /// new parameter added as date:
     /// by default status should be yes
-    Map bodyParam = {'status': 'yes', 'date': selectedDate};
+    Map bodyParam = {'status': 'yes', 'date': selectedDate,"estimated_delivery_days": days};
 
     try {
       final response = await httpClient
@@ -2639,7 +2639,7 @@ class ApiClient {
         final json = jsonDecode(response.body);
 
         if (json['status'].toString() == '200') {
-          result = NotificationModel.fromJsonMap(json);
+          result = NotificationModel.fromJson(json);
         } else {
           result = ErrorModel.fromJson(json);
         }
@@ -3877,6 +3877,8 @@ class ApiClient {
           "Authorization": getHeaderToken(),
         },
       );
+
+      debugPrint("MR READ : ${response.body}");
 
       if (response.statusCode != 200) {
         final json = jsonDecode(response.body);

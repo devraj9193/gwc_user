@@ -24,6 +24,7 @@ import '../../model/combined_meal_model/meal_slot_model.dart';
 import '../../model/combined_meal_model/new_prep_model.dart';
 import '../../utils/app_config.dart';
 import '../../widgets/constants.dart';
+import '../combined_meal_plan/day_tracker.dart';
 import '../combined_meal_plan/meal_plan_portrait_video.dart';
 import '../combined_meal_plan/tracker_widgets/new_tracker_screen.dart';
 import '../prepratory plan/new/meal_plan_recipe_details.dart';
@@ -448,7 +449,7 @@ class _NewPrepScreenChangesState extends State<NewPrepScreenChanges>
           Navigator.push(
             context,
             MaterialPageRoute(
-                builder: (context) => NewTrackerScreen(
+                builder: (context) => MealTrackerScreen(
                       phases: "1",
                       proceedProgramDayModel: SubmitMealPlanTrackerModel(
                         day: 1.toString(),

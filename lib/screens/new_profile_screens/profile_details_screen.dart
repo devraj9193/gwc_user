@@ -1,7 +1,6 @@
 import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
-import 'package:get/get.dart';
 import 'package:gwc_customer_web/model/profile_model/user_profile/send_user_model.dart';
 import 'package:gwc_customer_web/screens/new_profile_screens/profile_screen_widgets/bottom_sheet_widget.dart';
 import 'package:gwc_customer_web/widgets/constants.dart';
@@ -11,14 +10,12 @@ import 'package:flutter_sizer/flutter_sizer.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../model/error_model.dart';
-import '../../model/profile_model/logout_model.dart';
 import '../../model/profile_model/user_profile/child_user_model.dart';
 import '../../model/profile_model/user_profile/update_user_model.dart';
 import '../../model/profile_model/user_profile/user_profile_model.dart';
 import '../../repository/api_service.dart';
 import '../../repository/login_otp_repository.dart';
 import '../../repository/profile_repository/get_user_profile_repo.dart';
-import '../../services/login_otp_service.dart';
 import '../../services/profile_screen_service/user_profile_service.dart';
 import '../../utils/app_config.dart';
 import '../../widgets/button_widget.dart';
@@ -155,7 +152,7 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
                                         fontSize: 6.dp),
                                   ),
                                   TextSpan(
-                                    text: "22.3",
+                                    text: "2.3.7",
                                     style: TextStyle(
                                         fontFamily: kFontBook,
                                         color: gBlackColor,
@@ -184,8 +181,7 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
                                   ageController.text =
                                       data.age ?? '';
                                   genderSelected = data.gender!
-                                      .toTitleCase() ??
-                                      '';
+                                      .toTitleCase();
                                   emailController.text =
                                   data.email!;
                                   mobileController.text =
@@ -1055,7 +1051,7 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
                       text: "Yes",
                       isLoading: false,
                       radius: 5,
-                      buttonWidth: 15.w,
+                      // buttonWidth: 15.w,
                     ),
                     SizedBox(width: 5.w),
                     ButtonWidget(
@@ -1063,7 +1059,7 @@ class _ProfileDetailsScreenState extends State<ProfileDetailsScreen> {
                       text: "No",
                       isLoading: false,
                       radius: 5,
-                      buttonWidth: 15.w,
+                      // buttonWidth: 15.w,
                       color: gWhiteColor,
                       textColor: gsecondaryColor,
                     ),

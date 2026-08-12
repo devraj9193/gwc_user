@@ -266,16 +266,6 @@ class _CombinedPrepMealTransScreenState
     super.dispose();
   }
 
-  Future<bool> _onWillPop() async {
-    print('back pressed splash');
-    Get.to(
-      () => const DashboardScreen(
-        index: 2,
-      ),
-    );
-    return Future.value(false);
-  }
-
   @override
   Widget build(BuildContext context) {
     final List<Tab> myTabs = <Tab>[
@@ -313,94 +303,91 @@ class _CombinedPrepMealTransScreenState
       ),
     ];
 
-    return WillPopScope(
-      onWillPop: _onWillPop,
-      child: SafeArea(
-        child: Scaffold(
-          appBar: AppBar(
-              backgroundColor: newDashboardGreenButtonColor.withOpacity(0.6),
-              title: buildAppBar(
-                () {
-                  Get.to(
-                    () => const DashboardScreen(
-                      index: 2,
-                    ),
-                  );
+    return PopScope(
+      canPop: false,
+      child: Scaffold(
+        appBar: AppBar(
+          backgroundColor: newDashboardGreenButtonColor.withOpacity(0.6),
+          title: buildAppBar(
+            () {
+              Get.to(
+                () => const DashboardScreen(index: 0),
+              );
+            },
+          ),
+          actions: [
+            IconButton(
+              icon: const Icon(
+                Icons.help_outline_rounded,
+                color: gWhiteColor,
+              ),
+              onPressed: () {
+                print(selectedTab);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (ctx) => const HomeRemediesScreen(),
+                  ),
+                );
+              },
+            ),
+            SizedBox(width: 1.w),
+          ],
+          shape: const RoundedRectangleBorder(
+            borderRadius: BorderRadius.vertical(
+              bottom: Radius.circular(20),
+            ),
+          ),
+          centerTitle: false,
+           automaticallyImplyLeading: false,
+          elevation: 0,
+          toolbarHeight: 10.h,
+          bottom: PreferredSize(
+            preferredSize: Size.fromHeight(5.h),
+            child: IgnorePointer(
+              ignoring: false,
+              child: TabBar(
+                dividerColor: Colors.transparent,
+                controller: _tabController,
+                labelColor: gBlackColor,
+                tabAlignment: TabAlignment.start,
+                unselectedLabelColor: gHintTextColor,
+                isScrollable: true,
+                indicatorColor: gPrimaryColor,
+                labelPadding: EdgeInsets.symmetric(horizontal: 6.w),
+                // indicatorPadding: EdgeInsets.symmetric(horizontal: 2.w),
+                unselectedLabelStyle: TextStyle(
+                    fontFamily: kFontBook,
+                    color: gHintTextColor,
+                    fontSize: 13.dp),
+                labelStyle: TextStyle(
+                    fontFamily: kFontMedium,
+                    color: gBlackColor,
+                    fontSize: 15.dp),
+                tabs: myTabs,
+                onTap: (index) {
+                  if (index > userStage) {
+                    // AppConfig().showSnackbar(context, "Complete previous phase first",isError: true);
+                    return;
+                  }
+
+                  selectedTab = index;
+                  _tabController!.animateTo(index);
+                  setState(() {});
                 },
               ),
-              actions: [
-                IconButton(
-                  icon: const Icon(
-                    Icons.help_outline_rounded,
-                    color: gWhiteColor,
-                  ),
-                  onPressed: () {
-                    print(selectedTab);
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(
-                        builder: (ctx) => const HomeRemediesScreen(),
-                      ),
-                    );
-                  },
-                ),
-                SizedBox(width: 1.w),
-              ],
-              shape: const RoundedRectangleBorder(
-                borderRadius: BorderRadius.vertical(
-                  bottom: Radius.circular(20),
-                ),
-              ),
-              centerTitle: false,
-              automaticallyImplyLeading: false,
-              elevation: 0,
-              toolbarHeight: 10.h,
-              bottom: PreferredSize(
-                preferredSize: Size.fromHeight(5.h),
-                child: IgnorePointer(
-                  ignoring: false,
-                  child: TabBar(
-                    dividerColor: Colors.transparent,
-                    controller: _tabController,
-                    labelColor: gBlackColor,
-                    tabAlignment: TabAlignment.start,
-                    unselectedLabelColor: gHintTextColor,
-                    isScrollable: true,
-                    indicatorColor: gPrimaryColor,
-                    labelPadding: EdgeInsets.symmetric(horizontal: 6.w),
-                    // indicatorPadding: EdgeInsets.symmetric(horizontal: 2.w),
-                    unselectedLabelStyle: TextStyle(
-                        fontFamily: kFontBook,
-                        color: gHintTextColor,
-                        fontSize: 13.dp),
-                    labelStyle: TextStyle(
-                        fontFamily: kFontMedium,
-                        color: gBlackColor,
-                        fontSize: 15.dp),
-                    tabs: myTabs,
-                    onTap: (index) {
-                      if (index > userStage) {
-                        // AppConfig().showSnackbar(context, "Complete previous phase first",isError: true);
-                        return;
-                      }
-
-                      selectedTab = index;
-                      _tabController!.animateTo(index);
-                      setState(() {});
-                    },
-                  ),
-                ),
-              )),
-          body: Column(children: [
-            Expanded(
-              child: (showProgress)
-                  ? Center(
-                      child: buildCircularIndicator(),
-                    )
-                  : mainView(),
-            )
-          ]),
+            ),
+          ),
         ),
+        body: Column(children: [
+          Expanded(
+            child: (showProgress)
+                ? Center(
+                    child: buildCircularIndicator(),
+                  )
+                : mainView(),
+          )
+        ]),
       ),
     );
   }
