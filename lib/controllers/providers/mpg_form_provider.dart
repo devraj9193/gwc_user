@@ -7,15 +7,25 @@ import 'package:http/http.dart' as http;
 
 import '../../model/chief_qa_model/get_chief_qa_list_model.dart';
 import '../../model/dashboard_model/get_dashboard_data_model.dart';
+import '../../model/error_model.dart';
+import '../../model/login_model/login_otp_model.dart';
 import '../../model/new_user_model/register/register_model.dart';
-import '../../model/profile_model/user_profile/update_user_model.dart';
 import '../../screens/evalution_form/check_box_settings.dart';
 import '../../utils/api_urls.dart';
 import '../../utils/app_config.dart';
 import '../../utils/network_service.dart';
+import '../models/mpg_forms_models/unique_meal_items_model.dart';
 
 /// 🔹 Loading Types
-enum MpgLoading {dash, medical, getMedical, program, gutDiagnosis }
+enum MpgLoading {
+  dash,
+  medical,
+  getMedical,
+  program,
+  gutDiagnosis,
+  uniqueMealItems,
+  submitUniqueMealItems,
+}
 
 class MpgFormProvider extends ChangeNotifier {
   final pref = AppConfig().preferences;
@@ -257,67 +267,46 @@ class MpgFormProvider extends ChangeNotifier {
   GetPrePostMealModel? formsStatus;
 
   Future<void> fetchDash(BuildContext context) async {
-
     _setLoading(MpgLoading.dash, true);
 
     try {
-
-      final response =
-      await NetworkService.get(
+      final response = await NetworkService.get(
         GwcApi.getDashUrl(),
       );
 
       if (response['status'] == 200) {
-
-        final model =
-        GetDashboardDataModel.fromJson(response);
+        final model = GetDashboardDataModel.fromJson(response);
 
         /// OLD CODE LOGIC
         if (model.transition_meal_program != null) {
-
           /// STRING MODEL
-          print(
-              "transition_meal_program found"
-          );
-
+          print("transition_meal_program found");
         } else if (model.trans_program != null) {
-
           /// OBJECT MODEL
           formsStatus = model.trans_program;
 
-          print(
-              "formsStatus => "
-                  "${formsStatus?.toJson()}"
-          );
+          print("formsStatus => "
+              "${formsStatus?.toJson()}");
 
-          print(
-              "Medical => "
-                  "${formsStatus?.value?.isMedicalFeedbackSubmitted}"
-          );
+          print("Medical => "
+              "${formsStatus?.value?.isMedicalFeedbackSubmitted}");
 
-          print(
-              "Program => "
-                  "${formsStatus?.value?.isProgramFeedbackSubmitted}"
-          );
+          print("Program => "
+              "${formsStatus?.value?.isProgramFeedbackSubmitted}");
 
-          print(
-              "Gut => "
-                  "${formsStatus?.value?.isGutDiagnosisSubmitted}"
-          );
+          print("Gut => "
+              "${formsStatus?.value?.isGutDiagnosisSubmitted}");
         }
 
         notifyListeners();
       }
-
     } catch (e) {
-
       _handleError(context, e);
-
     } finally {
-
       _setLoading(MpgLoading.dash, false);
     }
   }
+
   /// ==============================
   /// 🔹 FETCH QA LIST FOR resolvedController
   /// ==============================
@@ -378,103 +367,55 @@ class MpgFormProvider extends ChangeNotifier {
   /// ==============================
   /// 🔹 SUBMIT PROGRAM FORM
   /// ==============================
-  Future<void> addFiles({
-    required http.MultipartRequest request,
-    required String fieldName,
-    List<PlatformFile>? files,
-  }) async {
-    debugPrint("FILES RECEIVED: ${files?.length}");
-
-    if (files == null || files.isEmpty) return;
-
-    for (var file in files) {
-      debugPrint("FILE NAME: ${file.name}");
-      debugPrint("BYTES: ${file.bytes != null}");
-
-      if (kIsWeb) {
-        if (file.bytes != null) {
-          request.files.add(
-            http.MultipartFile.fromBytes(
-              fieldName,
-              file.bytes!,
-              filename: file.name,
-            ),
-          );
-          debugPrint("✅ FILE ADDED (WEB)");
-        } else {
-          debugPrint("❌ BYTES NULL (WEB ERROR)");
-        }
-      } else {
-        if (file.path != null) {
-          request.files.add(
-            await http.MultipartFile.fromPath(
-              fieldName,
-              file.path!,
-              filename: file.name,
-            ),
-          );
-        }
-      }
-    }
-  }
-
-  Future<bool> submitProgramFormApi(
-      {required BuildContext context,
-      required Map userDetails}) async {
+  Future<dynamic> submitProgramApi(Map model, Uint8List files) async {
     _setLoading(MpgLoading.program, true);
 
     try {
-      var request = http.MultipartRequest(
-          'POST', Uri.parse(GwcApi.submitProgramFeedbackFormUrl()));
+      final url = GwcApi.submitProgramFeedbackFormUrl();
+
+      final request = http.MultipartRequest('POST', Uri.parse(url));
 
       final token = NetworkService.getHeaderToken();
-      if (token != null) {
-        request.headers['Authorization'] = token;
-      }
-      request.headers['Accept'] = 'application/json';
 
-      request.fields.addAll(Map.from(userDetails));
-
-      /// 🔥 PHOTOS (MULTIPLE)
-      await addFiles(
-        request: request,
-        fieldName: 'face_to_feedback',
-        files: feedbackFile,
-      );
-
-      /// 🔍 DEBUG PRINT
-      debugPrint("------------ GRN REQUEST FIELDS ------------");
-      request.fields.forEach((key, value) {
-        debugPrint("$key : $value");
+      request.headers.addAll({
+        if (token != null) "Authorization": token,
+        'Accept': 'application/json'
       });
 
-      debugPrint("------------ GRN REQUEST FILES ------------");
-      for (var file in request.files) {
-        debugPrint("File Field: ${file.field}");
-        debugPrint("File Name : ${file.filename}");
-        debugPrint("File Length: ${file.length}");
+      // Tongue image
+      request.files.add(http.MultipartFile.fromBytes('tongue_image', files,
+          filename: 'tongue_picture.jpg'));
+
+      // Form fields
+      request.fields.addAll(
+        model.map(
+            (key, value) => MapEntry(key.toString(), value?.toString() ?? '')),
+      );
+
+      debugPrint('========== PROGRAM FEEDBACK ==========');
+      debugPrint('URL: $url');
+      debugPrint('FIELDS: ${request.fields}');
+      debugPrint('FILE: ${request.files.first.filename}');
+
+      final response = await http.Response.fromStream(
+          await request.send().timeout(const Duration(minutes: 2)));
+
+      debugPrint('STATUS: ${response.statusCode}');
+      debugPrint('BODY: ${response.body}');
+
+      final json = jsonDecode(response.body);
+
+      if (json['status'].toString() == '200') {
+        return RegisterResponse.fromJson(json);
       }
 
-      final response = await http.Response.fromStream(await request.send())
-          .timeout(const Duration(seconds: 60));
-
-      debugPrint("STATUS CODE: ${response.statusCode}");
-      debugPrint("BODY: ${response.body}");
-
-      final res = jsonDecode(response.body);
-
-      if (res["status"] == 200) {
-        AppConfig()
-            .showSnackbar(context, res['message'] ?? 'Submitted successfully');
-        return true;
-      } else {
-        AppConfig().showSnackbar(context, res["message"], isError: true);
-        return false;
-      }
+      return ErrorModel.fromJson(json);
     } catch (e) {
-      AppConfig().showSnackbar(context, "Upload failed: $e", isError: true);
-      return false;
+      debugPrint('submitProgramApi ERROR: $e');
+
+      return ErrorModel(status: "0", message: e.toString());
     } finally {
+      // 🔥 Always stop loading
       _setLoading(MpgLoading.program, false);
     }
   }
@@ -509,6 +450,95 @@ class MpgFormProvider extends ChangeNotifier {
       return false;
     } finally {
       _setLoading(MpgLoading.gutDiagnosis, false);
+    }
+  }
+
+  // ==============================
+// FETCH UNIQUE MEAL ITEMS
+// ==============================
+  User? userDetails;
+  List<Categories> uniqueMealItems = [];
+
+  Future<void> fetchUniqueMealItems(BuildContext context) async {
+    _setLoading(MpgLoading.uniqueMealItems, true);
+
+    try {
+      final userString = pref?.getString(AppConfig().userDetails);
+
+      if (userString == null || userString.isEmpty) {
+        throw Exception('User details not found in preferences');
+      }
+
+      final userMap = jsonDecode(userString);
+      userDetails = User.fromJson(userMap);
+
+      final userId = userDetails?.id?.toString() ?? '';
+
+      if (userId.isEmpty) {
+        throw Exception('User ID not found');
+      }
+
+      final response =
+          await NetworkService.get(GwcApi.getUniqueMealItemsUrl(userId));
+
+      if (response['status'] == 200) {
+        final model = UniqueMealItemsModel.fromJson(response);
+
+        uniqueMealItems = model.data?.categories ?? [];
+
+        notifyListeners();
+      } else {
+        uniqueMealItems = [];
+        _handleError(
+          context,
+          Exception(response['message'] ?? 'Failed to fetch unique meal items'),
+        );
+      }
+    } catch (e) {
+      _handleError(context, e);
+    } finally {
+      _setLoading(MpgLoading.uniqueMealItems, false);
+    }
+  }
+
+  bool showFeedbackValidation = false;
+
+  void setShowFeedbackValidation(bool value) {
+    showFeedbackValidation = value;
+    notifyListeners();
+  }
+
+  Future<bool> submitUniqueMealItemsApi(
+      {required BuildContext context,
+      required Map<String, dynamic> requestBody}) async {
+    _setLoading(MpgLoading.submitUniqueMealItems, true);
+
+    debugPrint('========== UNIQUE MEAL ITEMS SUBMIT ==========');
+    debugPrint('Request Body: ${jsonEncode(requestBody)}');
+
+    try {
+      final response = await NetworkService.post(
+          GwcApi.submitUniqueMealItemsUrl(), requestBody);
+
+      debugPrint('Response: $response');
+
+      if (response['status'] == 200) {
+        AppConfig().showSnackbar(
+            context, response['message'] ?? 'Submitted successfully');
+        return true;
+      } else {
+        AppConfig().showSnackbar(
+            context, response['message'] ?? 'Submission failed',
+            isError: true);
+        return false;
+      }
+    } catch (e) {
+      debugPrint('Submit Unique Meal Items Error: $e');
+
+      AppConfig().showSnackbar(context, 'Error: $e', isError: true);
+      return false;
+    } finally {
+      _setLoading(MpgLoading.submitUniqueMealItems, false);
     }
   }
 }

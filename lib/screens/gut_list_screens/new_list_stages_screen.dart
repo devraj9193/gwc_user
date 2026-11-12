@@ -229,7 +229,9 @@ import 'package:flutter_sizer/flutter_sizer.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'package:video_player/video_player.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
+import 'package:provider/provider.dart';
 
+import '../../controllers/providers/orientation_call_provider.dart';
 import '../../model/chief_qa_model/send_qa_model.dart';
 import '../../model/combined_meal_model/meal_plan_tracker_modl/send_meal_plan_tracker_model.dart';
 import '../../model/dashboard_model/get_appointment/get_appointment_after_appointed.dart';
@@ -300,6 +302,7 @@ import '../new_profile_screens/reports_screens/my_reports_screen.dart';
 import '../new_profile_screens/reports_screens/widgets/file_uploader.dart';
 import '../notification.dart';
 import '../notification_screen.dart';
+import '../orientation_call_screens/orientation_call.dart';
 import '../post_program_screens/new_post_program/pp_levels_demo.dart';
 import '../post_program_screens/protcol_guide_details.dart';
 import '../profile_screens/call_support_method.dart';
@@ -339,6 +342,8 @@ class _NewDsPageState extends State<NewDsPage> {
   String? badgeNotification;
 
   String? isMrRead;
+
+  GetDashboardDataModel? dashboardDataModel;
 
   GetTeamPatient? getTeamPatientModel;
 
@@ -889,12 +894,14 @@ class _NewDsPageState extends State<NewDsPage> {
       if (_getDashboardDataModel.getTeamPatient?.onHold == "3") {
         _pref?.clear();
 
-        NavigationHelper.push(context,  const ExistingUser());
+        NavigationHelper.push(context, const ExistingUser());
 
         updateStageData();
       } else {
         print(
             "_getDashboardDataModel.notification: ${_getDashboardDataModel.notification}");
+
+        dashboardDataModel = _getDashboardDataModel;
         badgeNotification = _getDashboardDataModel.notification;
         print("mrread: ${_getDashboardDataModel.isMrRead}");
         isMrRead = _getDashboardDataModel.isMrRead;
@@ -1021,6 +1028,12 @@ class _NewDsPageState extends State<NewDsPage> {
           }
 
           updateNewStage(postProgramStage);
+          // Keep the current stage at Step 7 until orientation is booked.
+          if (_getDashboardDataModel.approved_shipping?.data ==
+                  "shipping_delivered" &&
+              _getDashboardDataModel.isOrientationBooked != "2") {
+            current = 7;
+          }
         });
 
         LocalStorageDashboardModel _localStorageDashboardModel =
@@ -1295,47 +1308,47 @@ class _NewDsPageState extends State<NewDsPage> {
                     ),
                   ),
                   SizedBox(height: 5.h),
-                  // Align(
-                  //   alignment: Alignment.topRight,
-                  //   child: Padding(
-                  //     padding: EdgeInsets.only(right: 6.w),
-                  //     child: InkWell(
-                  //       onTap: () {
-                  //         Navigator.push(
-                  //           context,
-                  //           MaterialPageRoute(
-                  //             builder: (_) =>
-                  //                 // const WebFollowUpCall(),
-                  //                 const FollowUpCallScreen(),
-                  //             // const NewScheduleScreen(),
-                  //           ),
-                  //         );
-                  //       },
-                  //       child: Row(
-                  //         mainAxisSize: MainAxisSize.min,
-                  //         children: [
-                  //           ImageIcon(
-                  //             const AssetImage(
-                  //                 "assets/images/new_ds/follow_up.png"),
-                  //             size: 11.dp,
-                  //             color: gHintTextColor,
-                  //           ),
-                  //           const SizedBox(
-                  //             width: 3,
-                  //           ),
-                  //           Text(
-                  //             'Follow-up call',
-                  //             style: TextStyle(
-                  //               color: gHintTextColor,
-                  //               fontSize: headingFont,
-                  //               decoration: TextDecoration.underline,
-                  //             ),
-                  //           )
-                  //         ],
-                  //       ),
-                  //     ),
-                  //   ),
-                  // ),
+                  Align(
+                    alignment: Alignment.topRight,
+                    child: Padding(
+                      padding: EdgeInsets.only(right: 6.w),
+                      child: InkWell(
+                        onTap: () {
+                          Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) =>
+                                  // const WebFollowUpCall(),
+                                  const FollowUpCallScreen(),
+                              // const NewScheduleScreen(),
+                            ),
+                          );
+                        },
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            ImageIcon(
+                              const AssetImage(
+                                  "assets/images/new_ds/follow_up.png"),
+                              size: 11.dp,
+                              color: gHintTextColor,
+                            ),
+                            const SizedBox(
+                              width: 3,
+                            ),
+                            Text(
+                              'Follow-up call',
+                              style: TextStyle(
+                                color: gHintTextColor,
+                                fontSize: headingFont,
+                                decoration: TextDecoration.underline,
+                              ),
+                            )
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -2705,7 +2718,6 @@ class _NewDsPageState extends State<NewDsPage> {
         // stageData[5].subTitle = prepStage3SubText;
         stageData[5].btn2Color = newCurrentStageButtonColor;
         stageData[5].btn2Name = "Track Kit";
-        // stageData[5].btn3Name = "Shopping";
 
         break;
       case 'shipping_paused':
@@ -2783,7 +2795,15 @@ class _NewDsPageState extends State<NewDsPage> {
         // stageData[5].subTitle = prepStage3SubText;
         stageData[5].btn2Color = newCurrentStageButtonColor;
         stageData[5].btn2Name = "Track Kit";
-        // stageData[5].btn3Name = "Shopping";
+        // stageData[6].btn2Name =
+        //     dashboardDataModel?.isOrientationBooked == "1" ? "Join" : null;
+        // stageData[6].btn3Name = dashboardDataModel?.isOrientationBooked == "2"
+        //     ? null
+        //     : dashboardDataModel?.isOrientationBooked == "0"
+        //         ? "Book"
+        //         : "Reschedule";
+        // stageData[6].btn2Color = newCurrentStageButtonColor;
+        // stageData[6].btn3Color = newCurrentStageButtonColor;
         if (_prepratoryModel != null && _prepratoryModel!.value != null) {
           if (_prepratoryModel!.value!.isPrepratoryStarted == false) {
             stageData[7].btn1Name = "Start Prep";
@@ -3499,20 +3519,14 @@ class _NewDsPageState extends State<NewDsPage> {
                 pdfUrl.trim().isNotEmpty &&
                 pdfUrl != "null") {
               goToScreen(
-                MedicalReportScreen(
-                  pdfLink: pdfUrl,
-                ),
+                MedicalReportScreen(pdfLink: pdfUrl),
                 // ReportsPdfViewScreen(
                 //   pdfUrl: pdfUrl,
                 //   title: "Mr Report",
                 // ),
               );
             } else {
-              AppConfig().showSnackbar(
-                context,
-                "No Data",
-                isError: true,
-              );
+              AppConfig().showSnackbar(context, "No Data", isError: true);
             }
             break;
           case 'report_upload':
@@ -3527,10 +3541,7 @@ class _NewDsPageState extends State<NewDsPage> {
                 pdfUrl.trim().isNotEmpty &&
                 pdfUrl != "null") {
               goToScreen(
-                MedicalReportScreen(
-                  pdfLink: pdfUrl,
-                  isMrRead: isMrRead ?? '1',
-                ),
+                MedicalReportScreen(pdfLink: pdfUrl, isMrRead: isMrRead ?? '1'),
                 // ReportsPdfViewScreen(
                 //   pdfUrl: pdfUrl,
                 //   title: "Mr Report",
@@ -3617,10 +3628,63 @@ class _NewDsPageState extends State<NewDsPage> {
       //******* End Kit Under Process stage Card6 ******************
 
       //******* Shopping Process stage Card6 ******************
-
       case StageType.shopping:
-        NavigationHelper.push(context, const AllShoppingListItems());
+        shoppingStageAction(context, type, buttonId);
         break;
+      // case StageType.shopping:
+      //   if (buttonId == 1) {
+      //     NavigationHelper.push(
+      //       context,
+      //       const AllShoppingListItems(),
+      //     );
+      //   } else if (buttonId == 2) {
+      //     final provider = context.read<OrientationCallProvider>();
+      //
+      //     final today = DateFormat('yyyy-MM-dd').format(DateTime.now());
+      //
+      //     // Hit appointment details API first
+      //     await provider.fetchAppointmentDetails(context, today);
+      //
+      //     final meetingUrl = provider.appointmentDetails?.meetingUrl;
+      //
+      //     if (meetingUrl != null &&
+      //         meetingUrl.trim().isNotEmpty &&
+      //         meetingUrl != 'null') {
+      //       final uri = Uri.tryParse(meetingUrl.trim());
+      //
+      //       if (uri != null &&
+      //           (uri.scheme == 'https' || uri.scheme == 'http') &&
+      //           await canLaunchUrl(uri)) {
+      //         await launchUrl(
+      //           uri,
+      //           mode: LaunchMode.externalApplication,
+      //         );
+      //       } else {
+      //         AppConfig().showSnackbar(
+      //           context,
+      //           'Unable to open meeting URL',
+      //           isError: true,
+      //         );
+      //       }
+      //     } else {
+      //       AppConfig().showSnackbar(
+      //         context,
+      //         'Meeting URL not available',
+      //         isError: true,
+      //       );
+      //     }
+      //   } else if (buttonId == 3) {
+      //     NavigationHelper.push(
+      //       context,
+      //       const OrientationCallScreen(),
+      //     );
+      //   } else {
+      //     NavigationHelper.push(
+      //       context,
+      //       const AllShoppingListItems(),
+      //     );
+      //   }
+      //   break;
 
       //******* End Shopping Process stage Card6 ******************
 
@@ -4026,6 +4090,54 @@ class _NewDsPageState extends State<NewDsPage> {
           }
         }
 
+        break;
+    }
+  }
+
+  Future<void> shoppingStageAction(
+      BuildContext context, StageType stage, int buttonId) async {
+    switch (stage) {
+      case StageType.shopping:
+        if (buttonId == 1) {
+          NavigationHelper.push(context, const AllShoppingListItems());
+        } else if (buttonId == 2) {
+          final provider = context.read<OrientationCallProvider>();
+          await provider.fetchAppointmentDetails(context);
+
+          final meetingUrl = provider.appointmentDetails?.meetingUrl;
+
+          if (meetingUrl != null &&
+              meetingUrl.trim().isNotEmpty &&
+              meetingUrl.trim() != 'null') {
+            final uri = Uri.tryParse(meetingUrl.trim());
+
+            if (uri != null &&
+                (uri.scheme == 'https' || uri.scheme == 'http')) {
+              final launched =
+                  await launchUrl(uri, mode: LaunchMode.externalApplication);
+
+              if (!launched) {
+                AppConfig().showSnackbar(
+                    context, 'Could not launch meeting URL',
+                    isError: true);
+              }
+            } else {
+              AppConfig()
+                  .showSnackbar(context, 'Invalid meeting URL', isError: true);
+            }
+          } else {
+            AppConfig().showSnackbar(context, 'Meeting URL not available',
+                isError: true);
+          }
+        } else if (buttonId == 3) {
+          NavigationHelper.push(context, const OrientationCallScreen());
+        } else {
+          NavigationHelper.push(context, const AllShoppingListItems());
+        }
+        break;
+
+      // Keep your other StageType cases here.
+      default:
         break;
     }
   }

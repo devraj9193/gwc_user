@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../model/evaluation_from_models/get_country_details_model.dart';
+import '../../model/ship_track_model/get_office_holidays_model.dart';
 import '../../model/ship_track_model/service_ability_model.dart';
 import '../../model/ship_track_model/shopping_model/child_get_shopping_model.dart';
 import '../../model/ship_track_model/shopping_model/get_shopping_model.dart';
@@ -14,6 +15,7 @@ import '../../utils/network_service.dart';
 import '../../widgets/loading_indicator.dart';
 
 enum ShipmentLoading {
+  getOfficeHolidays,
   address,
   submit,
   updateAddress,
@@ -49,6 +51,57 @@ class ShipmentProviders extends ChangeNotifier {
   final stateController = TextEditingController();
   final countryController = TextEditingController();
   final pinCodeController = TextEditingController();
+
+  /// ---------------------------
+  /// GET OFFICE HOLIDAYS
+  /// ---------------------------
+  List<OfficeHolidays>? officeHolidays = [];
+
+  Future<void> getOfficeHolidaysData(BuildContext context) async {
+    _setLoading(ShipmentLoading.getOfficeHolidays, true);
+
+    try {
+      final result = await NetworkService.get(
+        GwcApi.getOfficeHolidaysApiUrl(),
+      );
+
+      debugPrint('OFFICE HOLIDAYS RESPONSE: $result');
+      debugPrint('OFFICE HOLIDAYS DATA TYPE: ${result['data'].runtimeType}');
+
+      if (result['status'] == 200) {
+        final model = GetOfficeHolidaysModel.fromJson(result);
+        officeHolidays = model.data;
+        _safeNotify();
+      }
+    } catch (e, stackTrace) {
+      debugPrint('Office holidays error: $e');
+      debugPrintStack(stackTrace: stackTrace);
+    } finally {
+      _setLoading(ShipmentLoading.getOfficeHolidays, false);
+    }
+  }
+
+  bool isOfficeHoliday(DateTime date) {
+    final DateTime normalizedDate = DateUtils.dateOnly(date);
+
+    return (officeHolidays ?? []).any((holiday) {
+      final String? holidayDateString = holiday.date;
+
+      if (holidayDateString == null ||
+          holidayDateString.isEmpty ||
+          holidayDateString == 'null') {
+        return false;
+      }
+
+      final DateTime? holidayDate = DateTime.tryParse(holidayDateString);
+
+      return holidayDate != null &&
+          DateUtils.isSameDay(
+            DateUtils.dateOnly(holidayDate),
+            normalizedDate,
+          );
+    });
+  }
 
   /// DATA
   GetUserAddressModel? getUserAddress;

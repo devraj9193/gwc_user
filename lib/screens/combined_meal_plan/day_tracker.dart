@@ -408,6 +408,7 @@ class _MealTrackerScreenState extends State<MealTrackerScreen>
           showVideoCard ? CrossFadeState.showFirst : CrossFadeState.showSecond,
       firstChild: GestureDetector(
         onTap: () {
+          debugPrint("Tracker Video Link : ${widget.trackerVideoLink ?? ''}");
           NavigationHelper.push(
             context,
             MealPlanPortraitVideo(
@@ -1978,8 +1979,6 @@ class _MealTrackerScreenState extends State<MealTrackerScreen>
 
     return base;
   }
-
-  bool showProgress = false;
 
   Future<void> proceed(SubmitMealPlanTrackerModel model) async {
     final provider = Provider.of<MealPlanProvider>(context, listen: false);

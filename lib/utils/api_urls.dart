@@ -23,9 +23,16 @@ class GwcApi {
   static String getPpcAppointmentSlotUrl(String selectedDate, String doctorId) =>
       "${AppConfig().BASE_URL}/api/postCETData/getPPCDoctorSlots/?date=$selectedDate&doctorId=$doctorId";
 
+  // MR REPORT READ API"S
+
+  static String mrReportReadUrl = "${AppConfig().BASE_URL}/api/getData/is_mr_report_read";
+
   // SHIPMENT STAGE API"S
   static String availablePartnerApiUrl(String userPinCode) =>
       "${AppConfig().BASE_URL}/api/shippingUpdateData/getShiprocketCourierServiceability?pickup_postcode=560092&delivery_postcode=$userPinCode&weight=3&cod=0";
+
+  static String getOfficeHolidaysApiUrl() =>
+      "${AppConfig().BASE_URL}/api/office-holidays";
 
   static String getUserAddressApiUrl() =>
       "${AppConfig().BASE_URL}/api/getData/getUserAddress";
@@ -55,9 +62,22 @@ class GwcApi {
   static String myOrderUrl(String phone) =>
       "${AppConfig().BASE_URL}/api/postData/getAdditionalPackedOrders?phone=$phone";
 
+  //PROGRAM HISTORY API'S
+  static String getRepeatPatientListUrl() =>
+      "${AppConfig().BASE_URL}/api/getData/getRepeatPatientInfo";
+
+  static String getPatientDataUrl(String type) =>
+      "${AppConfig().BASE_URL}/api/getData/getPatientData?type=$type";
+
   // MPG FORM API"S
   static String getChiefQuestionListUrl() =>
       "${AppConfig().BASE_URL}/api/getData/getChiefComplaintsQuestions";
+
+  static String getUniqueMealItemsUrl(String userId) =>
+      "${AppConfig().BASE_URL}/api/shippingMealPlanItems/$userId";
+
+  static String submitUniqueMealItemsUrl() =>
+      "${AppConfig().BASE_URL}/api/product-reviews";
 
   ///POST API"S
   // SUBMIT EVAL FORM
@@ -87,6 +107,19 @@ class GwcApi {
 
   static String submitGutDiagnosisFormUrl() =>
       "${AppConfig().BASE_URL}/api/submitForm/post_gut_type_diagnosis";
+
+  //ORIENTATION CALL API"S
+  static String orientationCallSlotsApiUrl(String selectedDate) =>
+      "${AppConfig().BASE_URL}/api/getData/getOrientationSlots/$selectedDate";
+
+  static String orientationCallDetailsUrl() =>
+      "${AppConfig().BASE_URL}/api/getData/orientation_appointment_details";
+
+  static String orientationCallBookUrl() =>
+      "${AppConfig().BASE_URL}/api/getData/book_orientation_appointment";
+
+  static String orientationCallRescheduleUrl() =>
+      "${AppConfig().BASE_URL}/api/getData/reschedule_orientation_appointment";
 }
 
 /// new API's
@@ -143,7 +176,8 @@ var getEvaluationDataUrl =
     "${AppConfig().BASE_URL}/api/getData/get_evaluation_data";
 
 var getDashboardDataUrl =
-    "${AppConfig().BASE_URL}/api/getData/get_dashboard_data";
+    // "${AppConfig().BASE_URL}/api/getData/get_dashboard_data";
+"${AppConfig().BASE_URL}/api/getData/getDashboardDataV1";
 
 var submitGrrVideoDurationUrl =
     "${AppConfig().BASE_URL}/api/submitForm/postUserVideoLogs";
@@ -318,7 +352,8 @@ var getShiftSlotsUrl = "${AppConfig().BASE_URL}/api/get_shift_slots";
 
 // Neutri Delight
 var getCombinedMealUrl =
-    "${AppConfig().BASE_URL}/api/getData/getMasterMealPlans";
+    "${AppConfig().BASE_URL}/api/getData/getMasterMealPlansV2";
+    // "${AppConfig().BASE_URL}/api/getData/getMasterMealPlans";
 // "${AppConfig().BASE_URL}/api/getData/getMealPlans1";
 // "${AppConfig().BASE_URL}/api/getData/getMealPlans";
 // "${AppConfig().BASE_URL}/api/getData/NutriDelight";

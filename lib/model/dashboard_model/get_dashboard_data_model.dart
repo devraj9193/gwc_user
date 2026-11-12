@@ -15,6 +15,7 @@ class GetDashboardDataModel {
   String? programVideo;
   String? gmgVideo;
   String? isMrRead;
+  String? isOrientationBooked;
   // these 2 for consultation
   GetAppointmentDetailsModel? app_consulation;
   GutDataModel? normal_consultation;
@@ -56,6 +57,7 @@ class GetDashboardDataModel {
     this.gmgVideo,
     this.notification,
     this.isMrRead,
+    this.isOrientationBooked,
     this.getTeamPatient,
     this.getPPCPluckCards,
     // this.postprogram
@@ -72,6 +74,7 @@ class GetDashboardDataModel {
     programVideo = json['program_video'].toString();
     gmgVideo = json['gmg_video'].toString();
     isMrRead = json['is_mr_report_read'].toString();
+    isOrientationBooked = json['is_orientation_booked'].toString();
     notification = json['notification'].toString();
     getTeamPatient = json['getTeamPatient'] != null
         ? GetTeamPatient.fromJson(json['getTeamPatient'])
@@ -161,6 +164,7 @@ class GetDashboardDataModel {
     data['program_video'] = programVideo;
     data['gmg_video'] = gmgVideo;
     data['is_mr_report_read '] = isMrRead;
+    data['is_orientation_booked'] = isOrientationBooked;
 
     if (app_consulation != null) {
       data['Consulation'] = app_consulation!.toJson();

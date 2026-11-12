@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'show_image_preview.dart';
+import 'web_image.dart';
 
 class ThumbnailView extends StatelessWidget {
   final BuildContext context;
@@ -76,82 +77,67 @@ class ThumbnailView extends StatelessWidget {
     }
 
     /// NETWORK
-    if (imageUrl?.trim().isNotEmpty == true &&
-        imageUrl!.toLowerCase() != "null") {
-      Widget image = Image.network(
-        imageUrl!,
-        width: width,
-        height: height,
-        fit: fit,
-        webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
-        filterQuality: FilterQuality.low,
-        gaplessPlayback: true,
-        errorBuilder: (context, error, stackTrace) {
-          debugPrint("Image Error: $error");
-          return Image.asset(
-            'assets/images/placeholder.png',
-            width: width,
-            height: height,
-            fit: fit,
-          );
-        },
-      );
-
-      if (previewCallback == null) return image;
-
-      return GestureDetector(
-        behavior: HitTestBehavior.opaque,
-        onTap: previewCallback,
-        child: image,
-      );
-    }
-    // if (imageUrl != null && imageUrl!.isNotEmpty) {
-    //   Widget image = Stack(
-    //     children: [
-    //       KeyedSubtree(
-    //         key: ValueKey(imageUrl),
-    //         child: Image.network(
-    //           imageUrl!,
-    //           fit: fit,
-    //           webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
-    //             width: width,
-    //             height: height,
-    //           errorBuilder: (context, error, stackTrace) {
-    //             return Image.asset(
-    //               'assets/images/placeholder.png',
-    //               width: width,
-    //               height: height,
-    //               fit: fit,
-    //             );
-    //           },
-    //         ),
-    //         // webImage(
-    //         //   imageUrl!,
-    //         //   width: width,
-    //         //   height: height,
-    //         //   fit: fit,
-    //         //   borderRadius: borderRadius,
-    //         //   isHovered: isHovered,
-    //         // ),
-    //       ),
-    //       Positioned.fill(
-    //         child: Material(
-    //           color: Colors.transparent,
-    //           child: InkWell(
-    //             splashColor: Colors.transparent,
-    //             hoverColor: Colors.transparent,
-    //             highlightColor: Colors.transparent,
-    //             onTap: previewCallback,
-    //           ),
-    //         ),
-    //       ),
-    //     ],
+    // if (imageUrl?.trim().isNotEmpty == true &&
+    //     imageUrl!.toLowerCase() != "null") {
+    //   Widget image = Image.network(
+    //     imageUrl!,
+    //     width: width,
+    //     height: height,
+    //     fit: fit,
+    //     webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
+    //     filterQuality: FilterQuality.low,
+    //     gaplessPlayback: true,
+    //     errorBuilder: (context, error, stackTrace) {
+    //       debugPrint("Image Error: $error");
+    //       return Image.asset(
+    //         'assets/images/placeholder.png',
+    //         width: width,
+    //         height: height,
+    //         fit: fit,
+    //       );
+    //     },
     //   );
     //
     //   if (previewCallback == null) return image;
     //
-    //   return image;
+    //   return GestureDetector(
+    //     behavior: HitTestBehavior.opaque,
+    //     onTap: previewCallback,
+    //     child: image,
+    //   );
     // }
+    if (imageUrl != null && imageUrl!.isNotEmpty) {
+      Widget image = Stack(
+        children: [
+          KeyedSubtree(
+            key: ValueKey(imageUrl),
+            child: WebImage(
+              url:imageUrl!,
+              width: width,
+              height: height,
+              fit: fit,
+              borderRadius: borderRadius,
+              isHovered: isHovered,
+            ),
+          ),
+          Positioned.fill(
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                splashColor: Colors.transparent,
+                hoverColor: Colors.transparent,
+                highlightColor: Colors.transparent,
+                onTap: previewCallback,
+              ),
+            ),
+          ),
+        ],
+      );
+
+      if (previewCallback == null) return image;
+
+      return image;
+    }
 
     return _errorImage();
   }

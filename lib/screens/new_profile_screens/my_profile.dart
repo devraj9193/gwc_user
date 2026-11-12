@@ -111,7 +111,7 @@ class _MyProfileState extends State<MyProfile> with TickerProviderStateMixin {
                           fontSize: 6.dp),
                     ),
                     TextSpan(
-                      text: "2.6.3",
+                      text: "2.6.7",
                       style: TextStyle(
                         fontFamily: kFontBook,
                         color: gBlackColor,

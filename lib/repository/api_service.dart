@@ -271,34 +271,34 @@ class ApiClient {
     print('serverGetAboutProgramDetails Response header: $path');
 
     // try {
-      final response = await httpClient
-          .get(
-            Uri.parse(path),
-            headers: header,
-          )
-          .timeout(const Duration(seconds: 45));
+    final response = await httpClient
+        .get(
+          Uri.parse(path),
+          headers: header,
+        )
+        .timeout(const Duration(seconds: 45));
 
-      print('serverGetAboutProgramDetails Response header: $path');
-      print(
-          'serverGetAboutProgramDetails Response status: ${response.statusCode}');
-      print('serverGetAboutProgramDetails Response body: ${response.body}');
+    print('serverGetAboutProgramDetails Response header: $path');
+    print(
+        'serverGetAboutProgramDetails Response status: ${response.statusCode}');
+    print('serverGetAboutProgramDetails Response body: ${response.body}');
 
-      final json = jsonDecode(response.body);
-      print('serverGetAboutProgramDetails result: $json');
+    final json = jsonDecode(response.body);
+    print('serverGetAboutProgramDetails result: $json');
 
-      if (response.statusCode != 200) {
-        print("error: $json");
-        result = ErrorModel.fromJson(json);
-      } else if (response.statusCode == 500) {
-        result = ErrorModel(status: "0", message: AppConfig.oopsMessage);
-      } else if (json['status'].toString().contains("200")) {
-        print("else 1st");
-        final newHash = sha1.convert(utf8.encode(json.toString())).toString();
+    if (response.statusCode != 200) {
+      print("error: $json");
+      result = ErrorModel.fromJson(json);
+    } else if (response.statusCode == 500) {
+      result = ErrorModel(status: "0", message: AppConfig.oopsMessage);
+    } else if (json['status'].toString().contains("200")) {
+      print("else 1st");
+      final newHash = sha1.convert(utf8.encode(json.toString())).toString();
 
-        result = AboutProgramModel.fromJson(json);
-      } else {
-        result = ErrorModel.fromJson(json);
-      }
+      result = AboutProgramModel.fromJson(json);
+    } else {
+      result = ErrorModel.fromJson(json);
+    }
     // } catch (e) {
     //   result = ErrorModel(status: "0", message: e.toString());
     // }
@@ -410,10 +410,12 @@ class ApiClient {
     };
 
     try {
-      final response = await httpClient.get(
-        Uri.parse(path),
-        headers: shipRocketHeader,
-      ).timeout(const Duration(seconds: 45));
+      final response = await httpClient
+          .get(
+            Uri.parse(path),
+            headers: shipRocketHeader,
+          )
+          .timeout(const Duration(seconds: 45));
 
       // final response = await httpClient
       //     .get(
@@ -423,7 +425,8 @@ class ApiClient {
       //     .timeout(const Duration(seconds: 45));
 
       print('shipRocketChkServiceAbilityApi Response header: $path');
-      print('shipRocketChkServiceAbilityApi Response status: ${response.statusCode}');
+      print(
+          'shipRocketChkServiceAbilityApi Response status: ${response.statusCode}');
       print('shipRocketChkServiceAbilityApi Response body: ${response.body}');
 
       final decodedBody = jsonDecode(response.body);
@@ -447,28 +450,28 @@ class ApiClient {
     dynamic result;
 
     try {
-    final response = await httpClient.post(
-      Uri.parse(path),
-      headers: {
-        // "Authorization": "Bearer ${AppConfig().bearerToken}",
-        "Authorization": getHeaderToken(),
-      },
-    ).timeout(Duration(seconds: 45));
+      final response = await httpClient.post(
+        Uri.parse(path),
+        headers: {
+          // "Authorization": "Bearer ${AppConfig().bearerToken}",
+          "Authorization": getHeaderToken(),
+        },
+      ).timeout(Duration(seconds: 45));
 
-    print('shipRocketTrackingTrackerApi Response header: $path');
-    print(
-        'shipRocketTrackingTrackerApi Response status: ${response.statusCode}');
-    print('shipRocketTrackingTrackerApi Response body: ${response.body}');
+      print('shipRocketTrackingTrackerApi Response header: $path');
+      print(
+          'shipRocketTrackingTrackerApi Response status: ${response.statusCode}');
+      print('shipRocketTrackingTrackerApi Response body: ${response.body}');
 
-    if (response.statusCode != 200) {
-      final res = jsonDecode(response.body);
-      result = ErrorModel.fromJson(res);
-    } else if (response.statusCode == 500) {
-      result = ErrorModel(status: "0", message: AppConfig.oopsMessage);
-    } else {
-      final res = jsonDecode(response.body);
-      result = AvailableCouriersModel.fromJson(res);
-    }
+      if (response.statusCode != 200) {
+        final res = jsonDecode(response.body);
+        result = ErrorModel.fromJson(res);
+      } else if (response.statusCode == 500) {
+        result = ErrorModel(status: "0", message: AppConfig.oopsMessage);
+      } else {
+        final res = jsonDecode(response.body);
+        result = AvailableCouriersModel.fromJson(res);
+      }
     } catch (e) {
       result = ErrorModel(status: "0", message: e.toString());
     }
@@ -694,7 +697,8 @@ class ApiClient {
     return result;
   }
 
-  Future bookAppointmentApi(String date, String slotTime, String doctorId,String language,
+  Future bookAppointmentApi(
+      String date, String slotTime, String doctorId, String language,
       {String? appointmentId, bool isPostprogram = false}) async {
     final path = bookAppointmentUrl;
 
@@ -702,7 +706,15 @@ class ApiClient {
 
     var startTime = DateTime.now().millisecondsSinceEpoch;
 
-    Map param = {'booking_date': date, 'slot': slotTime, 'doctor_id': doctorId,"language":language};
+    Map param = {
+      'booking_date': date,
+      'slot': slotTime,
+      'doctor_id': doctorId,
+      "language": language
+    };
+
+    debugPrint("Consultation Body : $param");
+
     if (isPostprogram == true) {
       param.putIfAbsent("status", () => 'post_program');
     }
@@ -711,42 +723,42 @@ class ApiClient {
     }
     var result;
 
-    try {
-      if (appointmentId == null) {
-        print("Normal Appointment");
-      } else {
-        print("Reschedule Appointment");
-      }
-      print("param: $param");
-      final response = await httpClient.post(
-        Uri.parse(path),
-        headers: {
-          // "Authorization": "Bearer ${AppConfig().bearerToken}",
-          "Authorization": getHeaderToken(),
-        },
-        body: param,
-      );
-      print("bookAppointmentApi url :" + path);
-      print(
-          "bookAppointmentApi response code:" + response.statusCode.toString());
-      print("bookAppointmentApi response body:" + response.body);
-      var totalTime = DateTime.now().millisecondsSinceEpoch - startTime;
-      print("response Time:" + (totalTime / 1000).round().toString());
-
-      final res = jsonDecode(response.body);
-      print('${res['status'].runtimeType} ${res['status']}');
-      if (res['status'].toString() == '200') {
-        print(res);
-        result = AppointmentBookingModel.fromJson(res);
-      } else if (response.statusCode == 500) {
-        result = ErrorModel(status: "0", message: AppConfig.oopsMessage);
-      } else {
-        result = ErrorModel.fromJson(res);
-      }
-    } catch (e) {
-      print("catch error: ${e}");
-      result = ErrorModel(status: "0", message: e.toString());
-    }
+    // try {
+    //   if (appointmentId == null) {
+    //     print("Normal Appointment");
+    //   } else {
+    //     print("Reschedule Appointment");
+    //   }
+    //   print("param: $param");
+    //   final response = await httpClient.post(
+    //     Uri.parse(path),
+    //     headers: {
+    //       // "Authorization": "Bearer ${AppConfig().bearerToken}",
+    //       "Authorization": getHeaderToken(),
+    //     },
+    //     body: param,
+    //   );
+    //   print("bookAppointmentApi url :" + path);
+    //   print(
+    //       "bookAppointmentApi response code:" + response.statusCode.toString());
+    //   print("bookAppointmentApi response body:" + response.body);
+    //   var totalTime = DateTime.now().millisecondsSinceEpoch - startTime;
+    //   print("response Time:" + (totalTime / 1000).round().toString());
+    //
+    //   final res = jsonDecode(response.body);
+    //   print('${res['status'].runtimeType} ${res['status']}');
+    //   if (res['status'].toString() == '200') {
+    //     print(res);
+    //     result = AppointmentBookingModel.fromJson(res);
+    //   } else if (response.statusCode == 500) {
+    //     result = ErrorModel(status: "0", message: AppConfig.oopsMessage);
+    //   } else {
+    //     result = ErrorModel.fromJson(res);
+    //   }
+    // } catch (e) {
+    //   print("catch error: ${e}");
+    //   result = ErrorModel(status: "0", message: e.toString());
+    // }
     return result;
   }
 
@@ -1347,12 +1359,14 @@ class ApiClient {
     Object result;
 
     try {
-      final response = await httpClient.get(
-        Uri.parse(path),
-      ).timeout(const Duration(seconds: 45));
+      final response = await httpClient
+          .get(
+            Uri.parse(path),
+          )
+          .timeout(const Duration(seconds: 45));
       print("url: $path");
-      print("getGwcProductsApi response code:" +
-          response.statusCode.toString());
+      print(
+          "getGwcProductsApi response code:" + response.statusCode.toString());
       print("getGwcProductsApi response body:" + response.body);
 
       final res = jsonDecode(response.body);
@@ -1373,8 +1387,8 @@ class ApiClient {
   }
 
   Future submitGwcProductsApi(
-      Map details,
-      ) async {
+    Map details,
+  ) async {
     var url = submitGwcProductsUrl;
 
     dynamic result;
@@ -1383,8 +1397,7 @@ class ApiClient {
 
     try {
       final response = await httpClient
-          .post(Uri.parse(url),
-          body: details)
+          .post(Uri.parse(url), body: details)
           .timeout(const Duration(seconds: 45));
 
       print('submitGwcProductsApi Response header: $url');
@@ -1446,8 +1459,8 @@ class ApiClient {
   }
 
   Future submitChiefQuestionAnswerApi(
-      Map answers,
-      ) async {
+    Map answers,
+  ) async {
     var url = submitChiefQuestionAnswerUrl;
 
     dynamic result;
@@ -1457,15 +1470,16 @@ class ApiClient {
     try {
       final response = await httpClient
           .post(Uri.parse(url),
-          headers: {
-            // "Authorization": "Bearer ${AppConfig().bearerToken}",
-            "Authorization": getHeaderToken(),
-          },
-          body: answers)
+              headers: {
+                // "Authorization": "Bearer ${AppConfig().bearerToken}",
+                "Authorization": getHeaderToken(),
+              },
+              body: answers)
           .timeout(const Duration(seconds: 45));
 
       print('submitChiefQuestionAnswerApi Response header: $url');
-      print('submitChiefQuestionAnswerApi Response status: ${response.statusCode}');
+      print(
+          'submitChiefQuestionAnswerApi Response status: ${response.statusCode}');
       print('submitChiefQuestionAnswerApi Response body: ${response.body}');
 
       if (response.statusCode == 200) {
@@ -1489,8 +1503,8 @@ class ApiClient {
   }
 
   Future submitPollQuestionAnswerApi(
-      Map answers,
-      ) async {
+    Map answers,
+  ) async {
     var url = submitPollQuestionAnswerUrl;
 
     dynamic result;
@@ -1500,15 +1514,16 @@ class ApiClient {
     try {
       final response = await httpClient
           .post(Uri.parse(url),
-          headers: {
-            // "Authorization": "Bearer ${AppConfig().bearerToken}",
-            "Authorization": getHeaderToken(),
-          },
-          body: answers)
+              headers: {
+                // "Authorization": "Bearer ${AppConfig().bearerToken}",
+                "Authorization": getHeaderToken(),
+              },
+              body: answers)
           .timeout(const Duration(seconds: 45));
 
       print('submitPollQuestionAnswerApi Response header: $url');
-      print('submitPollQuestionAnswerApi Response status: ${response.statusCode}');
+      print(
+          'submitPollQuestionAnswerApi Response status: ${response.statusCode}');
       print('submitPollQuestionAnswerApi Response body: ${response.body}');
 
       if (response.statusCode == 200) {
@@ -1651,12 +1666,14 @@ class ApiClient {
         "Authorization": getHeaderToken(),
       };
 
-      request.files.add(http.MultipartFile.fromBytes(
-        'tongue_image',
-        files,
-        filename:
-            "${_prefs?.getString(AppConfig.User_Name)}_tongue_picture.jpg",
-      ),);
+      request.files.add(
+        http.MultipartFile.fromBytes(
+          'tongue_image',
+          files,
+          filename:
+              "${_prefs?.getString(AppConfig.User_Name)}_tongue_picture.jpg",
+        ),
+      );
 
       request.fields.addAll(m);
       request.headers.addAll(headers);
@@ -1729,13 +1746,18 @@ class ApiClient {
     return result;
   }
 
-  Future shippingApproveApi(String approveStatus, String selectedDate,String days) async {
+  Future shippingApproveApi(
+      String approveStatus, String selectedDate, String days) async {
     final String path = shoppingApproveApiUrl;
     dynamic result;
 
     /// new parameter added as date:
     /// by default status should be yes
-    Map bodyParam = {'status': 'yes', 'date': selectedDate,"estimated_delivery_days": days};
+    Map bodyParam = {
+      'status': 'yes',
+      'date': selectedDate,
+      "estimated_delivery_days": days
+    };
 
     try {
       final response = await httpClient
@@ -1857,30 +1879,30 @@ class ApiClient {
     dynamic result;
 
     try {
-    final response = await httpClient.get(
-      Uri.parse(path),
-      headers: {
-        "Authorization": getHeaderToken(),
-      },
-    ).timeout(const Duration(seconds: 45));
+      final response = await httpClient.get(
+        Uri.parse(path),
+        headers: {
+          "Authorization": getHeaderToken(),
+        },
+      ).timeout(const Duration(seconds: 45));
 
-    print('getPinCodeDetails Response header: $path');
-    print('getPinCodeDetails Response status: ${response.statusCode}');
-    print('getPinCodeDetails Response body: ${response.body}');
+      print('getPinCodeDetails Response header: $path');
+      print('getPinCodeDetails Response status: ${response.statusCode}');
+      print('getPinCodeDetails Response body: ${response.body}');
 
-    if (response.statusCode == 200) {
-      final res = jsonDecode(response.body);
-      if (res['response']['Status'].toString().toLowerCase() == "success") {
-        result = GetCountryDetailsModel.fromJson(res);
+      if (response.statusCode == 200) {
+        final res = jsonDecode(response.body);
+        if (res['response']['Status'].toString().toLowerCase() == "success") {
+          result = GetCountryDetailsModel.fromJson(res);
+        } else {
+          result = ErrorModel(status: "0", message: "No Data");
+        }
+      } else if (response.statusCode == 500) {
+        result = ErrorModel(status: "0", message: AppConfig.oopsMessage);
       } else {
-        result = ErrorModel(status: "0", message: "No Data");
+        print('getCountryDetails error: ${response.reasonPhrase}');
+        result = ErrorModel.fromJson(jsonDecode(response.body));
       }
-    } else if (response.statusCode == 500) {
-      result = ErrorModel(status: "0", message: AppConfig.oopsMessage);
-    } else {
-      print('getCountryDetails error: ${response.reasonPhrase}');
-      result = ErrorModel.fromJson(jsonDecode(response.body));
-    }
     } catch (e) {
       result = ErrorModel(status: "0", message: e.toString());
     }
@@ -2834,7 +2856,7 @@ class ApiClient {
     return result;
   }
 
-  Future getMyOrdersApi(String phone) async  {
+  Future getMyOrdersApi(String phone) async {
     final path = "$myOrderUrl$phone";
     Object result;
 
@@ -2904,27 +2926,27 @@ class ApiClient {
 
     print("getHomeDetailsApi: $url");
     // try {
-      final response = await httpClient.get(
-        Uri.parse(url),
-        headers: {
-          "Authorization": getHeaderToken(),
-        },
-      ).timeout(Duration(seconds: 50));
+    final response = await httpClient.get(
+      Uri.parse(url),
+      headers: {
+        "Authorization": getHeaderToken(),
+      },
+    ).timeout(Duration(seconds: 50));
 
-      if (response.statusCode == 200) {
-        final json = jsonDecode(response.body);
-        print("getHomeDetailsApi result: $json");
+    if (response.statusCode == 200) {
+      final json = jsonDecode(response.body);
+      print("getHomeDetailsApi result: $json");
 
-        if (json['status'].toString() == '200') {
-          result = HomeScreenModel.fromJson(json);
-          print("getHomeDetailsApi serialize result: ${result}");
-        } else {
-          result = ErrorModel.fromJson(json);
-        }
+      if (json['status'].toString() == '200') {
+        result = HomeScreenModel.fromJson(json);
+        print("getHomeDetailsApi serialize result: ${result}");
       } else {
-        result = ErrorModel(
-            status: response.statusCode.toString(), message: response.body);
+        result = ErrorModel.fromJson(json);
       }
+    } else {
+      result = ErrorModel(
+          status: response.statusCode.toString(), message: response.body);
+    }
     // } catch (e) {
     //   print(e);
     //   result = ErrorModel(status: "", message: e.toString());
@@ -3873,9 +3895,7 @@ class ApiClient {
     try {
       final response = await http.get(
         Uri.parse(path),
-        headers: {
-          "Authorization": getHeaderToken(),
-        },
+        headers: {"Authorization": getHeaderToken()},
       );
 
       debugPrint("MR READ : ${response.body}");
@@ -3948,38 +3968,37 @@ class ApiClient {
     print("getCombinedMealApi response url:" + path);
 
     // try {
-      final response = await httpClient.get(
-        Uri.parse(path),
-        headers: {
-          // "Authorization": "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiZTFlMTkzNGQyMDU0YWIyNjMyMjM1NmJkYmY5OTA1OGYyZmRmODA2NmQ3NTY3YzZkYmRkMzdhZGEyYzZkYTQzZjFkMWI0NDA5Zjg4MzA3ZWUiLCJpYXQiOjE3MTYxNzk4MzguMDY0ODM3OTMyNTg2NjY5OTIxODc1LCJuYmYiOjE3MTYxNzk4MzguMDY0ODQxMDMyMDI4MTk4MjQyMTg3NSwiZXhwIjoxNzQ3NzE1ODM4LjA2MDkwNTkzMzM4MDEyNjk1MzEyNSwic3ViIjoiNzg5Iiwic2NvcGVzIjpbXX0.N-E1rS2N9N8WZ0zGJTCY_wau9EFNDEv4cS5S2XETTW2ZOrlxMAHtbRBfkPbSRUS_COfoNmYdk5P2muNwMVCw1jhI0AMNwoHxOjGQ4Qfb3g-OW_LGdqdWPkhfV4DdRbLM7ATFXUjL25310X7D95B1mJ8p2j6byN8K8pKqaC4efB7T6byWbCFcNkIoVBG9JCk76rY_oX1pMhaE4hJNMbB56rwR0a-cyvzS9oedxlFWBaq6nDp5CbVvfAssFQ-5IkXqpfh4g8iWkNaCZxRh14ehs_ONNhrP-bG4qD6iKLgtKyuEH44zQXinYyvvLCaipI1WP8wiAGzupU1H23fmh30IwRhdUjbvGtb5N4VSS49tDu6IqKWj5UszEON3_GcGbbCc5mvCnY-Qg3vFAwYu-7ErFMPAe4d4jMjItxN7GJkKyKjc-3XzdQZ1ndaXIEzMDW604Lc8mfhbfqpUd_P_XKPHiX0ZwmdGiovnp1bod8u6x9Ziw1_gFCHw6NgMtiYkU4haBcdWOaacjNSmfhJsFGmlD2Bwsd3yEKq8PUO7pqf4p0rZuH8nGUBF1a7kayhdjb67IzgKhZNjUhJNpUfFvk2T8RJtv6XGx8mHR9uFcFgRDBtbU9W9me0il0_zgmMvfzeJw6_cy_N3qg1KuU5vWMPkRA-ewv4GY7-vTTp5hamCjhg",
-          "Authorization": getHeaderToken(),
-        },
-      ).timeout(const Duration(seconds: 45));
+    final response = await httpClient.get(
+      Uri.parse(path),
+      headers: {
+        // "Authorization": "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiZTFlMTkzNGQyMDU0YWIyNjMyMjM1NmJkYmY5OTA1OGYyZmRmODA2NmQ3NTY3YzZkYmRkMzdhZGEyYzZkYTQzZjFkMWI0NDA5Zjg4MzA3ZWUiLCJpYXQiOjE3MTYxNzk4MzguMDY0ODM3OTMyNTg2NjY5OTIxODc1LCJuYmYiOjE3MTYxNzk4MzguMDY0ODQxMDMyMDI4MTk4MjQyMTg3NSwiZXhwIjoxNzQ3NzE1ODM4LjA2MDkwNTkzMzM4MDEyNjk1MzEyNSwic3ViIjoiNzg5Iiwic2NvcGVzIjpbXX0.N-E1rS2N9N8WZ0zGJTCY_wau9EFNDEv4cS5S2XETTW2ZOrlxMAHtbRBfkPbSRUS_COfoNmYdk5P2muNwMVCw1jhI0AMNwoHxOjGQ4Qfb3g-OW_LGdqdWPkhfV4DdRbLM7ATFXUjL25310X7D95B1mJ8p2j6byN8K8pKqaC4efB7T6byWbCFcNkIoVBG9JCk76rY_oX1pMhaE4hJNMbB56rwR0a-cyvzS9oedxlFWBaq6nDp5CbVvfAssFQ-5IkXqpfh4g8iWkNaCZxRh14ehs_ONNhrP-bG4qD6iKLgtKyuEH44zQXinYyvvLCaipI1WP8wiAGzupU1H23fmh30IwRhdUjbvGtb5N4VSS49tDu6IqKWj5UszEON3_GcGbbCc5mvCnY-Qg3vFAwYu-7ErFMPAe4d4jMjItxN7GJkKyKjc-3XzdQZ1ndaXIEzMDW604Lc8mfhbfqpUd_P_XKPHiX0ZwmdGiovnp1bod8u6x9Ziw1_gFCHw6NgMtiYkU4haBcdWOaacjNSmfhJsFGmlD2Bwsd3yEKq8PUO7pqf4p0rZuH8nGUBF1a7kayhdjb67IzgKhZNjUhJNpUfFvk2T8RJtv6XGx8mHR9uFcFgRDBtbU9W9me0il0_zgmMvfzeJw6_cy_N3qg1KuU5vWMPkRA-ewv4GY7-vTTp5hamCjhg",
+        "Authorization": getHeaderToken(),
+      },
+    ).timeout(const Duration(seconds: 45));
 
-      print("getCombinedMealApi response url:" + path);
-      print(
-          "getCombinedMealApi response code:" + response.statusCode.toString());
-      print("getCombinedMealApi response body:" + response.body);
+    print("getCombinedMealApi response url:" + path);
+    print("getCombinedMealApi response code:" + response.statusCode.toString());
+    print("getCombinedMealApi response body:" + response.body);
 
-      if (response.statusCode == 200) {
-        final res = jsonDecode(response.body);
-        print('${res['status'].runtimeType} ${res['status']}');
-        print(res['Detox']);
+    if (response.statusCode == 200) {
+      final res = jsonDecode(response.body);
+      print('${res['status'].runtimeType} ${res['status']}');
+      print(res['Detox']);
 
-        if (res['status'].toString() == '200') {
-          // result = CombinedMealModel.fromJson(mealJson);
+      if (res['status'].toString() == '200') {
+        // result = CombinedMealModel.fromJson(mealJson);
 
-          result = CombinedMealModel.fromJson(jsonDecode(response.body));
-        } else {
-          result = ErrorModel.fromJson(res);
-        }
-      } else if (response.statusCode == 500) {
-        result = ErrorModel(status: "0", message: AppConfig.oopsMessage);
+        result = CombinedMealModel.fromJson(jsonDecode(response.body));
       } else {
-        print('status not equal called');
-        final res = jsonDecode(response.body);
         result = ErrorModel.fromJson(res);
       }
+    } else if (response.statusCode == 500) {
+      result = ErrorModel(status: "0", message: AppConfig.oopsMessage);
+    } else {
+      print('status not equal called');
+      final res = jsonDecode(response.body);
+      result = ErrorModel.fromJson(res);
+    }
     // } catch (e) {
     //   print("catch error::> $e");
     //   result = ErrorModel(status: "0", message: e.toString());

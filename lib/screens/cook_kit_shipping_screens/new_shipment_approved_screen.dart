@@ -37,9 +37,12 @@ class _NewShipmentApprovedScreenState extends State<NewShipmentApprovedScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
 
-    Future.microtask(() {
-      context.read<ShipmentProviders>().getUserAddressData(context);
+      final provider = context.read<ShipmentProviders>();
+      provider.getUserAddressData(context);
+      provider.getOfficeHolidaysData(context);
     });
   }
 
@@ -375,111 +378,189 @@ class _NewShipmentApprovedScreenState extends State<NewShipmentApprovedScreen> {
         selectedDate.day == now.day);
   }
 
-  buildChooseDay(ShipmentProviders provider) {
-    debugPrint("ETD : ${provider.etd}");
+  Widget buildChooseDay(ShipmentProviders provider) {
+    final DateTime startDate = DateUtils.dateOnly(
+      DateTime.now().add(Duration(days: provider.etd)),
+    );
+
+    final List<DateTime> availableDates = List.generate(
+      30,
+      (index) => DateTime(
+        startDate.year,
+        startDate.month,
+        startDate.day + index,
+      ),
+    ).where((date) => !provider.isOfficeHoliday(date)).toList();
+
+    if (provider.isLoading(ShipmentLoading.getOfficeHolidays)) {
+      return const LoadingIndicator();
+    }
+
     return Padding(
       padding: EdgeInsets.symmetric(horizontal: 3.5.w, vertical: 2.h),
-      child: HorizontalDatePicker(
-        begin: (() {
-          DateTime initialDate =
-              DateTime.now().add(Duration(days: provider.etd));
-          return initialDate.weekday == DateTime.sunday
-              ? initialDate.add(const Duration(days: 1))
-              : initialDate;
-        })(),
-        end: DateTime.now().add(const Duration(days: 30)),
-        itemCount: 26,
-        itemSpacing: 20,
-        selected: provider.selectedDate,
-        onSelected: (date) {
-          provider.updateSelectedDate(date);
-        },
-        selectedColor: gBackgroundColor,
-        itemHeight: 65,
-        itemWidth: 45,
-        itemBuilder: (DateTime itemValue, DateTime? selected) {
-          print("this");
-          print("itemValue: $itemValue");
-          // print(DateFormat("dd/MM/yyyy").format(selectedDate) == DateFormat("dd/MM/yyyy").format(itemValue));
-          if (DateFormat("dd/MM/yyyy").format(provider.selectedDate) ==
-              DateFormat("dd/MM/yyyy").format(itemValue)) {
-            return Container(
-              height: 55,
-              width: 40,
-              decoration: BoxDecoration(
-                color: gsecondaryColor,
-                borderRadius: BorderRadius.circular(8),
-                border: Border.all(
-                    color: kNumberCircleRed.withOpacity(0.5), width: 1),
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Text(
-                    itemValue.formatted(pattern: "dd"),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      height: 1.5,
-                      fontFamily: kFontMedium,
-                      fontSize: 13.dp,
-                      color: gWhiteColor,
-                    ),
+      child: SizedBox(
+        height: 65,
+        child: ListView.separated(
+          scrollDirection: Axis.horizontal,
+          itemCount: availableDates.length,
+          separatorBuilder: (_, __) => const SizedBox(width: 12),
+          itemBuilder: (context, index) {
+            final DateTime itemValue = availableDates[index];
+
+            final bool isSelected = DateUtils.isSameDay(
+              provider.selectedDate,
+              itemValue,
+            );
+
+            return GestureDetector(
+              onTap: () => provider.updateSelectedDate(itemValue),
+              child: Container(
+                width: 45,
+                height: 65,
+                decoration: BoxDecoration(
+                  color: isSelected ? gsecondaryColor : gWhiteColor,
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color: kNumberCircleRed.withOpacity(0.5),
+                    width: 1,
                   ),
-                  Text(
-                    itemValue.formatted(pattern: "EEE"),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      height: 1.5,
-                      fontFamily: kFontMedium,
-                      fontSize: 11.dp,
-                      color: gWhiteColor,
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      DateFormat('dd').format(itemValue),
+                      style: TextStyle(
+                        fontFamily: kFontMedium,
+                        fontSize: 13.dp,
+                        color:
+                            isSelected ? gWhiteColor : eUser().mainHeadingColor,
+                      ),
                     ),
-                  ),
-                ],
+                    Text(
+                      DateFormat('EEE').format(itemValue),
+                      style: TextStyle(
+                        fontFamily: kFontMedium,
+                        fontSize: 10.dp,
+                        color:
+                            isSelected ? gWhiteColor : eUser().mainHeadingColor,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             );
-          } else {
-            return Container(
-              height: 9.h,
-              width: 10.w,
-              decoration: BoxDecoration(
-                border: Border.all(
-                    color: kNumberCircleRed.withOpacity(0.5), width: 1),
-                borderRadius: BorderRadius.circular(8),
-              ),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Text(
-                    itemValue.formatted(pattern: "dd"),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      height: 1.5,
-                      fontFamily: kFontMedium,
-                      fontSize: 11.dp,
-                      color: eUser().mainHeadingColor,
-                    ),
-                  ),
-                  Text(
-                    itemValue.formatted(pattern: "EEE"),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      height: 1.5,
-                      fontFamily: kFontBook,
-                      fontSize: 08.dp,
-                      color: eUser().mainHeadingColor,
-                    ),
-                  ),
-                ],
-              ),
-            );
-          }
-        },
+          },
+        ),
       ),
     );
   }
+
+  // buildChooseDay(ShipmentProviders provider) {
+  //   debugPrint("ETD : ${provider.etd}");
+  //   return Padding(
+  //     padding: EdgeInsets.symmetric(horizontal: 3.5.w, vertical: 2.h),
+  //     child: HorizontalDatePicker(
+  //       begin: (() {
+  //         DateTime initialDate =
+  //             DateTime.now().add(Duration(days: provider.etd));
+  //         return initialDate.weekday == DateTime.sunday
+  //             ? initialDate.add(const Duration(days: 1))
+  //             : initialDate;
+  //       })(),
+  //       end: DateTime.now().add(const Duration(days: 30)),
+  //       itemCount: 26,
+  //       itemSpacing: 20,
+  //       selected: provider.selectedDate,
+  //       onSelected: (date) {
+  //         provider.updateSelectedDate(date);
+  //       },
+  //       selectedColor: gBackgroundColor,
+  //       itemHeight: 65,
+  //       itemWidth: 45,
+  //       itemBuilder: (DateTime itemValue, DateTime? selected) {
+  //         print("this");
+  //         print("itemValue: $itemValue");
+  //         // print(DateFormat("dd/MM/yyyy").format(selectedDate) == DateFormat("dd/MM/yyyy").format(itemValue));
+  //         if (DateFormat("dd/MM/yyyy").format(provider.selectedDate) ==
+  //             DateFormat("dd/MM/yyyy").format(itemValue)) {
+  //           return Container(
+  //             height: 55,
+  //             width: 40,
+  //             decoration: BoxDecoration(
+  //               color: gsecondaryColor,
+  //               borderRadius: BorderRadius.circular(8),
+  //               border: Border.all(
+  //                   color: kNumberCircleRed.withOpacity(0.5), width: 1),
+  //             ),
+  //             child: Column(
+  //               mainAxisAlignment: MainAxisAlignment.center,
+  //               crossAxisAlignment: CrossAxisAlignment.center,
+  //               children: [
+  //                 Text(
+  //                   itemValue.formatted(pattern: "dd"),
+  //                   textAlign: TextAlign.center,
+  //                   style: TextStyle(
+  //                     height: 1.5,
+  //                     fontFamily: kFontMedium,
+  //                     fontSize: 13.dp,
+  //                     color: gWhiteColor,
+  //                   ),
+  //                 ),
+  //                 Text(
+  //                   itemValue.formatted(pattern: "EEE"),
+  //                   textAlign: TextAlign.center,
+  //                   style: TextStyle(
+  //                     height: 1.5,
+  //                     fontFamily: kFontMedium,
+  //                     fontSize: 11.dp,
+  //                     color: gWhiteColor,
+  //                   ),
+  //                 ),
+  //               ],
+  //             ),
+  //           );
+  //         } else {
+  //           return Container(
+  //             height: 9.h,
+  //             width: 10.w,
+  //             decoration: BoxDecoration(
+  //               border: Border.all(
+  //                   color: kNumberCircleRed.withOpacity(0.5), width: 1),
+  //               borderRadius: BorderRadius.circular(8),
+  //             ),
+  //             child: Column(
+  //               mainAxisAlignment: MainAxisAlignment.center,
+  //               crossAxisAlignment: CrossAxisAlignment.center,
+  //               children: [
+  //                 Text(
+  //                   itemValue.formatted(pattern: "dd"),
+  //                   textAlign: TextAlign.center,
+  //                   style: TextStyle(
+  //                     height: 1.5,
+  //                     fontFamily: kFontMedium,
+  //                     fontSize: 11.dp,
+  //                     color: eUser().mainHeadingColor,
+  //                   ),
+  //                 ),
+  //                 Text(
+  //                   itemValue.formatted(pattern: "EEE"),
+  //                   textAlign: TextAlign.center,
+  //                   style: TextStyle(
+  //                     height: 1.5,
+  //                     fontFamily: kFontBook,
+  //                     fontSize: 08.dp,
+  //                     color: eUser().mainHeadingColor,
+  //                   ),
+  //                 ),
+  //               ],
+  //             ),
+  //           );
+  //         }
+  //       },
+  //     ),
+  //   );
+  // }
 
   Future<bool?> _showConfirmationDialog(BuildContext context) {
     return showDialog<bool>(

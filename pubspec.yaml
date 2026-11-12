@@ -112,7 +112,7 @@ dependencies:
   shimmer: any
   simple_tooltip: any
   super_tooltip: ^2.0.9
-  pinput: any
+  pinput: 5.0.1
   visibility_detector: any
   firebase_analytics: ^10.4.4
   #  new_version: ^0.3.1
@@ -120,6 +120,7 @@ dependencies:
   wakelock_plus: any
   #  flutter_vlc_player: any
   image_cropper: ^8.1.0
+  expandable_text: ^2.3.0
 
 
   assets_audio_player: any
@@ -181,7 +182,6 @@ dependencies:
   flutter_custom_clippers: ^2.1.0
 
   flutter_typeahead: ^4.0.0
-#  image_network: ^2.6.0
 
 dependency_overrides:
   intl: any
@@ -271,6 +271,205 @@ flutter:
     - family: GothamBlack
       fonts:
         - asset: assets/font/Gotham-Black.otf
+
+    - family: Avenir
+      fonts:
+        - asset: assets/font/Avenir-Book.ttf
+          weight: 400
+        - asset: assets/font/Avenir-Roman.ttf
+          weight: 500
+        - asset: assets/font/Avenir-Medium.ttf
+          weight: 600
+        - asset: assets/font/Avenir-Heavy.ttf
+          weight: 700
+        - asset: assets/font/Avenir-Black.ttf
+          weight: 900
+
+    - family: AvenirItalic
+      fonts:
+        - asset: assets/font/Avenir-Oblique.ttf
+          style: italic
+        - asset: assets/font/Avenir-BookOblique.ttf
+          weight: 400
+          style: italic
+        - asset: assets/font/Avenir-MediumOblique.ttf
+          weight: 600
+          style: italic
+        - asset: assets/font/Avenir-HeavyOblique.ttf
+          weight: 700
+          style: italic
+        - asset: assets/font/Avenir-BlackOblique.ttf
+          weight: 900
+          style: italic
+
+    - family: Archivo Narrow
+      fonts:
+        - asset: assets/font/ArchivoNarrow-Regular.ttf
+          weight: 400
+        - asset: assets/font/ArchivoNarrow-Italic.ttf
+          weight: 400
+          style: italic
+
+        - asset: assets/font/ArchivoNarrow-Medium.ttf
+          weight: 500
+        - asset: assets/font/ArchivoNarrow-MediumItalic.ttf
+          weight: 500
+          style: italic
+
+        - asset: assets/font/ArchivoNarrow-SemiBold.ttf
+          weight: 600
+        - asset: assets/font/ArchivoNarrow-SemiBoldItalic.ttf
+          weight: 600
+          style: italic
+
+        - asset: assets/font/ArchivoNarrow-Bold.ttf
+          weight: 900
+        - asset: assets/font/ArchivoNarrow-BoldItalic.ttf
+          weight: 700
+          style: italic
+
+    - family: Caveat
+      fonts:
+        - asset: assets/font/Caveat-Regular.ttf
+          weight: 400
+
+        - asset: assets/font/Caveat-Medium.ttf
+          weight: 500
+
+        - asset: assets/font/Caveat-SemiBold.ttf
+          weight: 600
+
+        - asset: assets/font/Caveat-Bold.ttf
+          weight: 700
+
+    - family: Atkinson Hyperlegible
+      fonts:
+        - asset: assets/font/AtkinsonHyperlegible-Regular.ttf
+          weight: 400
+
+        - asset: assets/font/AtkinsonHyperlegible-Italic.ttf
+          weight: 400
+          style: italic
+
+        - asset: assets/font/AtkinsonHyperlegible-Bold.ttf
+          weight: 700
+
+        - asset: assets/font/AtkinsonHyperlegible-BoldItalic.ttf
+          weight: 700
+          style: italic
+
+    - family: Courier Prime
+      fonts:
+        - asset: assets/font/CourierPrime-Regular.ttf
+          weight: 200
+
+        - asset: assets/font/CourierPrime-Italic.ttf
+          weight: 400
+
+        - asset: assets/font/CourierPrime-Bold.ttf
+          weight: 700
+
+        - asset: assets/font/CourierPrime-BoldItalic.ttf
+          weight: 700
+          style: italic
+
+    - family: Arimo
+      fonts:
+        - asset: assets/font/Arimo-Regular.ttf
+          weight: 400
+
+        - asset: assets/font/Arimo-Italic.ttf
+          weight: 400
+          style: italic
+
+        - asset: assets/font/Arimo-Medium.ttf
+          weight: 500
+
+        - asset: assets/font/Arimo-MediumItalic.ttf
+          weight: 500
+          style: italic
+
+        - asset: assets/font/Arimo-SemiBold.ttf
+          weight: 600
+
+        - asset: assets/font/Arimo-SemiBoldItalic.ttf
+          weight: 600
+          style: italic
+
+        - asset: assets/font/Arimo-Bold.ttf
+          weight: 700
+
+        - asset: assets/font/Arimo-BoldItalic.ttf
+          weight: 700
+          style: italic
+
+    - family: Roboto Condensed
+      fonts:
+        - asset: assets/font/RobotoCondensed-Bold.ttf
+          weight: 700
+
+    - family: Montserrat
+      fonts:
+
+        - asset: assets/font/Montserrat-ThinItalic.ttf
+          weight: 100
+          style: italic
+
+        - asset: assets/font/Montserrat-ExtraLight.ttf
+          weight: 200
+
+        - asset: assets/font/Montserrat-ExtraLightItalic.ttf
+          weight: 200
+          style: italic
+
+        - asset: assets/font/Montserrat-Light.ttf
+          weight: 300
+
+        - asset: assets/font/Montserrat-LightItalic.ttf
+          weight: 300
+          style: italic
+
+        - asset: assets/font/Montserrat-Regular.ttf
+          weight: 400
+
+        - asset: assets/font/Montserrat-Italic.ttf
+          weight: 400
+          style: italic
+
+        - asset: assets/font/Montserrat-Medium.ttf
+          weight: 500
+
+        - asset: assets/font/Montserrat-MediumItalic.ttf
+          weight: 500
+          style: italic
+
+        - asset: assets/font/Montserrat-SemiBold.ttf
+          weight: 600
+
+        - asset: assets/font/Montserrat-SemiBoldItalic.ttf
+          weight: 600
+          style: italic
+
+        - asset: assets/font/Montserrat-Bold.ttf
+          weight: 700
+
+        - asset: assets/font/Montserrat-BoldItalic.ttf
+          weight: 700
+          style: italic
+
+        - asset: assets/font/Montserrat-ExtraBold.ttf
+          weight: 800
+
+        - asset: assets/font/Montserrat-ExtraBoldItalic.ttf
+          weight: 800
+          style: italic
+
+        - asset: assets/font/Montserrat-Black.ttf
+          weight: 900
+
+        - asset: assets/font/Montserrat-BlackItalic.ttf
+          weight: 900
+          style: italic
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/assets-and-images/#resolution-aware

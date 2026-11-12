@@ -4,16 +4,21 @@ import 'package:convex_bottom_bar/convex_bottom_bar.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
 
 import '../new_screens/mpg_forms/medical_feedback.dart';
+import '../sample.dart';
 import '../utils/app_config.dart';
 import '../utils/responsive_helper.dart';
 import '../widgets/constants.dart';
 import 'appointment_screens/consultation_screens/medical_report_screen.dart';
+import 'appointment_screens/new_screens/new_appointment_screen.dart';
 import 'combined_meal_plan/combined_meal_screen.dart';
 import 'combined_meal_plan/day_tracker.dart';
+import 'cook_kit_shipping_screens/all_shopping_list_items.dart';
 import 'cook_kit_shipping_screens/new_shipment_approved_screen.dart';
 import 'cook_kit_shipping_screens/new_shopping_list_screen.dart';
 import 'gut_list_screens/new_list_stages_screen.dart';
 import 'medical_program_feedback_screen/card_selection.dart';
+import 'medical_program_feedback_screen/experience_product_feedback.dart';
+import 'medical_program_feedback_screen/web_feedback_forms_screen.dart';
 import 'new_profile_screens/new_profile_screen.dart';
 import 'new_profile_screens/web_screens/profile_web_screen.dart';
 
@@ -45,12 +50,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   pageCaller(int index) {
-    final responsive = ResponsiveHelper(context);
+    final responsive = ScreenSizeHelper(context);
 
     switch (index) {
       case 0:
         {
-          return const NewDsPage();
+          return kDebugMode ? const NewDsPage() : const NewDsPage();
         }
       // case 1:
       //   {
@@ -63,9 +68,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
       //   }
       case 1:
         {
-          return responsive.isDesktop
-              ? const ProfileWebScreen()
-              : NewProfileScreen(showBadge: isReplied);
+          return responsive.isMobile || responsive.isTablet
+              ? NewProfileScreen(showBadge: isReplied)
+              : const ProfileWebScreen();
         }
       default:
         return const NewDsPage();

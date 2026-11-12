@@ -6,6 +6,7 @@ import 'package:flutter_sizer/flutter_sizer.dart';
 import 'package:get/get.dart';
 import 'package:gwc_customer_web/controllers/providers/consultation_provider.dart';
 import 'package:gwc_customer_web/controllers/providers/mpg_form_provider.dart';
+import 'package:gwc_customer_web/controllers/providers/orientation_call_provider.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:html' as html;
@@ -80,6 +81,7 @@ class _MyAppState extends State<MyApp> {
           ChangeNotifierProvider(create: (_) => ProfileProvider()),
           ChangeNotifierProvider(create: (_) => ConsultationService()),
           ChangeNotifierProvider(create: (_) => ShipmentProviders()),
+          ChangeNotifierProvider(create: (_) => OrientationCallProvider()),
           ChangeNotifierProvider(create: (_) => MealPlanProvider()),
           ChangeNotifierProvider(create: (_) => ExplanationCallProvider()),
           ChangeNotifierProvider(create: (_) => MpgFormProvider()),

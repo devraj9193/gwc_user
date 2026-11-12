@@ -25,11 +25,9 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   void getScreen() {
-    isLogin =
-        _pref.getBool(AppConfig.isLogin) ?? false;
+    isLogin = _pref.getBool(AppConfig.isLogin) ?? false;
 
-    evalStatus =
-        _pref.getString(AppConfig.EVAL_STATUS) ?? '';
+    evalStatus = _pref.getString(AppConfig.EVAL_STATUS) ?? '';
 
     debugPrint("IS LOGIN : $isLogin");
     debugPrint("EVAL STATUS : $evalStatus");
@@ -38,21 +36,14 @@ class _SplashScreenState extends State<SplashScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body:
-      !isLogin
+      body: !isLogin
           ? const ExistingUser()
-          : (evalStatus == "no_evaluation" ||
-          evalStatus == "pending")
-          ? const EvaluationFormScreen(
-        isFromSplashScreen: true,
-      )
-          :
-      const DashboardScreen(index: 0),
+          : (evalStatus == "no_evaluation" || evalStatus == "pending")
+              ? const EvaluationFormScreen(isFromSplashScreen: true)
+              : const DashboardScreen(index: 0),
     );
   }
 }
-
-
 
 /*
 1. check for the enquiry status api

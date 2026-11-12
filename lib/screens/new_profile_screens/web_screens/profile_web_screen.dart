@@ -13,6 +13,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../utils/app_config.dart';
 import '../../evalution_form/get_eval/get_eval_Screen.dart';
 import '../my_profile.dart';
+import '../program_history_screens/program_history.dart';
 import '../reports_screens/my_reports_screen.dart';
 
 class ProfileWebScreen extends StatefulWidget {
@@ -64,11 +65,17 @@ class _ProfileWebScreenState extends State<ProfileWebScreen> {
     ),
     UserModels(
       id: 7,
+      title: "Program History",
+      isIcon: true,
+      icons: Icons.self_improvement,
+    ),
+    UserModels(
+      id: 8,
       title: "FAQ",
       image: "assets/images/Group 2747.png",
     ),
     UserModels(
-      id: 8,
+      id: 9,
       title: "Terms & Conditions",
       image: "assets/images/Group 2748.png",
     ),
@@ -312,9 +319,12 @@ class _ProfileWebScreenState extends State<ProfileWebScreen> {
         return const WebMyYoga();
 
       case 7:
-        return const WebFaqScreen();
+        return const ProgramHistory();
 
       case 8:
+        return const WebFaqScreen();
+
+      case 9:
         return const WebTerms();
 
       default:

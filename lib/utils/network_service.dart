@@ -9,13 +9,10 @@ class NetworkService {
   /// TOKEN
   /// =========================
   static String? getHeaderToken() {
-
     final prefs = AppConfig().preferences;
 
     if (prefs != null) {
-
-      final token =
-      prefs.getString(AppConfig().BEARER_TOKEN);
+      final token = prefs.getString(AppConfig().BEARER_TOKEN);
 
       debugPrint("TOKEN : $token");
 
@@ -39,7 +36,6 @@ class NetworkService {
         if (useToken && token != null) 'Authorization': token,
       };
 
-
       final response = await http.get(Uri.parse(url), headers: headers);
 
       debugPrint("GET Response: ${response.body}");
@@ -56,49 +52,63 @@ class NetworkService {
   }
 
   /// POST request with optional token
-  static Future<dynamic> post(String url, Map<String, dynamic> body, {bool useToken = true}) async {
-    try {
-      debugPrint("POST TOKEN: ${getHeaderToken()}");
-      debugPrint("POST URL: $url");
-      debugPrint("POST Body: $body");
 
+  static Future<dynamic> post(String url, Map<String, dynamic> body,
+      {bool useToken = true}) async {
+    final client = http.Client();
+
+    try {
       final token = getHeaderToken();
-      final headers = {
+
+      final headers = <String, String>{
         'Content-Type': 'application/json',
         'Accept': 'application/json',
         if (useToken && token != null) 'Authorization': token,
       };
 
-      final client = http.Client();
+      debugPrint('POST URL: $url');
+      debugPrint('POST BODY: $body');
+      debugPrint('POST STARTED: ${DateTime.now()}');
 
       final request = http.Request('POST', Uri.parse(url))
         ..headers.addAll(headers)
         ..body = jsonEncode(body);
 
-      final streamedResponse = await client.send(request);
+      final streamedResponse =
+          await client.send(request).timeout(const Duration(seconds: 20));
 
-      // Check if it was redirected
-      if (streamedResponse.statusCode == 302 || streamedResponse.isRedirect) {
-        throw Exception("Received redirect (302). Check API URL or server config.");
+      final response = await http.Response.fromStream(streamedResponse)
+          .timeout(const Duration(seconds: 20));
+
+      debugPrint('POST STATUS: ${response.statusCode}');
+      debugPrint('POST RESPONSE: ${response.body}');
+      debugPrint('POST FINISHED: ${DateTime.now()}');
+
+      if (streamedResponse.isRedirect) {
+        throw Exception(
+          'POST redirected: ${response.statusCode}',
+        );
       }
 
-      final response = await http.Response.fromStream(streamedResponse);
+      final decoded = jsonDecode(response.body);
 
-      debugPrint("POST Status: ${response.statusCode}");
-      debugPrint("POST Response: ${response.body}");
-
-      if (response.statusCode == 201 || response.statusCode == 200) {
-        return jsonDecode(response.body);
-      } else {
-        throw Exception('POST request failed: ${response.statusCode}');
+      if (response.statusCode == 200 || response.statusCode == 201) {
+        return decoded;
       }
-    } catch (e) {
-      throw Exception("POST error: $e");
+
+      throw Exception(
+        'POST failed with status ${response.statusCode}: '
+        '${response.body}',
+      );
+    } catch (e, stackTrace) {
+      debugPrint('POST ERROR: $e');
+      debugPrint('POST STACKTRACE: $stackTrace');
+      rethrow;
+    } finally {
+      client.close();
     }
   }
 }
-
-
 
 // class NetworkService {
 //   static Future<dynamic> get(String url) async {

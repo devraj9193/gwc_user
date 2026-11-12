@@ -12,8 +12,8 @@ Widget _buildPreviewImage(String? imageUrl) {
       child: Image.network(
         imageUrl,
         fit: BoxFit.contain,
-        width: double.infinity,
-        height: double.infinity,
+        // width: double.infinity,
+        // height: double.infinity,
         filterQuality: FilterQuality.high,
         webHtmlElementStrategy: WebHtmlElementStrategy.fallback,
         loadingBuilder: (context, child, loadingProgress) {

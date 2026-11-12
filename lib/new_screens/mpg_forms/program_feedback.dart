@@ -762,24 +762,23 @@ class _ProgramFeedbackState extends State<ProgramFeedback> {
                                   ? null
                                   : validateSlide(slide["questions"])
                                       ? () async {
-                                          if (currentIndex ==
-                                              slides.length - 1) {
-                                            final payload =
-                                                buildFinalFeedbackPayload(
-                                                    provider);
-
-                                            bool success = await provider
-                                                .submitProgramFormApi(
-                                              context: context,
-                                              userDetails: payload,
-                                            );
-
-                                            if (success) {
-                                              widget.onSuccess?.call();
-                                            }
-                                          } else {
-                                            nextPage();
-                                          }
+                                          // if (currentIndex ==
+                                          //     slides.length - 1) {
+                                          //   final payload =
+                                          //       buildFinalFeedbackPayload(
+                                          //           provider);
+                                          //
+                                          //   bool success = await provider
+                                          //       .submitProgramApi(
+                                          //
+                                          //   );
+                                          //
+                                          //   if (success) {
+                                          //     widget.onSuccess?.call();
+                                          //   }
+                                          // } else {
+                                          //   nextPage();
+                                          // }
                                         }
                                       : null,
                               isLoading: provider.isLoading(MpgLoading.program),

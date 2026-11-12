@@ -1,12 +1,17 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:gwc_customer_web/screens/medical_program_feedback_screen/post_gut_type_diagnosis.dart';
 import 'package:http/http.dart' as http;
 import 'package:async/async.dart';
+import 'package:image_cropper/image_cropper.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:provider/provider.dart';
 import 'package:reviews_slider/reviews_slider.dart';
 import 'package:tcard/tcard.dart';
+import '../../controllers/providers/mpg_form_provider.dart';
 import '../../model/error_model.dart';
 import '../../model/new_user_model/register/register_model.dart';
 import '../../repository/api_service.dart';
@@ -15,6 +20,7 @@ import '../../utils/app_config.dart';
 import '../../widgets/button_widget.dart';
 import '../../widgets/constants.dart';
 import '../../widgets/widgets.dart';
+import '../combined_meal_plan/tracker_widgets/crop_image_widget.dart';
 import '../evalution_form/check_box_settings.dart';
 
 class ProgramFeedbackForm extends StatefulWidget {
@@ -212,61 +218,61 @@ class _ProgramFeedbackFormState extends State<ProgramFeedbackForm> {
     return widget.isFromWeb
         ? buildMainView()
         : SafeArea(
-      child: Scaffold(
-        body: Padding(
-          padding: EdgeInsets.only(left: 3.w, right: 3.w, top: 1.h),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: <Widget>[
-              buildAppBar(() {
-                Navigator.pop(context);
-              }),
-              SizedBox(
-                height: 1.h,
-              ),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Text(
-                    "Gut Wellness Club Program Feedback ",
-                    textAlign: TextAlign.start,
-                    style: TextStyle(
-                        fontFamily: kFontBold,
-                        color: gBlackColor,
-                        height: 1.5,
-                        fontSize: headingFont),
-                  ),
-                  SizedBox(
-                    width: 2.w,
-                  ),
-                  Expanded(
-                    child: Container(
-                      height: 1,
-                      color: kLineColor,
+            child: Scaffold(
+              body: Padding(
+                padding: EdgeInsets.only(left: 3.w, right: 3.w, top: 1.h),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: <Widget>[
+                    buildAppBar(() {
+                      Navigator.pop(context);
+                    }),
+                    SizedBox(
+                      height: 1.h,
                     ),
-                  ),
-                ],
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
+                      children: [
+                        Text(
+                          "Gut Wellness Club Program Feedback ",
+                          textAlign: TextAlign.start,
+                          style: TextStyle(
+                              fontFamily: kFontBold,
+                              color: gBlackColor,
+                              height: 1.5,
+                              fontSize: headingFont),
+                        ),
+                        SizedBox(
+                          width: 2.w,
+                        ),
+                        Expanded(
+                          child: Container(
+                            height: 1,
+                            color: kLineColor,
+                          ),
+                        ),
+                      ],
+                    ),
+                    Text(
+                      "We'd Love To Know How We Made You Feel",
+                      textAlign: TextAlign.start,
+                      style: TextStyle(
+                          fontFamily: kFontMedium,
+                          color: gHintTextColor,
+                          height: 1.3,
+                          fontSize: subHeadingFont),
+                    ),
+                    SizedBox(
+                      height: 1.h,
+                    ),
+                    Expanded(
+                      child: buildMainView(),
+                    ),
+                  ],
+                ),
               ),
-              Text(
-                "We'd Love To Know How We Made You Feel",
-                textAlign: TextAlign.start,
-                style: TextStyle(
-                    fontFamily: kFontMedium,
-                    color: gHintTextColor,
-                    height: 1.3,
-                    fontSize: subHeadingFont),
-              ),
-              SizedBox(
-                height: 1.h,
-              ),
-              Expanded(
-                child: buildMainView(),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+            ),
+          );
   }
 
   buildMainView() {
@@ -2039,8 +2045,6 @@ class _ProgramFeedbackFormState extends State<ProgramFeedbackForm> {
     });
   }
 
-  List<File> _finalFiles = [];
-
   slider17(int index) {
     return StatefulBuilder(builder: (_, setState) {
       return Container(
@@ -2067,75 +2071,55 @@ class _ProgramFeedbackFormState extends State<ProgramFeedbackForm> {
                     fontSize: headingFont,
                     isMandatory: false),
                 SizedBox(height: 3.h),
-                GestureDetector(
-                  onTap: () async {
-                    final result = await FilePicker.platform
-                        .pickFiles(withReadStream: true, allowMultiple: false);
-
-                    if (result == null) return;
-                    if (result.files.first.extension!.contains("png") ||
-                        result.files.first.extension!.contains("jpg") ||
-                        result.files.first.extension!.contains("jpeg")) {
-                      var path3 = result.files.single.name;
-                      File file = File(path3 ?? "");
-                      medicalRecords.add(result.files.first);
-                      _finalFiles.add(file);
-                      // addFilesToList(File(result.paths.first!));
-                    } else {
-                      AppConfig().showSnackbar(
-                          context, "Please select png/jpg/jpeg files",
-                          isError: true);
-                    }
-
-                    setState(() {});
-                  },
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(5),
-                      border: Border.all(
-                          color: gHintTextColor.withOpacity(0.3), width: 1),
-                    ),
-                    padding:
-                        const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          Icons.file_upload_outlined,
-                          color: gsecondaryColor,
-                          size: 2.5.h,
-                        ),
-                        const SizedBox(
-                          width: 4,
-                        ),
-                        Text(
-                          'Add File',
-                          style: TextStyle(
-                            fontSize: 10.sp,
-                            color: gsecondaryColor,
-                            fontFamily: "GothamMedium",
+                Padding(
+                  padding: EdgeInsets.only(top: 1.h, bottom: 3.h),
+                  child: imagePath == null
+                      ? GestureDetector(
+                          onTap: () async {
+                            // pickFromFile(setState, isMandatory: true);
+                            showChooserSheet(setState, isMandatory: true);
+                          },
+                          child: Container(
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(5),
+                              border: Border.all(
+                                  color: gHintTextColor.withOpacity(0.3),
+                                  width: 1),
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 4),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.file_upload_outlined,
+                                  color: gsecondaryColor,
+                                  size: 2.5.h,
+                                ),
+                                const SizedBox(
+                                  width: 4,
+                                ),
+                                Text(
+                                  'Add File',
+                                  style: TextStyle(
+                                    fontSize: 10.dp,
+                                    color: gsecondaryColor,
+                                    fontFamily: "GothamMedium",
+                                  ),
+                                )
+                              ],
+                            ),
                           ),
                         )
-                      ],
-                    ),
-                  ),
-                ),
-                (_finalFiles.isEmpty)
-                    ? SizedBox()
-                    : Center(
-                        child: SizedBox(
-                          height: 27.h,
-                          child: ListView.builder(
-                            itemCount: _finalFiles.length,
-                            shrinkWrap: true,
-                            itemBuilder: (context, index) {
-                              final file = _finalFiles[index];
-                              return buildFile(file, index);
-                            },
+                      : ClipRRect(
+                          borderRadius: BorderRadius.circular(8),
+                          child: Image.memory(
+                            croppedImage!,
+                            height: 250,
+                            fit: BoxFit.contain,
                           ),
                         ),
-                      ),
-                SizedBox(height: 2.h),
+                ),
                 GestureDetector(
                   onTap: () {
                     submittedIndex = 15;
@@ -2143,8 +2127,8 @@ class _ProgramFeedbackFormState extends State<ProgramFeedbackForm> {
                   },
                   child: Center(
                     child: Container(
-                      padding: EdgeInsets.all(5),
-                      decoration: BoxDecoration(
+                      padding: const EdgeInsets.all(5),
+                      decoration: const BoxDecoration(
                           color: gWhiteColor, shape: BoxShape.circle),
                       child: Center(
                         child: Icon(
@@ -2260,27 +2244,47 @@ class _ProgramFeedbackFormState extends State<ProgramFeedbackForm> {
                 ),
                 buildRating3(),
                 // SizedBox(height: 1.h),
-                ButtonWidget(
-                  text: 'Submit',
-                  onPressed: () {
-                    if (!isLoading) {
+
+                Consumer<MpgFormProvider>(builder: (context, provider, child) {
+                  return ButtonWidget(
+                    text: 'Submit',
+                    onPressed: () async {
+                      if (provider.isLoading(MpgLoading.program)) return;
+
                       if (rating1.isEmpty ||
                           rating2.isEmpty ||
                           rating3.isEmpty) {
                         AppConfig().showSnackbar(
                             context, "Please Select All Rating",
                             isError: true, bottomPadding: 10);
-                      } else {
-                        submitProgramFeedbackForm(
-                          setstate,
-                        );
+                        return;
                       }
-                    }
-                  },
-                  isLoading: isLoading,
-                  radius: 10,
-                  // buttonWidth: 20.w,
-                ),
+
+                      await proceed();
+                    },
+                    isLoading: provider.isLoading(MpgLoading.program),
+                    radius: 10,
+                  );
+                }),
+                // ButtonWidget(
+                //   text: 'Submit',
+                //   onPressed: () {
+                //     if (!isLoading) {
+                //       if (rating1.isEmpty ||
+                //           rating2.isEmpty ||
+                //           rating3.isEmpty) {
+                //         AppConfig().showSnackbar(
+                //             context, "Please Select All Rating",
+                //             isError: true, bottomPadding: 10);
+                //       } else {
+                //         submitProgramFeedbackForm(setstate);
+                //       }
+                //     }
+                //   },
+                //   isLoading: isLoading,
+                //   radius: 10,
+                //   // buttonWidth: 20.w,
+                // ),
               ],
             ),
           ),
@@ -2478,51 +2482,176 @@ class _ProgramFeedbackFormState extends State<ProgramFeedbackForm> {
     });
   }
 
-  addFilesToList(File file) async {
-    newList.clear();
-    setState(() {
-      fileFormatList.add(file);
-    });
-
-    for (int i = 0; i < fileFormatList.length; i++) {
-      var stream =
-          http.ByteStream(DelegatingStream.typed(fileFormatList[i].openRead()));
-      var length = await fileFormatList[i].length();
-      var multipartFile = http.MultipartFile("face_to_feedback", stream, length,
-          filename: fileFormatList[i].path);
-      newList.add(multipartFile);
-      print("newList : $newList");
-    }
-
-    setState(() {});
+  showChooserSheet(Function setstate, {bool isMandatory = false}) {
+    return showModalBottomSheet(
+        backgroundColor: Colors.transparent,
+        context: context,
+        enableDrag: false,
+        builder: (ctx) {
+          return Wrap(
+            children: [
+              Container(
+                padding: EdgeInsets.symmetric(vertical: 2.h),
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.only(
+                      topRight: Radius.circular(20),
+                      topLeft: Radius.circular(20)),
+                ),
+                child: Column(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 2, vertical: 4),
+                      child: const Text('Choose File Source'),
+                      decoration: const BoxDecoration(
+                          border: Border(
+                        bottom: BorderSide(
+                          color: gHintTextColor,
+                          width: 3.0,
+                        ),
+                      )),
+                    ),
+                    SizedBox(height: 2.h),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                      children: [
+                        TextButton(
+                            onPressed: () {
+                              _pickImage(ImageSource.camera, setstate);
+                              // getImageFromCamera(setstate,
+                              //     isMandatory: isMandatory);
+                              Navigator.pop(context);
+                            },
+                            child: const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.camera_enhance_outlined,
+                                  color: gMainColor,
+                                ),
+                                Text('Camera'),
+                              ],
+                            )),
+                        Container(
+                          width: 5,
+                          height: 10,
+                          decoration: const BoxDecoration(
+                              border: Border(
+                            right: BorderSide(
+                              color: gHintTextColor,
+                              width: 1,
+                            ),
+                          )),
+                        ),
+                        TextButton(
+                            onPressed: () {
+                              _pickImage(ImageSource.gallery, setstate);
+                              // pickFromFile(setstate, isMandatory: isMandatory);
+                              Navigator.pop(context);
+                            },
+                            child: const Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  Icons.insert_drive_file,
+                                  color: gMainColor,
+                                ),
+                                Text('File'),
+                              ],
+                            ))
+                      ],
+                    ),
+                    SizedBox(height: 3.h),
+                  ],
+                ),
+              )
+            ],
+          );
+        });
   }
 
-  Widget buildFile(File file, int index) {
-    return ListTile(
-      shape: Border(bottom: BorderSide()),
-      // leading: SizedBox(
-      //     width: 50, height: 50, child: Image.file(File(filename.path!))),
-      title: Text(
-        file.path.split("/").last,
-        textAlign: TextAlign.start,
-        maxLines: 2,
-        overflow: TextOverflow.ellipsis,
-        style: TextStyle(
-          fontFamily: kFontBold,
-          fontSize: 11.sp,
-        ),
-      ),
-      trailing: GestureDetector(
-          onTap: () {
-            medicalRecords.removeAt(index);
-            _finalFiles.removeAt(index);
-            setState(() {});
-          },
-          child: const Icon(
-            Icons.delete_outline_outlined,
-            color: gMainColor,
-          )),
-    );
+  Uint8List? croppedImage;
+  String? imagePath;
+  final ImagePicker _picker = ImagePicker();
+
+  // Pick an image from the gallery
+  Future<void> _pickImage(ImageSource source, Function setstate) async {
+    final XFile? pickedFile = await _picker.pickImage(source: source);
+    if (pickedFile != null) {
+      await _cropImage(pickedFile, setstate);
+    }
+  }
+
+  Future<void> _cropImage(XFile imageFile, Function setstate) async {
+    try {
+      final CroppedFile? croppedFile = await ImageCropper().cropImage(
+        sourcePath: imageFile.path,
+        aspectRatio: const CropAspectRatio(ratioX: 40, ratioY: 40),
+        uiSettings: [
+          WebUiSettings(
+            context: context,
+            customDialogBuilder: (cropper, initCropper, crop, rotate, scale) {
+              return CropperDialog(
+                  cropper: cropper,
+                  initCropper: initCropper,
+                  crop: crop,
+                  rotate: rotate,
+                  scale: scale);
+            },
+          ),
+        ],
+      );
+
+      if (croppedFile == null) return;
+
+      final Uint8List imageBytes = await croppedFile.readAsBytes();
+
+      // ✅ Maximum 2 MB
+      const int maxSize = 2 * 1024 * 1024;
+
+      if (imageBytes.lengthInBytes > maxSize) {
+        if (mounted) {
+          AppConfig().showSnackbar(
+              context, "Image size should be less than 2 MB.",
+              isError: true);
+        }
+
+        setstate(() {
+          croppedImage = null;
+          imagePath = null;
+        });
+
+        return;
+      }
+
+      setstate(() {
+        croppedImage = imageBytes;
+        imagePath = croppedFile.path;
+      });
+
+      debugPrint(
+        "Image Size: ${(imageBytes.lengthInBytes / 1024 / 1024).toStringAsFixed(2)} MB",
+      );
+    } catch (e, s) {
+      debugPrint("Crop Error: $e");
+      debugPrint("$s");
+    }
+  }
+
+  Future<Uint8List> getUint8ListFromUrl(String url) async {
+    try {
+      final response = await http.get(Uri.parse(url));
+
+      if (response.statusCode == 200) {
+        // Return the bytes from the response body
+        return response.bodyBytes;
+      } else {
+        throw Exception('Failed to load image');
+      }
+    } catch (e) {
+      throw Exception('Error fetching image: $e');
+    }
   }
 
   Map<String, dynamic> buildFinalFeedbackPayload() {
@@ -2547,7 +2676,8 @@ class _ProgramFeedbackFormState extends State<ProgramFeedbackForm> {
       'support_in_whatsapp_group': rating2.toString(),
       'home_remedies_during_program': rating3.toString(),
       'improvement_and_suggestions': improvedHealthController.text.toString(),
-      'program_improve_health_anotherway': suggestionsController.text.toString(),
+      'program_improve_health_anotherway':
+          suggestionsController.text.toString(),
       'brief_testimonial': testimonialController.text.toString(),
       'refer_program': referenceController.text.toString(),
       'membership': supportPlans.toString(),
@@ -2555,39 +2685,35 @@ class _ProgramFeedbackFormState extends State<ProgramFeedbackForm> {
     };
   }
 
-  final FeedbackRepo repository = FeedbackRepo(
-    apiClient: ApiClient(
-      httpClient: http.Client(),
-    ),
-  );
+  Future<void> proceed() async {
+    final provider = Provider.of<MpgFormProvider>(context, listen: false);
 
-  submitProgramFeedbackForm(
-    Function setstate,
-  ) async {
-    setstate(() {
-      isLoading = true;
-    });
+    if (croppedImage == null) {
+      AppConfig()
+          .showSnackbar(context, "Please select tongue image", isError: true);
+      return;
+    }
 
     final payload = buildFinalFeedbackPayload();
-    final res = await repository.programFeedbackRepo(
-        formDetails: payload, faceToFeedback: medicalRecords);
 
-    print("medicalFeedbackForm:$res");
-    print("res.runtimeType: ${res.runtimeType}");
+    try {
+      final result = await provider.submitProgramApi(payload, croppedImage!);
 
-    if (res.runtimeType == RegisterResponse) {
-      RegisterResponse response = res;
-      Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(
-            builder: (context) => const PostGutTypeDiagnosis(),
-          ),
-          (route) => route.isFirst);
-    } else {
-      String result = (res as ErrorModel).message ?? '';
-      AppConfig().showSnackbar(context, result, isError: true, duration: 4);
+      if (!mounted) return;
+
+      if (result is RegisterResponse) {
+        Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(builder: (_) => const PostGutTypeDiagnosis()),
+            (route) => route.isFirst);
+      } else if (result is ErrorModel) {
+        AppConfig().showSnackbar(context, result.message ?? "Submission failed",
+            isError: true, duration: 4);
+      }
+    } catch (e) {
+      if (!mounted) return;
+
+      AppConfig().showSnackbar(context, "Unexpected error. Please try again.",
+          isError: true);
     }
-    setstate(() {
-      isLoading = false;
-    });
   }
 }

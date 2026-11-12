@@ -38,7 +38,7 @@ import '../evalution_form/evaluation_get_details.dart';
 import '../medical_program_feedback_screen/medical_feedback_answer.dart';
 import 'doctor_calender_time_screen.dart';
 import 'package:url_launcher/url_launcher.dart';
-
+//
 class DoctorSlotsDetailsScreen extends StatefulWidget {
   /// this will be called from consultation date time screen
   final AppointmentBookingModel? data;

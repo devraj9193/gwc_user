@@ -1094,15 +1094,21 @@ class _EvaluationFormPage1State extends State<EvaluationFormPage1> {
               controller: ageController,
               cursorColor: kPrimaryColor,
               validator: (value) {
-                if (value!.isEmpty) {
+                if (value == null || value.trim().isEmpty) {
                   return 'Please enter your Age';
-                } else if (int.parse(value) < 10) {
-                  return 'Age should be Greater than 10';
-                } else if (int.parse(value) >= 100) {
-                  return 'Age should be Lesser than 100';
-                } else {
-                  return null;
                 }
+
+                final age = int.tryParse(value.trim());
+
+                if (age == null) {
+                  return 'Please enter a valid age';
+                } else if (age < 10) {
+                  return 'Age should be Greater than 10';
+                } else if (age >= 100) {
+                  return 'Age should be Lesser than 100';
+                }
+
+                return null;
               },
               decoration: CommonDecoration.buildTextInputDecoration(
                   "Your answer", ageController),
@@ -1236,9 +1242,9 @@ class _EvaluationFormPage1State extends State<EvaluationFormPage1> {
                       onTap: () async {
                         final now = DateTime.now();
                         final lastDate =
-                        DateTime(now.year - 10, now.month, now.day);
+                            DateTime(now.year - 10, now.month, now.day);
                         final firstDate =
-                        DateTime(lastDate.year - 100, now.month, now.day);
+                            DateTime(lastDate.year - 100, now.month, now.day);
 
                         final picked = await showDatePicker(
                           context: context,
@@ -4057,11 +4063,10 @@ class _EvaluationFormPage1State extends State<EvaluationFormPage1> {
         urinColorController.text.isEmpty);
     print(formKey1.currentState!.validate());
 
-    if (formKey1.currentState!.validate() &&
-        formKey2.currentState!.validate()
+    if (formKey1.currentState!.validate() && formKey2.currentState!.validate()
         // &&
         // formKey3.currentState!.validate()
-    ) {
+        ) {
       print("if");
       if (maritalStatus == "") {
         Scrollable.ensureVisible(maritalKey.currentContext!,
@@ -4413,68 +4418,136 @@ class _EvaluationFormPage1State extends State<EvaluationFormPage1> {
 
   bool isSubmitPressed = false;
 
-  void callApi(Map form, List<PlatformFile>? medicalReports) async {
+  Future<void> callApi(Map form, List<PlatformFile>? medicalReports) async {
+    if (isSubmitPressed) return;
+
     setState(() {
       isSubmitPressed = true;
     });
 
-    final endTime = DateTime.now();
-    final durationSeconds = endTime.difference(_startTime).inSeconds;
+    try {
+      final durationSeconds = DateTime.now().difference(_startTime).inSeconds;
 
-    print("⏱ Eval 1 Viewed Duration: $durationSeconds seconds");
+      // Tracking is secondary; do not block evaluation submission.
+      Provider.of<DashboardProvider>(context, listen: false).submitGrr(
+          context, 'eval-1', durationSeconds.toString(),
+          isEval: true);
 
-    // call provider API
-    await Provider.of<DashboardProvider>(context, listen: false)
-        .submitGrr(context, "eval-1", durationSeconds.toString(), isEval: true);
+      debugPrint('EVALUATION SUBMISSION STARTED');
 
-    final res = await EvaluationFormService(repository: evalRepository)
-        .submitEvaluationFormService(form, medicalReports);
-    print("eval form response" + res.runtimeType.toString());
-    if (res.runtimeType == ReportUploadModel) {
-      ReportUploadModel result = res;
-      setState(() {
-        isSubmitPressed = false;
-      });
+      final res = await EvaluationFormService(
+        repository: evalRepository,
+      ).submitEvaluationFormService(form, medicalReports);
 
-      print("Model 2 : ${childGetEvaluationDataModel?.height}");
-      // _pref!.setString(AppConfig.EVAL_STATUS, "evaluation_done");
-      // AppConfig().showSnackbar(context, result.message ?? '');
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          // builder: (ctx) => EvaluationUploadReport(
-          //     evaluationModelFormat1: eval1,
-          // )
-          builder: (ctx) => widget.isWeb
-              ? const WebEvalScreen()
-              : EvaluationFormPage2(
-                  childGetEvaluationDataModel: childGetEvaluationDataModel,
-                ),
-          // const PersonalDetailsScreen2(
-          //   // evaluationModelFormat1: eval1,
-          //   // medicalReportList:
-          //   //     medicalRecords.map((e) => e.path).toList()
-          // ),
-        ),
-      );
-      // Navigator.of(context).pushAndRemoveUntil(
-      //   MaterialPageRoute(
-      //       builder: (context) =>
-      //       const DashboardScreen()
-      //   ), (route) {
-      //     print("route.currentResult:${route.currentResult}");
-      //     print(route.isFirst);
-      //   return route.isFirst;
-      // }
-      // );
-    } else {
-      ErrorModel result = res;
-      AppConfig().showSnackbar(context, result.message ?? '', isError: true);
-      setState(() {
-        isSubmitPressed = false;
-      });
+      if (!mounted) return;
+
+      debugPrint('EVALUATION RESPONSE TYPE: ${res.runtimeType}');
+
+      if (res is ReportUploadModel) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (ctx) => widget.isWeb
+                ? const WebEvalScreen()
+                : EvaluationFormPage2(
+                    childGetEvaluationDataModel: childGetEvaluationDataModel),
+          ),
+        );
+      } else if (res is ErrorModel) {
+        AppConfig().showSnackbar(
+          context,
+          res.message ?? 'Unable to submit the evaluation. Please try again.',
+          isError: true,
+        );
+      } else {
+        AppConfig().showSnackbar(
+          context,
+          'Unexpected response while submitting the evaluation.',
+          isError: true,
+        );
+      }
+    } catch (e, stackTrace) {
+      debugPrint('EVALUATION SUBMISSION ERROR: $e');
+      debugPrint('EVALUATION SUBMISSION STACKTRACE: $stackTrace');
+
+      if (mounted) {
+        AppConfig().showSnackbar(
+          context,
+          'Submission failed. Please check your connection and try again.',
+          isError: true,
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() {
+          isSubmitPressed = false;
+        });
+      }
     }
   }
+
+  // void callApi(Map form, List<PlatformFile>? medicalReports) async {
+  //   setState(() {
+  //     isSubmitPressed = true;
+  //   });
+  //
+  //   final endTime = DateTime.now();
+  //   final durationSeconds = endTime.difference(_startTime).inSeconds;
+  //
+  //   print("⏱ Eval 1 Viewed Duration: $durationSeconds seconds");
+  //
+  //   // call provider API
+  //   await Provider.of<DashboardProvider>(context, listen: false)
+  //       .submitGrr(context, "eval-1", durationSeconds.toString(), isEval: true);
+  //
+  //   final res = await EvaluationFormService(repository: evalRepository)
+  //       .submitEvaluationFormService(form, medicalReports);
+  //   print("eval form response" + res.runtimeType.toString());
+  //   if (res.runtimeType == ReportUploadModel) {
+  //     ReportUploadModel result = res;
+  //     setState(() {
+  //       isSubmitPressed = false;
+  //     });
+  //
+  //     print("Model 2 : ${childGetEvaluationDataModel?.height}");
+  //     // _pref!.setString(AppConfig.EVAL_STATUS, "evaluation_done");
+  //     // AppConfig().showSnackbar(context, result.message ?? '');
+  //     Navigator.push(
+  //       context,
+  //       MaterialPageRoute(
+  //         // builder: (ctx) => EvaluationUploadReport(
+  //         //     evaluationModelFormat1: eval1,
+  //         // )
+  //         builder: (ctx) => widget.isWeb
+  //             ? const WebEvalScreen()
+  //             : EvaluationFormPage2(
+  //                 childGetEvaluationDataModel: childGetEvaluationDataModel,
+  //               ),
+  //         // const PersonalDetailsScreen2(
+  //         //   // evaluationModelFormat1: eval1,
+  //         //   // medicalReportList:
+  //         //   //     medicalRecords.map((e) => e.path).toList()
+  //         // ),
+  //       ),
+  //     );
+  //     // Navigator.of(context).pushAndRemoveUntil(
+  //     //   MaterialPageRoute(
+  //     //       builder: (context) =>
+  //     //       const DashboardScreen()
+  //     //   ), (route) {
+  //     //     print("route.currentResult:${route.currentResult}");
+  //     //     print(route.isFirst);
+  //     //   return route.isFirst;
+  //     // }
+  //     // );
+  //   } else {
+  //     ErrorModel result = res;
+  //     AppConfig().showSnackbar(context, result.message ?? '', isError: true);
+  //     setState(() {
+  //       isSubmitPressed = false;
+  //     });
+  //   }
+  // }
 
   final EvaluationFormRepository evalRepository = EvaluationFormRepository(
     apiClient: ApiClient(

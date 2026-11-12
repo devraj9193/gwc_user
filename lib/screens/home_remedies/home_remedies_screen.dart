@@ -198,6 +198,18 @@ class _HomeRemediesScreenState extends State<HomeRemediesScreen> {
                                         imageUrl:  problemList[index].thumbnail,
                                         height: 23.h,
                                         width: 15.w,
+                                        onTap: (){
+                                          Get.to(
+                                                () => NewKnowMoreScreen(
+                                              knowMore: problemList[index].knowMore,
+                                              healAtHome: problemList[index].healAtHome,
+                                              healAnywhere: problemList[index].healAnywhere,
+                                              whenToReachUs:
+                                              problemList[index].whenToReachUs,
+                                              title: problemList[index].name.toString(),
+                                            ),
+                                          );
+                                        },
                                       ),
                                       // ImageNetwork(
                                       //   image: problemList[index].thumbnail,
@@ -346,6 +358,18 @@ class _HomeRemediesScreenState extends State<HomeRemediesScreen> {
                                         imageUrl:  problemList[index].thumbnail,
                                         height: 23.h,
                                         width: 15.w,
+                                        onTap: () {
+                                          Get.to(
+                                                () => NewKnowMoreScreen(
+                                              knowMore: problemList[index].knowMore,
+                                              healAtHome: problemList[index].healAtHome,
+                                              healAnywhere: problemList[index].healAnywhere,
+                                              whenToReachUs:
+                                              problemList[index].whenToReachUs,
+                                              title: problemList[index].name.toString(),
+                                            ),
+                                          );
+                                        },
                                       ),
                                       // ImageNetwork(
                                       //   image: problemList[index].thumbnail,

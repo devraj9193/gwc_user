@@ -1,24 +1,18 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
-import 'package:gwc_customer_web/screens/new_profile_screens/profile_details_screen.dart';
-import 'package:gwc_customer_web/screens/new_profile_screens/reports_screens/my_reports_screen.dart';
-import 'package:gwc_customer_web/screens/new_profile_screens/yoga_screens/my_yoga_screen.dart';
+import 'package:gwc_customer_web/utils/navigation_helper.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:badges/badges.dart' as badges;
+
 import '../../new_screens/eval_screens/eval_screen.dart';
 import '../../new_screens/mpg_forms/mpg_form.dart';
 import '../../utils/app_config.dart';
-import '../../utils/responsive_helper.dart';
 import '../../widgets/constants.dart';
 import '../../widgets/widgets.dart';
-import '../appointment_screens/consultation_screens/upload_files.dart';
 import '../evalution_form/evaluation_form_screen.dart';
-import '../evalution_form/evaluation_get_details.dart';
-import '../../sample.dart';
 import '../evalution_form/get_eval/get_eval_Screen.dart';
 import '../help_screens/help_screen.dart';
-import '../medical_program_feedback_screen/card_selection.dart';
 import '../medical_program_feedback_screen/program_feedback_form.dart';
 import '../notification_screen.dart';
 import '../profile_screens/call_support_method.dart';
@@ -27,10 +21,11 @@ import '../profile_screens/terms_conditions_screen.dart';
 import '../uvdesk/ticket_chat_screens/ticket_chat_screen.dart';
 import 'package:url_launcher/url_launcher.dart';
 import 'feedback_screen/feedback_screen.dart';
-import 'get_evaluation_screen/get_evaluation_screen.dart';
-import 'gut_reset_reflection_screens/gut_reset_reflection_screen.dart';
 import 'my_order_screens/my_order_screen.dart';
 import 'my_profile.dart';
+import 'program_history_screens/program_history.dart';
+import 'reports_screens/my_reports_screen.dart';
+import 'yoga_screens/my_yoga_screen.dart';
 
 class NewProfileScreen extends StatefulWidget {
   final bool? showBadge;
@@ -49,8 +44,6 @@ class _NewProfileScreenState extends State<NewProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final responsive = ResponsiveHelper(context);
-
     return Scaffold(
       backgroundColor: gsecondaryColor,
       body: SafeArea(
@@ -253,6 +246,15 @@ class _NewProfileScreenState extends State<NewProfileScreen> {
                                     showIcon: true,
                                   ),
                                   profileTile(
+                                    "assets/images/Group 2748.png",
+                                    "Program History",
+                                    () {
+                                      NavigationHelper.push(
+                                          context, const ProgramHistory());
+                                    },
+                                    showIcon: true,
+                                  ),
+                                  profileTile(
                                       "assets/images/Group 2747.png", "FAQ",
                                       () {
                                     Navigator.of(context).push(
@@ -293,7 +295,7 @@ class _NewProfileScreenState extends State<NewProfileScreen> {
                                           MaterialPageRoute(
                                             builder: (context) =>
                                                 // const ScratchCardScreen(),
-                                                const EvalScreen(),
+                                                const EvaluationFormScreen(),
                                           ),
                                         );
                                       })),

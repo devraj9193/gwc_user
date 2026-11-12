@@ -77,6 +77,7 @@ class HoverRemedyCardState extends State<HoverRemedyCard> {
                       imageUrl: widget.details.thumbnail,
                       fileName: widget.details.name,
                       fit: BoxFit.contain,
+                      onTap: widget.onTap,
                     ),
                   ),
                 ),

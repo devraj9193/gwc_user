@@ -6,37 +6,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
-Widget webImage(
-    String url, {
-      double? width,
-      double? height,
-      BoxFit fit = BoxFit.cover,
-      double borderRadius = 0,
-      bool isHovered = false,
-    }) {
-  if (!kIsWeb) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(borderRadius),
-      child: Image.network(
-        url,
-        width: width,
-        height: height,
-        fit: fit,
-      ),
-    );
-  }
-
-  return _WebImage(
-    url: url,
-    width: width,
-    height: height,
-    fit: fit,
-    borderRadius: borderRadius,
-    isHovered: isHovered,
-  );
-}
-
-class _WebImage extends StatefulWidget {
+class WebImage extends StatefulWidget {
   final String url;
   final double? width;
   final double? height;
@@ -44,20 +14,20 @@ class _WebImage extends StatefulWidget {
   final double borderRadius;
   final bool isHovered;
 
-  const _WebImage({
+  const WebImage({Key? key,
     required this.url,
     this.width,
     this.height,
     required this.fit,
     required this.borderRadius,
     required this.isHovered,
-  });
+  }) : super(key: key);
 
   @override
-  State<_WebImage> createState() => _WebImageState();
+  State<WebImage> createState() => WebImageState();
 }
 
-class _WebImageState extends State<_WebImage> {
+class WebImageState extends State<WebImage> {
   late final String viewType;
   late html.ImageElement image;
   String? _resolvedPlaceholderUrl;
@@ -172,7 +142,7 @@ class _WebImageState extends State<_WebImage> {
   }
 
   @override
-  void didUpdateWidget(covariant _WebImage oldWidget) {
+  void didUpdateWidget(covariant WebImage oldWidget) {
     super.didUpdateWidget(oldWidget);
 
     if (oldWidget.url != widget.url) {
