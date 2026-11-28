@@ -39,6 +39,7 @@ import 'package:chewie/chewie.dart';
 import '../../model/combined_meal_model/detox_nourish_model/child_detox_model.dart';
 import '../../model/combined_meal_model/detox_nourish_model/detox_healing_common_model/child_meal_plan_details_model1.dart';
 import '../../model/combined_meal_model/detox_nourish_model/detox_healing_common_model/detox_healing_model.dart';
+import '../../model/combined_meal_model/meal_item_flavor_recipe_model.dart';
 import '../../model/combined_meal_model/meal_plan_tracker_modl/send_meal_plan_tracker_model.dart';
 import '../../model/combined_meal_model/new_detox_model.dart';
 import '../../model/error_model.dart';
@@ -84,6 +85,8 @@ class DetoxPlanScreen extends StatefulWidget {
   final NewDetoxModel? detoxModel;
   final String mealNote;
 
+  final List<FlavorRecipe> flavorRecipes;
+
   const DetoxPlanScreen({
     Key? key,
     this.transStage,
@@ -95,6 +98,7 @@ class DetoxPlanScreen extends StatefulWidget {
     this.onChanged,
     this.detoxModel,
     required this.mealNote,
+    this.flavorRecipes = const [],
   }) : super(key: key);
 
   @override
@@ -244,6 +248,30 @@ class _DetoxPlanScreenState extends State<DetoxPlanScreen> {
     if (mounted) {
       super.setState(fn);
     }
+  }
+
+  List<ChildMealPlanDetailsModel1> getMatchedDetoxMeals(
+      List<ChildMealPlanDetailsModel1> meals) {
+    final matchedIds =
+        widget.flavorRecipes.map((e) => e.flavourId).whereType<int>().toSet();
+
+    debugPrint('API FLAVOUR IDS: $matchedIds');
+
+    final matchedMeals = meals.where((meal) {
+      final isMatched = meal.mealId != null && matchedIds.contains(meal.mealId);
+
+      debugPrint(
+        'MEAL: ${meal.name} | itemId: ${meal.itemId} | mealId: ${meal.mealId} | Matched: $isMatched',
+      );
+
+      return isMatched;
+    }).toList();
+
+    debugPrint(
+      'FINAL MATCHED MEALS: ${matchedMeals.map((e) => e.name).toList()}',
+    );
+
+    return matchedMeals;
   }
 
   /// this will be showing when user not submitted previous day data and tracker
@@ -1409,10 +1437,29 @@ class _DetoxPlanScreenState extends State<DetoxPlanScreen> {
   // }
 
   /// meals view
+
   groupList() {
     List<Column> _data = [];
 
+    String? getDetoxMealDisplayName(ChildMealPlanDetailsModel1 meal) {
+      final matchedRecipe = widget.flavorRecipes.firstWhere(
+            (recipe) =>
+        recipe.flavourId?.toString() == meal.mealId?.toString(),
+        orElse: () => FlavorRecipe(),
+      );
+
+      final itemName = matchedRecipe.itemName?.trim();
+
+      return (itemName != null && itemName.isNotEmpty)
+          ? itemName
+          : null;
+    }
+
     mealPlanData1.forEach((dayTime, value) {
+      final matchedMeals = getMatchedDetoxMeals(value);
+
+      final mealsToDisplay = matchedMeals.isNotEmpty ? matchedMeals : value;
+
       print("dayTime ===> $dayTime");
       for (var element in value) {
         print("values ==> ${element.toJson()}");
@@ -1436,8 +1483,10 @@ class _DetoxPlanScreenState extends State<DetoxPlanScreen> {
                 ),
               ),
             ),
-            ...value.map((e) {
+            ...mealsToDisplay.map((e) {
               final a = e.recipeVideoUrl;
+
+              final detoxApiItemName = getDetoxMealDisplayName(e);
 
               final file = a?.split(".").last;
 
@@ -1642,12 +1691,18 @@ class _DetoxPlanScreenState extends State<DetoxPlanScreen> {
                                 ),
                               ),
                               Text(
-                                (e.flavours != null && e.flavours!.isNotEmpty)
-                                    ? (e.flavours!.first.finalMealName ?? '')
-                                    : ((e.mealTypeName == "null" ||
-                                            e.mealTypeName!.isEmpty)
-                                        ? (e.name ?? '')
-                                        : (e.mealTypeName ?? '')),
+                                (detoxApiItemName != null &&
+                                        detoxApiItemName.isNotEmpty)
+                                    ? detoxApiItemName
+                                    : (e.flavours != null &&
+                                            e.flavours!.isNotEmpty)
+                                        ? (e.flavours!.first.finalMealName ??
+                                            '')
+                                        : ((e.mealTypeName == "null" ||
+                                                e.mealTypeName == null ||
+                                                e.mealTypeName!.isEmpty)
+                                            ? (e.name ?? '')
+                                            : (e.mealTypeName ?? '')),
                                 style: TextStyle(
                                   fontSize:
                                       MealPlanConstants().mealNameFontSize,
@@ -1655,7 +1710,7 @@ class _DetoxPlanScreenState extends State<DetoxPlanScreen> {
                                   color: gHintTextColor,
                                 ),
                               ),
-                              SizedBox(height: 1.5.h),
+                              SizedBox(height: 1.h),
                               // e.type == "item"
                               //     ? (e.benefits != null || e.benefits != "")
                               //         ? RichText(
@@ -1701,7 +1756,6 @@ class _DetoxPlanScreenState extends State<DetoxPlanScreen> {
                               //           )
                               //         : const SizedBox()
                               //     : const SizedBox(),
-                              SizedBox(height: 0.5.h),
                             ],
                           ),
                         ),
@@ -1817,6 +1871,420 @@ class _DetoxPlanScreenState extends State<DetoxPlanScreen> {
     });
     return _data;
   }
+
+  // groupList() {
+  //   List<Column> _data = [];
+  //
+  //   mealPlanData1.forEach((dayTime, value) {
+  //     final matchedMeals = getMatchedDetoxMeals(value);
+  //
+  //     // Don't show empty time slots
+  //     if (matchedMeals.isEmpty) return;
+  //
+  //     print("dayTime ===> $dayTime");
+  //     for (var element in value) {
+  //       print("values ==> ${element.toJson()}");
+  //     }
+  //
+  //     _data.add(
+  //       Column(
+  //         crossAxisAlignment: CrossAxisAlignment.start,
+  //         children: [
+  //           Padding(
+  //             padding: const EdgeInsets.symmetric(
+  //               vertical: 8,
+  //             ),
+  //             child: Text(
+  //               dayTime,
+  //               style: TextStyle(
+  //                 height: 1.5,
+  //                 color: MealPlanConstants().mealNameTextColor,
+  //                 fontSize: 15.dp,
+  //                 fontFamily: MealPlanConstants().mealNameFont,
+  //               ),
+  //             ),
+  //           ),
+  //           ...value.map((e) {
+  //             final a = e.recipeVideoUrl;
+  //
+  //             final file = a?.split(".").last;
+  //
+  //             String format = file.toString();
+  //
+  //             print("video : $format");
+  //
+  //             print("Item Thumbnail : ${e.itemImage}");
+  //
+  //             print("indexssss : ${value.indexOf(e)}");
+  //
+  //             String ben = (e.benefits != null || e.benefits != "")
+  //                 ? e.benefits!.replaceAll(RegExp(r'[^\w\s]+'), '')
+  //                 : '';
+  //
+  //             print("benefits : ${e.name} ${ben.length}");
+  //
+  //             return Column(
+  //               children: [
+  //                 Container(
+  //                   height: 140,
+  //                   padding:
+  //                       const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+  //                   child: Row(
+  //                     crossAxisAlignment: CrossAxisAlignment.start,
+  //                     children: [
+  //                       // (value.indexOf(e) == 0) &&
+  //                       mealPlanData1.values.toList().indexWhere(
+  //                                   (element) => element == value) ==
+  //                               1
+  //                           ? SimpleTooltip(
+  //                               borderColor: gWhiteColor,
+  //                               maxWidth: 50.w,
+  //                               ballonPadding: EdgeInsets.symmetric(
+  //                                   horizontal: 1.w, vertical: 0.5.h),
+  //                               arrowTipDistance: -10,
+  //                               arrowLength: 10,
+  //                               arrowBaseWidth: 10,
+  //                               // targetCenter: const Offset(3,4),
+  //                               tooltipTap: () {
+  //                                 setState(() {
+  //                                   showToolTip = false;
+  //                                 });
+  //                               },
+  //                               animationDuration: const Duration(seconds: 3),
+  //                               show: showToolTip,
+  //                               tooltipDirection: TooltipDirection.up,
+  //                               child: ThumbnailWidget(
+  //                                 mealName: e.mealTypeName,
+  //                                 thumbnail: (e.flavours != null &&
+  //                                         e.flavours!.isNotEmpty)
+  //                                     ? e.flavours!.first.thumbnail ??
+  //                                         e.itemImage
+  //                                     : e.itemImage,
+  //                                 type: e.type,
+  //                                 func: e.type == 'item'
+  //                                     ? (e.howToPrepare == null)
+  //                                         ? () {
+  //                                             AppConfig().showSnackbar(
+  //                                                 context, "No Recipe Found",
+  //                                                 isError: true,
+  //                                                 bottomPadding: 10);
+  //                                           }
+  //                                         : () {
+  //                                             setState(() {
+  //                                               showToolTip = false;
+  //                                             });
+  //                                             format == "mp4" || format == "mp3"
+  //                                                 ? Get.to(
+  //                                                     () =>
+  //                                                         MealPlanPortraitVideo(
+  //                                                       videoUrl:
+  //                                                           e.recipeVideoUrl ??
+  //                                                               '',
+  //                                                       heading: e.mealTypeName ==
+  //                                                                   "null" ||
+  //                                                               e.mealTypeName ==
+  //                                                                   ""
+  //                                                           ? e.name ?? ''
+  //                                                           : e.mealTypeName ??
+  //                                                               '',
+  //                                                       videoType: e.mealTypeName ==
+  //                                                                   "null" ||
+  //                                                               e.mealTypeName ==
+  //                                                                   ""
+  //                                                           ? e.name ?? ''
+  //                                                           : e.mealTypeName ??
+  //                                                               '',
+  //                                                     ),
+  //                                                   )
+  //                                                 : Navigator.push(
+  //                                                     context,
+  //                                                     MaterialPageRoute(
+  //                                                       builder: (context) =>
+  //                                                           MealPlanRecipeDetails(
+  //                                                         mealPlanRecipe: e,
+  //                                                         isFromProgram: true,
+  //                                                       ),
+  //                                                     ),
+  //                                                   );
+  //                                           }
+  //                                     : () => showVideo(e),
+  //                               ),
+  //                               content: Text(
+  //                                 "Tap here for Recipe",
+  //                                 style: TextStyle(
+  //                                     fontSize:
+  //                                         PPConstants().topViewSubFontSize,
+  //                                     fontFamily:
+  //                                         MealPlanConstants().mealNameFont,
+  //                                     color: gHintTextColor),
+  //                               ),
+  //                             )
+  //                           : ThumbnailWidget(
+  //                               mealName: e.mealTypeName,
+  //                               thumbnail: (e.flavours != null &&
+  //                                       e.flavours!.isNotEmpty)
+  //                                   ? e.flavours!.first.thumbnail ?? e.itemImage
+  //                                   : e.itemImage,
+  //                               type: e.type,
+  //                               func: e.type == 'item'
+  //                                   ? (e.howToPrepare == null)
+  //                                       ? () {
+  //                                           AppConfig().showSnackbar(
+  //                                               context, "No Recipe Found",
+  //                                               isError: true,
+  //                                               bottomPadding: 10);
+  //                                         }
+  //                                       : () {
+  //                                           setState(() {
+  //                                             showToolTip = false;
+  //                                           });
+  //                                           format == "mp4" || format == "mp3"
+  //                                               ? Get.to(
+  //                                                   () => MealPlanPortraitVideo(
+  //                                                     videoUrl:
+  //                                                         e.recipeVideoUrl ??
+  //                                                             '',
+  //                                                     heading: e.mealTypeName ==
+  //                                                                 "null" ||
+  //                                                             e.mealTypeName ==
+  //                                                                 ""
+  //                                                         ? e.name ?? ''
+  //                                                         : e.mealTypeName ??
+  //                                                             '',
+  //                                                     videoType: e.mealTypeName ==
+  //                                                                 "null" ||
+  //                                                             e.mealTypeName ==
+  //                                                                 ""
+  //                                                         ? e.name ?? ''
+  //                                                         : e.mealTypeName ??
+  //                                                             '',
+  //                                                   ),
+  //                                                 )
+  //                                               : Navigator.push(
+  //                                                   context,
+  //                                                   MaterialPageRoute(
+  //                                                     builder: (context) =>
+  //                                                         MealPlanRecipeDetails(
+  //                                                       mealPlanRecipe: e,
+  //                                                       isFromProgram: true,
+  //                                                     ),
+  //                                                   ),
+  //                                                 );
+  //                                         }
+  //                                   : (e.url!.split('.').last == "pdf")
+  //                                       ? () async {
+  //                                           print("pdf url : ${e.url}");
+  //                                           Navigator.push(
+  //                                             context,
+  //                                             MaterialPageRoute(
+  //                                               builder: (_) =>
+  //                                                   ReportsPdfViewScreen(
+  //                                                 pdfUrl: e.url ?? '',
+  //                                                 title: e.name ?? '',
+  //                                                 videoType: "${e.name}_pdf",
+  //                                               ),
+  //                                             ),
+  //                                           );
+  //                                         }
+  //                                       : () => showVideo(e),
+  //                             ),
+  //                       SizedBox(width: 1.5.w),
+  //                       Expanded(
+  //                         child: Column(
+  //                           // mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+  //                           crossAxisAlignment: CrossAxisAlignment.start,
+  //                           children: [
+  //                             Visibility(
+  //                               visible: e.subTitle != null ||
+  //                                   e.subTitle!.isNotEmpty,
+  //                               child: Text(
+  //                                 e.subTitle ?? "* Must Have",
+  //                                 style: TextStyle(
+  //                                   fontSize:
+  //                                       MealPlanConstants().mustHaveFontSize,
+  //                                   fontFamily:
+  //                                       MealPlanConstants().mustHaveFont,
+  //                                   color:
+  //                                       MealPlanConstants().mustHaveTextColor,
+  //                                 ),
+  //                               ),
+  //                             ),
+  //                             Text(
+  //                               (e.flavours != null && e.flavours!.isNotEmpty)
+  //                                   ? (e.flavours!.first.finalMealName ?? '')
+  //                                   : ((e.mealTypeName == "null" ||
+  //                                           e.mealTypeName!.isEmpty)
+  //                                       ? (e.name ?? '')
+  //                                       : (e.mealTypeName ?? '')),
+  //                               style: TextStyle(
+  //                                 fontSize:
+  //                                     MealPlanConstants().mealNameFontSize,
+  //                                 fontFamily: MealPlanConstants().mealNameFont,
+  //                                 color: gHintTextColor,
+  //                               ),
+  //                             ),
+  //                             SizedBox(height: 1.5.h),
+  //                             // e.type == "item"
+  //                             //     ? (e.benefits != null || e.benefits != "")
+  //                             //         ? RichText(
+  //                             //             textAlign: TextAlign.start,
+  //                             //             text: TextSpan(
+  //                             //               children: [
+  //                             //                 TextSpan(
+  //                             //                   text: ben.substring(
+  //                             //                           0,
+  //                             //                           int.parse(
+  //                             //                               "${(ben.length * 0.208).toInt()}")) +
+  //                             //                       "...",
+  //                             //                   style: TextStyle(
+  //                             //                       height: 1.6,
+  //                             //                       fontFamily: kFontBook,
+  //                             //                       color: eUser()
+  //                             //                           .mainHeadingColor,
+  //                             //                       fontSize:
+  //                             //                           bottomSheetSubHeadingSFontSize),
+  //                             //                 ),
+  //                             //                 WidgetSpan(
+  //                             //                   child: InkWell(
+  //                             //                     mouseCursor:
+  //                             //                         SystemMouseCursors.click,
+  //                             //                     onTap: () {
+  //                             //                       showMoreBenefitsTextSheet(
+  //                             //                           e.benefits ?? '');
+  //                             //                     },
+  //                             //                     child: Text(
+  //                             //                       "read more",
+  //                             //                       style: TextStyle(
+  //                             //                           height: 1.6,
+  //                             //                           fontFamily: kFontBook,
+  //                             //                           color: gsecondaryColor,
+  //                             //                           fontSize:
+  //                             //                               bottomSheetSubHeadingSFontSize),
+  //                             //                     ),
+  //                             //                   ),
+  //                             //                 )
+  //                             //               ],
+  //                             //             ),
+  //                             //             textScaler: const TextScaler.linear(0.85),
+  //                             //           )
+  //                             //         : const SizedBox()
+  //                             //     : const SizedBox(),
+  //                             SizedBox(height: 0.5.h),
+  //                           ],
+  //                         ),
+  //                       ),
+  //                       // Visibility(
+  //                       //   visible: !widget.viewDay1Details,
+  //                       //   child: GestureDetector(
+  //                       //     onTap: () {
+  //                       //       print(selectedDay);
+  //                       //       print(presentDay);
+  //                       //
+  //                       //       // if (
+  //                       //       // // !buttonVisibility() &&
+  //                       //       // //     ((presentDay ?? 0) >=
+  //                       //       // //         (selectedDay ?? 1)) &&
+  //                       //       //     !widget.viewDay1Details) {
+  //                       //       //   return;
+  //                       //       // } else {
+  //                       //       showFollowedSheet(e);
+  //                       //       // }ddddddd
+  //                       //     },
+  //                       //     child: (statusList.isNotEmpty &&
+  //                       //         statusList.containsKey(e.itemId) &&
+  //                       //         statusList[e.itemId] == list[0])
+  //                       //         ? Align(
+  //                       //       alignment: Alignment.topCenter,
+  //                       //       child: Container(
+  //                       //         padding: const EdgeInsets.symmetric(
+  //                       //             horizontal: 6, vertical: 4),
+  //                       //         decoration: BoxDecoration(
+  //                       //             borderRadius: BorderRadius.circular(
+  //                       //                 eUser().buttonBorderRadius),
+  //                       //             color: gPrimaryColor),
+  //                       //         child: Row(
+  //                       //           mainAxisSize: MainAxisSize.min,
+  //                       //           children: [
+  //                       //             Text(
+  //                       //               'Followed',
+  //                       //               style: TextStyle(
+  //                       //                   fontSize: 10.dp,
+  //                       //                   fontFamily: kFontMedium,
+  //                       //                   color: gWhiteColor),
+  //                       //             ),
+  //                       //             Image.asset(
+  //                       //               'assets/images/followed2.png',
+  //                       //               width: 20,
+  //                       //               height: 20,
+  //                       //             )
+  //                       //           ],
+  //                       //         ),
+  //                       //       ),
+  //                       //     )
+  //                       //         : (statusList.isNotEmpty &&
+  //                       //         statusList.containsKey(e.itemId) &&
+  //                       //         statusList[e.itemId] == list[1])
+  //                       //         ? Align(
+  //                       //       alignment: Alignment.topCenter,
+  //                       //       child: Container(
+  //                       //         padding: const EdgeInsets.symmetric(
+  //                       //             horizontal: 6, vertical: 4),
+  //                       //         decoration: BoxDecoration(
+  //                       //             borderRadius:
+  //                       //             BorderRadius.circular(eUser()
+  //                       //                 .buttonBorderRadius),
+  //                       //             color: gsecondaryColor),
+  //                       //         child: Row(
+  //                       //           mainAxisSize: MainAxisSize.min,
+  //                       //           children: [
+  //                       //             Text(
+  //                       //               'Missed It',
+  //                       //               style: TextStyle(
+  //                       //                   fontSize: 10.dp,
+  //                       //                   fontFamily: kFontMedium,
+  //                       //                   color: gWhiteColor),
+  //                       //             ),
+  //                       //             Image.asset(
+  //                       //               'assets/images/unfollowed.png',
+  //                       //               width: 20,
+  //                       //               height: 20,
+  //                       //             )
+  //                       //           ],
+  //                       //         ),
+  //                       //       ),
+  //                       //     )
+  //                       //         : Align(
+  //                       //       alignment: Alignment.bottomCenter,
+  //                       //       child: Container(
+  //                       //         padding: EdgeInsets.symmetric(
+  //                       //             horizontal: 10, vertical: 8),
+  //                       //         decoration: BoxDecoration(
+  //                       //             borderRadius:
+  //                       //             BorderRadius.circular(eUser()
+  //                       //                 .buttonBorderRadius),
+  //                       //             color: Colors.grey),
+  //                       //         child: Text(
+  //                       //           'Status',
+  //                       //           style: TextStyle(
+  //                       //               fontSize: 10.dp,
+  //                       //               fontFamily: kFontMedium,
+  //                       //               color: gWhiteColor),
+  //                       //         ),
+  //                       //       ),
+  //                       //     ),),),
+  //                     ],
+  //                   ),
+  //                 ),
+  //                 const Divider(),
+  //               ],
+  //             );
+  //           }).toList(),
+  //         ],
+  //       ),
+  //     );
+  //   });
+  //   return _data;
+  // }
 
   showMoreBenefitsTextSheet(String text, {bool isMealNote = false}) {
     return AppConfig().showSheet(

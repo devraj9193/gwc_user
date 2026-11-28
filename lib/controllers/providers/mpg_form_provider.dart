@@ -367,7 +367,7 @@ class MpgFormProvider extends ChangeNotifier {
   /// ==============================
   /// 🔹 SUBMIT PROGRAM FORM
   /// ==============================
-  Future<dynamic> submitProgramApi(Map model, Uint8List files) async {
+  Future<dynamic> submitProgramApi(Map model, Uint8List? files) async {
     _setLoading(MpgLoading.program, true);
 
     try {
@@ -382,9 +382,16 @@ class MpgFormProvider extends ChangeNotifier {
         'Accept': 'application/json'
       });
 
-      // Tongue image
-      request.files.add(http.MultipartFile.fromBytes('tongue_image', files,
-          filename: 'tongue_picture.jpg'));
+      // Tongue image - optional
+      if (files != null && files.isNotEmpty) {
+        request.files.add(
+          http.MultipartFile.fromBytes(
+            'tongue_image',
+            files,
+            filename: 'tongue_picture.jpg',
+          ),
+        );
+      }
 
       // Form fields
       request.fields.addAll(
@@ -395,7 +402,11 @@ class MpgFormProvider extends ChangeNotifier {
       debugPrint('========== PROGRAM FEEDBACK ==========');
       debugPrint('URL: $url');
       debugPrint('FIELDS: ${request.fields}');
-      debugPrint('FILE: ${request.files.first.filename}');
+      debugPrint(
+        'FILE: ${request.files.isNotEmpty
+            ? request.files.first.filename
+            : "No image uploaded"}',
+      );
 
       final response = await http.Response.fromStream(
           await request.send().timeout(const Duration(minutes: 2)));

@@ -8,6 +8,7 @@ import '../../utils/network_service.dart';
 import '../model/login_model/login_otp_model.dart';
 import '../model/login_model/resend_otp_model.dart';
 import '../model/new_user_model/about_program_model/about_program_model.dart';
+import '../new_screens/eval_screens/eval_screen.dart';
 import '../screens/dashboard_screen.dart';
 import '../screens/evalution_form/evaluation_form_screen.dart';
 import '../utils/api_urls.dart';
@@ -155,7 +156,9 @@ class AuthProvider with ChangeNotifier {
 
         final navTarget = (model.userEvaluationStatus == "no_evaluation" ||
                 model.userEvaluationStatus == "pending")
-            ? const EvaluationFormScreen()
+            ?
+        // const EvalScreen()
+        const EvaluationFormScreen()
             : const DashboardScreen(index: 0);
 
         Navigator.of(context).pushAndRemoveUntil(

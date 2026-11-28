@@ -1028,12 +1028,12 @@ class _NewDsPageState extends State<NewDsPage> {
           }
 
           updateNewStage(postProgramStage);
-          // Keep the current stage at Step 7 until orientation is booked.
-          if (_getDashboardDataModel.approved_shipping?.data ==
-                  "shipping_delivered" &&
-              _getDashboardDataModel.isOrientationBooked != "2") {
-            current = 7;
-          }
+          // // Keep the current stage at Step 7 until orientation is booked.
+          // if (_getDashboardDataModel.approved_shipping?.data ==
+          //         "shipping_delivered" &&
+          //     _getDashboardDataModel.isOrientationBooked != "2") {
+          //   current = 7;
+          // }
         });
 
         LocalStorageDashboardModel _localStorageDashboardModel =
@@ -3993,49 +3993,56 @@ class _NewDsPageState extends State<NewDsPage> {
             }
           }
         } else {
-          if (buttonId == 1) {
-            print(
-                "Button 1 : ${_postConsultationAppointment!.value!.mealProtocol}");
-            // WidgetsBinding.instance.addPostFrameCallback((_) {
-            //   pollQuePopUp();
-            // });
-            goToScreen(ProtocolGuideDetails(
-              pdfLink: _postConsultationAppointment!.value!.mealProtocol!,
-              heading: "GMG",
-              headCircleIcon: bsHeadPinIcon,
-              isSheetCloseNeeded: true,
-            ));
-          } else if (buttonId == 2) {
-            goToScreen(
-              GutResetReflection(
-                getPPCPluckCards: getPPCPluckCards,
-              ),
-            );
-            // if (postProgramStage == "protocol_guide" ||
-            //     postProgramStage == 'gmg_submitted') {
-            //   if (_postConsultationAppointment!.value != null) {
-            //     if (_postConsultationAppointment!.value!.gmgPdfUrl != null &&
-            //         _postConsultationAppointment!
-            //             .value!.gmgPdfUrl!.isNotEmpty) {
-            //       print(
-            //           "Button 2 : ${_postConsultationAppointment!.value!.gmgPdfUrl!}");
-            //
-            //       goToScreen(ProtocolGuideDetails(
-            //         pdfLink: _postConsultationAppointment!.value!.gmgPdfUrl!,
-            //         heading: "GMG",
-            //         headCircleIcon: bsHeadPinIcon,
-            //         isSheetCloseNeeded: true,
-            //       ));
-            //     } else {
-            //       AppConfig()
-            //           .showSnackbar(context, "GMG Url is Empty", isError: true);
-            //     }
-            //   }
-            // } else {
-            //   AppConfig().showSnackbar(context, "Can't access Locked Stage",
-            //       isError: true);
-            // }
-          }
+          goToScreen(
+            GutResetReflection(
+              getPPCPluckCards: getPPCPluckCards,
+              mealProtocolPdf: _postConsultationAppointment?.value?.mealProtocol ?? '',
+              grrJourneyPdf: dashboardDataModel?.grrJourneyPdf ?? '',
+            ),
+          );
+          // if (buttonId == 1) {
+          //   print(
+          //       "Button 1 : ${_postConsultationAppointment!.value!.mealProtocol}");
+          //   // WidgetsBinding.instance.addPostFrameCallback((_) {
+          //   //   pollQuePopUp();
+          //   // });
+          //   goToScreen(ProtocolGuideDetails(
+          //     pdfLink: _postConsultationAppointment!.value!.mealProtocol!,
+          //     heading: "GMG",
+          //     headCircleIcon: bsHeadPinIcon,
+          //     isSheetCloseNeeded: true,
+          //   ));
+          // } else if (buttonId == 2) {
+          //   goToScreen(
+          //     GutResetReflection(
+          //       getPPCPluckCards: getPPCPluckCards,
+          //     ),
+          //   );
+          //   // if (postProgramStage == "protocol_guide" ||
+          //   //     postProgramStage == 'gmg_submitted') {
+          //   //   if (_postConsultationAppointment!.value != null) {
+          //   //     if (_postConsultationAppointment!.value!.gmgPdfUrl != null &&
+          //   //         _postConsultationAppointment!
+          //   //             .value!.gmgPdfUrl!.isNotEmpty) {
+          //   //       print(
+          //   //           "Button 2 : ${_postConsultationAppointment!.value!.gmgPdfUrl!}");
+          //   //
+          //   //       goToScreen(ProtocolGuideDetails(
+          //   //         pdfLink: _postConsultationAppointment!.value!.gmgPdfUrl!,
+          //   //         heading: "GMG",
+          //   //         headCircleIcon: bsHeadPinIcon,
+          //   //         isSheetCloseNeeded: true,
+          //   //       ));
+          //   //     } else {
+          //   //       AppConfig()
+          //   //           .showSnackbar(context, "GMG Url is Empty", isError: true);
+          //   //     }
+          //   //   }
+          //   // } else {
+          //   //   AppConfig().showSnackbar(context, "Can't access Locked Stage",
+          //   //       isError: true);
+          //   // }
+          // }
         }
         break;
       case StageType.analysis:

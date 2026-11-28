@@ -2686,34 +2686,44 @@ class _ProgramFeedbackFormState extends State<ProgramFeedbackForm> {
   }
 
   Future<void> proceed() async {
-    final provider = Provider.of<MpgFormProvider>(context, listen: false);
-
-    if (croppedImage == null) {
-      AppConfig()
-          .showSnackbar(context, "Please select tongue image", isError: true);
-      return;
-    }
+    final provider = Provider.of<MpgFormProvider>(
+      context,
+      listen: false,
+    );
 
     final payload = buildFinalFeedbackPayload();
 
     try {
-      final result = await provider.submitProgramApi(payload, croppedImage!);
+      final result = await provider.submitProgramApi(payload, croppedImage);
 
       if (!mounted) return;
 
       if (result is RegisterResponse) {
         Navigator.of(context).pushAndRemoveUntil(
-            MaterialPageRoute(builder: (_) => const PostGutTypeDiagnosis()),
-            (route) => route.isFirst);
+          MaterialPageRoute(
+            builder: (_) => const PostGutTypeDiagnosis(),
+          ),
+          (route) => route.isFirst,
+        );
       } else if (result is ErrorModel) {
-        AppConfig().showSnackbar(context, result.message ?? "Submission failed",
-            isError: true, duration: 4);
+        AppConfig().showSnackbar(
+          context,
+          result.message ?? "Submission failed",
+          isError: true,
+          duration: 4,
+        );
       }
-    } catch (e) {
+    } catch (e, stackTrace) {
+      debugPrint("SUBMIT ERROR: $e");
+      debugPrint("$stackTrace");
+
       if (!mounted) return;
 
-      AppConfig().showSnackbar(context, "Unexpected error. Please try again.",
-          isError: true);
+      AppConfig().showSnackbar(
+        context,
+        "Unexpected error. Please try again.",
+        isError: true,
+      );
     }
   }
 }

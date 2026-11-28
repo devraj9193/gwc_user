@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:gwc_customer_web/widgets/button_widget.dart';
 
+import 'new_screens/consultation_screens/consultation.dart';
+import 'new_screens/meal_plan/meal_plan.dart';
 import 'new_screens/mpg_forms/mpg_form.dart';
 import 'screens/medical_program_feedback_screen/experience_product_feedback.dart';
 
@@ -23,17 +25,7 @@ class _PdfViewScreenState extends State<PdfViewScreen> {
             Navigator.of(context).push(
               MaterialPageRoute(
                 builder: (context) => widget.isScreen
-                    ? ProductExperienceScreen(
-                        questionNumber: 6,
-                        totalQuestions: 8,
-                        onContinue: (selectedProducts, feedback) {
-                          debugPrint('Selected products: $selectedProducts');
-                          debugPrint('Feedback and ratings: $feedback');
-                        },
-                        onSkip: () {
-                          Navigator.pop(context);
-                        },
-                      )
+                    ? MealPlan()
                     : const MpgForm(currentForm: 2),
               ),
             );

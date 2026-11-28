@@ -54,68 +54,75 @@ class CommonAppBarWidget extends StatelessWidget
       preferredSize: Size.fromHeight(appBarHeight.h),
       child: AppBar(
         elevation: elevation,
-        backgroundColor: gWhiteColor,
+        backgroundColor: gWhiteColor,scrolledUnderElevation: 0,
         automaticallyImplyLeading: false,
         centerTitle: false,
         titleSpacing: 0,
         toolbarHeight: appBarHeight.h,
         shadowColor: gGreyColor.withAlpha(AlphaHelper.fromOpacity(0.5)),
 
-        title: customTitle ?? Row(
-          children: [
-            if (showDrawer) SizedBox(width: 1.5.w),
-            if (showDrawer)
-              InkWell(
-                onTap: onDrawerTap,
-                child: Icon(Icons.menu, color: gBlackColor, size: 4.h),
-              ),
-            if (showBack)
-              InkWell(
-                onTap: onBackTap ?? () => Navigator.pop(context),
-                borderRadius: BorderRadius.circular(8),
-                child: Container(
-                  padding: EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: Colors.transparent,
-                    borderRadius: BorderRadius.circular(8),
+        title: customTitle ??
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                if (showDrawer) ...[
+                  SizedBox(width: 1.w),
+                  InkWell(
+                    onTap: onDrawerTap,
+                    child: Icon(Icons.menu, color: gBlackColor, size: 4.h),
                   ),
-                  child: Icon(
-                    Icons.arrow_back_ios_sharp,
-                    color: backIconColor ?? gBlackColor,
-                    size: 3.h,
+                ],
+                if (showBack)
+                  Padding(
+                    padding: const EdgeInsets.only(left: 6),
+                    child: Center(
+                      child: InkWell(
+                        onTap: onBackTap ?? () => Navigator.pop(context),
+                        borderRadius: BorderRadius.circular(4),
+                        child: Padding(
+                          padding: const EdgeInsets.all(6),
+                          child: Icon(
+                            Icons.arrow_back_ios_sharp,
+                            color: backIconColor ?? gBlackColor,
+                            size: 2.5.h,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
-                ),
-              ),
-            if (showTitleText && title != null)
-              Expanded(
-                child: Text(
-                  title!,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: gBlackColor,
-                    fontSize: titleFontSize ?? fontSize18,
-                    fontFamily: fontMedium,
+                if (showTitleText && title != null)
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(top: 2.5),
+                      child: Text(
+                        title!,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: gBlackColor,
+                          fontSize: titleFontSize ?? fontSize18,
+                          fontFamily: fontMedium,
+                        ),
+                      ),
+                    ),
+                  )
+                else if (showLogo)
+                  Padding(
+                    padding: EdgeInsets.only(left: 1.w),
+                    child: Image.asset(
+                      "assets/images/Gut welness logo.png",
+                      height: 6.h,
+                    ),
                   ),
-                ),
-              )
-            else if (showLogo)
-              Padding(
-                padding: EdgeInsets.only(left: 1.w),
-                child: Image.asset(
-                  "assets/images/Gut welness logo.png",
-                  height: 6.h,
-                ),
-              ),
-          ],
-        ),
+              ],
+            ),
 
         actions: [customAction ?? const SizedBox()],
 
         /// ✅ ADD THIS PART
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(1),
-          child:CommonDivider(verticalMargin: 0,opacity: 0.5),
+          child: CommonDivider(verticalMargin: 0, opacity: 0.5),
         ),
       ),
     );

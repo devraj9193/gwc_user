@@ -4,6 +4,7 @@ import 'package:get/get.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
 import 'package:gwc_customer_web/screens/combined_meal_plan/tracker_widgets/new_tracker_screen.dart';
 import 'package:gwc_customer_web/screens/combined_meal_plan/widgets/perp_thumbnail_widget.dart';
+import '../../model/combined_meal_model/meal_item_flavor_recipe_model.dart';
 import '../../model/combined_meal_model/meal_plan_tracker_modl/send_meal_plan_tracker_model.dart';
 import '../../model/combined_meal_model/meal_slot_model.dart';
 import '../../model/combined_meal_model/new_prep_model.dart';
@@ -24,6 +25,8 @@ class NewPrepScreen extends StatefulWidget {
   /// this will be used when we came from start program screen
   final bool viewDay1Details;
 
+  final List<FlavorRecipe> flavorRecipes;
+
   const NewPrepScreen({
     Key? key,
     required this.prepPlanDetails,
@@ -31,6 +34,7 @@ class NewPrepScreen extends StatefulWidget {
     this.viewDay1Details = false,
     this.totalDays,
     required this.mealNote,
+    this.flavorRecipes = const [],
   }) : super(key: key);
 
   @override
@@ -68,6 +72,29 @@ class _NewPrepScreenState extends State<NewPrepScreen>
     getPrepItemsAndStore(widget.prepPlanDetails, widget.mealNote);
     getInitialIndex(widget.mealNote);
     // selectedItemName = slotNamesForTabs.values.first.subItems!.keys.first;
+  }
+
+  List<MealSlot> getMatchedMeals(List<MealSlot> meals) {
+    final matchedIds =
+        widget.flavorRecipes.map((e) => e.flavourId).whereType<int>().toSet();
+
+    debugPrint('API FLAVOUR IDS: $matchedIds');
+
+    final matchedMeals = meals.where((meal) {
+      final isMatched = meal.itemId != null && matchedIds.contains(meal.itemId);
+
+      debugPrint(
+        'MEAL: ${meal.name} | itemId: ${meal.itemId} | mealId: ${meal.itemId} | Matched: $isMatched',
+      );
+
+      return isMatched;
+    }).toList();
+
+    debugPrint(
+      'FINAL MATCHED MEALS: ${matchedMeals.map((e) => e.name).toList()}',
+    );
+
+    return matchedMeals;
   }
 
   int selectedIndex = 0;
@@ -160,7 +187,8 @@ class _NewPrepScreenState extends State<NewPrepScreen>
             Padding(
               padding:
                   EdgeInsets.only(left: 3.w, top: 2.h, bottom: 1.h, right: 3.w),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   // Text(
                   //   'Preparatory Phase',
@@ -171,7 +199,8 @@ class _NewPrepScreenState extends State<NewPrepScreen>
                   // ),SizedBox(height: 1.h),
                   (widget.mealNote == "null" || widget.mealNote == "")
                       ? const SizedBox()
-                      : ImportantNoteButton(title: "Preparatory",note: widget.mealNote),
+                      : ImportantNoteButton(
+                          title: "Preparatory", note: widget.mealNote),
                 ],
               ),
             ),
@@ -297,7 +326,11 @@ class _NewPrepScreenState extends State<NewPrepScreen>
           subItems.add(key);
           print("$key -- $element");
           if (key == selectedItemName) {
-            meals.addAll(element);
+            final matchedMeals = getMatchedMeals(element);
+
+            meals.addAll(
+              matchedMeals.isNotEmpty ? matchedMeals : element,
+            );
           }
         });
       }
@@ -445,10 +478,42 @@ class _NewPrepScreenState extends State<NewPrepScreen>
     );
   }
 
+  String? getPrepMealDisplayName(MealSlot? meal) {
+    if (meal?.itemId == null) return null;
+
+    final matchedRecipe = widget.flavorRecipes.firstWhere(
+      (recipe) => recipe.flavourId?.toString() == meal!.itemId.toString(),
+      orElse: () => FlavorRecipe(),
+    );
+
+    final itemName = matchedRecipe.itemName?.trim();
+
+    return (itemName != null && itemName.isNotEmpty) ? itemName : null;
+  }
+
+  String? getPrepMealThumbnail(MealSlot? meal) {
+    if (meal?.itemId == null) return null;
+
+    final matchedRecipe = widget.flavorRecipes.firstWhere(
+          (recipe) => recipe.flavourId?.toString() == meal!.itemId.toString(),
+      orElse: () => FlavorRecipe(),
+    );
+
+    final thumbnail = matchedRecipe.thumbnail?.trim();
+
+    return (thumbnail != null &&
+        thumbnail.isNotEmpty &&
+        thumbnail.toLowerCase() != 'null')
+        ? thumbnail
+        : null;
+  }
+
   buildRecipeDetails(MealSlot? meal) {
     final ben = (meal?.benefits != "null" && meal!.benefits!.isNotEmpty)
         ? meal.benefits!.replaceAll(RegExp(r'[^\w\s]+'), '')
         : '';
+
+    final prepApiItemName = getPrepMealDisplayName(meal);
 
     final videoFormat = meal?.recipeVideoUrl?.split(".").last ?? '';
     final yogaVideoFormat = meal?.yogaVideoUrl?.split(".").last ?? '';
@@ -474,15 +539,16 @@ class _NewPrepScreenState extends State<NewPrepScreen>
               children: [
                 SizedBox(height: 13.h),
 
-                // ✅ Meal / Flavour Name
                 Text(
-                  (meal?.flavours != null && meal!.flavours!.isNotEmpty)
-                      ? (meal.flavours!.first.finalMealName ?? '')
-                      : (meal?.mealTypeName == "null" ||
-                              meal?.mealTypeName == "" ||
-                              meal?.mealTypeName?.toLowerCase() == "yoga")
-                          ? (meal?.name ?? '')
-                          : (meal?.mealTypeName ?? ''),
+                  (prepApiItemName != null)
+                      ? prepApiItemName
+                      : (meal?.flavours != null && meal!.flavours!.isNotEmpty)
+                          ? (meal.flavours!.first.finalMealName ?? '')
+                          : (meal?.mealTypeName == "null" ||
+                                  meal?.mealTypeName == "" ||
+                                  meal?.mealTypeName?.toLowerCase() == "yoga")
+                              ? (meal?.name ?? '')
+                              : (meal?.mealTypeName ?? ''),
                   style: TextStyle(
                     fontSize: MealPlanConstants().mealNameFontSize,
                     fontFamily: MealPlanConstants().mealNameFont,
@@ -537,23 +603,22 @@ class _NewPrepScreenState extends State<NewPrepScreen>
                 //     textScaler: const TextScaler.linear(0.85),
                 //   ),
 
-
                 // ✅ Recipe / Yoga Button
                 if (meal?.mealTypeName == "yoga")
                   buildVideoButton(context, meal?.yogaVideoUrl ?? '',
-                      "Play Yoga", yogaVideoFormat,meal)
+                      "Play Yoga", yogaVideoFormat, meal)
                 else if (meal?.howToPrepare != null ||
                     videoFormat == "mp4" ||
                     videoFormat == "mp3")
                   buildVideoButton(context, meal?.recipeVideoUrl ?? '',
-                      "Recipe", videoFormat,meal),
+                      "Recipe", videoFormat, meal),
               ],
             ),
           ),
         ),
 
         // ✅ Image Widget
-        MealImageWidget(meal: meal, radius: 7),
+        MealImageWidget(meal: meal, radius: 7,flavorThumbnail: getPrepMealThumbnail(meal)),
 
         // ✅ Product Label
         if (meal?.mealTypeName != "null" &&
@@ -589,21 +654,22 @@ class _NewPrepScreenState extends State<NewPrepScreen>
   }
 
 // ✅ Helper method to build Video / Recipe button
-  Widget buildVideoButton(
-      BuildContext context, String videoUrl, String label, String format,MealSlot? meal) {
+  Widget buildVideoButton(BuildContext context, String videoUrl, String label,
+      String format, MealSlot? meal) {
     return GestureDetector(
       onTap: () {
         if (format == "mp4" || format == "mp3") {
           Get.to(() => MealPlanPortraitVideo(
               videoUrl: videoUrl, heading: label, videoType: label));
-        } else if (format == "pdf"){
-          Get.to(() =>
-                  ReportsPdfViewScreen(
-                    pdfUrl: label == "Recipe" ? meal?.recipeVideoUrl ?? '' : meal?.yogaVideoUrl ?? '',
-                    title: meal?.name ?? '',
-                    videoType: "${meal?.name}_pdf",
-                  ),
-
+        } else if (format == "pdf") {
+          Get.to(
+            () => ReportsPdfViewScreen(
+              pdfUrl: label == "Recipe"
+                  ? meal?.recipeVideoUrl ?? ''
+                  : meal?.yogaVideoUrl ?? '',
+              title: meal?.name ?? '',
+              videoType: "${meal?.name}_pdf",
+            ),
           );
         } else {
           Get.to(

@@ -6,7 +6,6 @@ import '../utils/api_urls.dart';
 import '../utils/app_config.dart';
 import '../utils/network_service.dart';
 
-
 enum LoadingType {
   getDash,
   submitGRR,
@@ -17,12 +16,8 @@ class DashboardProvider extends ChangeNotifier {
   bool isSubmitGrr = false;
   ErrorModel? errorModel;
 
-  Future<void> submitGrr(
-      BuildContext context,
-      String type,
-      String duration,
-  {bool isEval = false}
-      ) async {
+  Future<void> submitGrr(BuildContext context, String type, String duration,
+      {bool isEval = false}) async {
     setLoading(true, type: LoadingType.submitGRR);
 
     try {
@@ -39,9 +34,11 @@ class DashboardProvider extends ChangeNotifier {
         final model = SuccessMessageModel.fromJson(res);
         print("Video logs : ${model.errorMsg}");
 
-        if(isEval){}else{
-        // ✅ Now this will work
-        Navigator.pop(context);}
+        if (isEval) {
+        } else {
+          // ✅ Now this will work
+          Navigator.pop(context);
+        }
       } else {
         final error = ErrorModel.fromJson(res);
         AppConfig().showSnackbar(

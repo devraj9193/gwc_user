@@ -125,7 +125,7 @@ class ScrollingTextState extends State<ScrollingText>
       key: _key,
       scrollDirection: widget.scrollAxis,
       controller: scrollController,
-      physics: NeverScrollableScrollPhysics(),
+      physics: const NeverScrollableScrollPhysics(),
       children: <Widget>[
         getBothEndsChild(),
         getCenterChild(),

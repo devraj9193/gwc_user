@@ -47,7 +47,7 @@ class MedicalReportProvider extends ChangeNotifier {
         throw Exception('Invalid slots API response');
       }
 
-      if (response['status'] == true) {
+      if (response['status'] == 200) {
       } else {}
 
       notifyListeners();

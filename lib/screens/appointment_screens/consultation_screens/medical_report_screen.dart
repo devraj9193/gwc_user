@@ -43,7 +43,6 @@ class _MedicalReportScreenState extends State<MedicalReportScreen> {
 
   @override
   void initState() {
-    // TODO: implement initState
     super.initState();
     viewPdf();
   }

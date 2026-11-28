@@ -358,6 +358,9 @@ var getCombinedMealUrl =
 // "${AppConfig().BASE_URL}/api/getData/getMealPlans";
 // "${AppConfig().BASE_URL}/api/getData/NutriDelight";
 
+var getMealItemFlavorRecipeUrl =
+    "${AppConfig().BASE_URL}/api/getData/getMealItemFlavourRecipe";
+
 var getUserYogaListUrl = "${AppConfig().BASE_URL}/api/getData/getYogaList/";
 
 /// home screen meal progress graph api

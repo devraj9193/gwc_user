@@ -33,6 +33,9 @@ class ProgramService extends ChangeNotifier{
   Future getCombinedMealService() async{
     return await repository.getCombinedMealRepo();
   }
+  Future getMealItemFlavorRecipeService() async{
+    return await repository.getMealItemFlavorRecipeRepo();
+  }
 
   Future getUserYogaListService(String userId) async{
     return await repository.getUserYogaListRepo(userId);

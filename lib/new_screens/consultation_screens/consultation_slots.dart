@@ -326,7 +326,7 @@ class _ConsultationSlotsState extends State<ConsultationSlots>
                 );
               },
               dayProps: EasyDayProps(
-                height: 13.h,
+                height: 8.h,
                 dayStructure: DayStructure.dayStrDayNum,
                 inactiveDayStyle: DayStyle(
                   decoration: BoxDecoration(

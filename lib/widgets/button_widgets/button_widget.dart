@@ -14,126 +14,114 @@ class ButtonWidget extends StatelessWidget {
   final Color? loadingColor;
   final double? radius;
   final EdgeInsets? padding;
-  final double? buttonHeight;
   final String? font;
+  final Color borderClr;
 
   /// OPTIONAL ICON
   final IconData? icon;
   final Color? iconColor;
   final double? iconSize;
-  final Color? borderClr;
 
-  const ButtonWidget({
-    Key? key,
+  const ButtonWidget({Key? key,
     required this.text,
     required this.onPressed,
-    required this.isLoading,
+    this.isLoading = false,
     this.color,
     this.textColor,
     this.loadingColor,
     this.radius,
     this.padding,
-    this.buttonHeight,
     this.font,
+    this.borderClr = Colors.transparent,
     this.icon,
     this.iconColor,
     this.iconSize,
-    this.borderClr,
   }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
-    final responsive = ResponsiveHelper(context);
+    final responsive = ScreenSizeHelper(context);
 
     final buttonColor = color ?? gsecondaryColor;
 
     final buttonTextColor = textColor ?? gWhiteColor;
 
-    final borderRadius = radius ?? 30.0;
+    final borderRadius = radius ?? 8.0;
 
-    final buttonFont = font ?? fontMedium;
+    final String buttonFontFamily = font ?? fontMedium;
 
-    return SizedBox(
-      height: buttonHeight ?? 5.h,
-      child: ElevatedButton(
-        style: ElevatedButton.styleFrom(
-          elevation: 0,
-          backgroundColor: buttonColor,
-          padding:
-              padding ?? EdgeInsets.symmetric(horizontal: 3.w, vertical: 1.h),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(borderRadius),
-            side: BorderSide(
-              color: borderClr ?? Colors.transparent,
-              width: 1,
+    final double buttonFontSize = responsive.isMobile ? fontSize11 : fontSize12;
+
+    return ElevatedButton(
+      style: ElevatedButton.styleFrom(
+        elevation: 0,
+        backgroundColor: buttonColor,
+        padding:
+        padding ?? EdgeInsets.symmetric(horizontal: 2.w, vertical: 1.h),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(borderRadius),
+          side: BorderSide(color: borderClr),
+        ),
+      ),
+      onPressed: isLoading ? null : onPressed,
+      child: Stack(
+        alignment: Alignment.center,
+        children: [
+          /// WIDTH RESERVE
+          Opacity(
+            opacity: 0,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (icon != null)
+                  Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: Icon(icon, size: iconSize ?? 18),
+                  ),
+                Text(
+                  text,
+                  style: TextStyle(
+                    fontFamily: buttonFontFamily,
+                    color: buttonTextColor,
+                    fontSize: buttonFontSize,
+                  ),
+                ),
+              ],
             ),
           ),
-        ),
-        onPressed: isLoading ? null : onPressed,
-        child: Stack(
-          alignment: Alignment.center,
-          children: [
-            /// WIDTH RESERVE
-            Opacity(
-              opacity: 0,
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (icon != null)
-                    Padding(
-                      padding: const EdgeInsets.only(
-                        right: 8,
-                      ),
-                      child: Icon(
-                        icon,
-                        size: iconSize ?? 18,
-                      ),
-                    ),
-                  Text(
-                    text,
-                    style: TextStyle(
-                      fontFamily: buttonFont,
-                      fontSize: fontSize12,
-                    ),
-                  ),
-                ],
-              ),
-            ),
 
-            isLoading
-                ? SizedBox(
-                    height: 18,
-                    width: 40,
-                    child: LoadingIndicator(
-                        color: loadingColor ?? gWhiteColor, size: 15),
-                  )
-                : Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      if (icon != null)
-                        Padding(
-                          padding: const EdgeInsets.only(
-                            right: 8,
-                          ),
-                          child: Icon(
-                            icon,
-                            color: iconColor ?? buttonTextColor,
-                            size: iconSize ?? 18,
-                          ),
-                        ),
-                      Text(
-                        text,
-                        style: TextStyle(
-                          fontFamily: buttonFont,
-                          color: buttonTextColor,
-                          fontSize:
-                              responsive.isMobile ? fontSize11 : fontSize12,
-                        ),
-                      ),
-                    ],
+          isLoading
+              ? SizedBox(
+            height: 18,
+            width: 40,
+            child: LoadingIndicator(
+              color: loadingColor ?? gWhiteColor,
+              size: 15,
+            ),
+          )
+              : Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null)
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: Icon(
+                    icon,
+                    color: iconColor ?? buttonTextColor,
+                    size: iconSize ?? 2.5.h,
                   ),
-          ],
-        ),
+                ),
+              Text(
+                text,
+                style: TextStyle(
+                  fontFamily: buttonFontFamily,
+                  color: buttonTextColor,
+                  fontSize: buttonFontSize,
+                ),
+              ),
+            ],
+          ),
+        ],
       ),
     );
   }

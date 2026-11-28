@@ -31,6 +31,8 @@ class ScreenSizeHelper {
   bool get isMobile => screenWidth >= 100 && screenWidth < 600;
   bool get isTablet => screenWidth >= 600 && screenWidth < 1024;
 
+  bool get isSmall => isMobile || isTablet;
+
   /// Desktop Breakpoints
   bool get isLaptop => screenWidth >= 1024 && screenWidth < 1600;
   bool get isDesktop => screenWidth >= 1600 && screenWidth < 1920;

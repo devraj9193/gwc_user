@@ -8,7 +8,7 @@ import '../../utils/app_config.dart';
 import '../../utils/navigation_helper.dart';
 import '../../utils/responsive_helper.dart';
 import '../../widgets/app_bar_widgets/common_app_bar_widget.dart';
-import '../../widgets/button_widget.dart';
+import '../../widgets/button_widgets/button_widget.dart';
 import '../../widgets/constants.dart';
 import '../../widgets/logout_widget.dart';
 import 'eval_forms.dart';
@@ -89,7 +89,7 @@ class _EvalScreenState extends State<EvalScreen> {
                 ),
                 SizedBox(height: 2.h),
                 Text(
-                  "Congrats on formally starting your Gut Wellness Journey!",
+                  "Congrats on formally starting your Gut Wellness Journey!",textAlign: TextAlign.center,
                   style: TextStyle(
                     fontFamily: kFontMedium,
                     color: gsecondaryColor,
@@ -122,8 +122,6 @@ class _EvalScreenState extends State<EvalScreen> {
                     NavigationHelper.push(context, const EvalForms());
                   },
                   text: 'NEXT',
-                  isLoading: false,
-                  radius: 8,
                 ),
               ],
             ),

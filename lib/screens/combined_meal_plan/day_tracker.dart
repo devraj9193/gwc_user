@@ -1503,49 +1503,48 @@ class _MealTrackerScreenState extends State<MealTrackerScreen>
                       mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                       children: [
                         TextButton(
-                            onPressed: () {
-                              _pickImage(ImageSource.camera, setstate);
-                              // getImageFromCamera(setstate,
-                              //     isMandatory: isMandatory);
-                              Navigator.pop(context);
-                            },
-                            child: const Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.camera_enhance_outlined,
-                                  color: gMainColor,
-                                ),
-                                Text('Camera'),
-                              ],
-                            )),
+                          onPressed: () async {
+                            await _pickImage(ImageSource.camera, setstate);
+
+                            if (ctx.mounted) {
+                              Navigator.of(ctx).pop();
+                            }
+                          },
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.camera_alt_outlined, color: gMainColor),
+                              Text('Camera'),
+                            ],
+                          ),
+                        ),
                         Container(
                           width: 5,
                           height: 10,
                           decoration: const BoxDecoration(
                               border: Border(
-                            right: BorderSide(
-                              color: gHintTextColor,
-                              width: 1,
-                            ),
-                          )),
+                                right: BorderSide(
+                                  color: gHintTextColor,
+                                  width: 1,
+                                ),
+                              )),
                         ),
                         TextButton(
-                            onPressed: () {
-                              _pickImage(ImageSource.gallery, setstate);
-                              // pickFromFile(setstate, isMandatory: isMandatory);
-                              Navigator.pop(context);
-                            },
-                            child: const Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  Icons.insert_drive_file,
-                                  color: gMainColor,
-                                ),
-                                Text('File'),
-                              ],
-                            ))
+                          onPressed: () async {
+                            await _pickImage(ImageSource.gallery, setstate);
+
+                            if (ctx.mounted) {
+                              Navigator.of(ctx).pop();
+                            }
+                          },
+                          child: const Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.insert_drive_file, color: gMainColor),
+                              Text('File'),
+                            ],
+                          ),
+                        ),
                       ],
                     ),
                     SizedBox(height: 3.h),
@@ -1563,12 +1562,39 @@ class _MealTrackerScreenState extends State<MealTrackerScreen>
 
   // Pick an image from the gallery
   Future<void> _pickImage(
-    ImageSource source,
-    Function setstate,
-  ) async {
-    final XFile? pickedFile = await _picker.pickImage(source: source);
-    if (pickedFile != null) {
+      ImageSource source,
+      Function setstate,
+      ) async {
+    try {
+      debugPrint("IMAGE PICKER STARTED: $source");
+
+      final XFile? pickedFile = await _picker.pickImage(
+        source: source,
+        imageQuality: 80,
+        maxWidth: 1600,
+        maxHeight: 1600,
+      );
+
+      if (pickedFile == null) {
+        debugPrint("USER CANCELLED IMAGE PICKER");
+        return;
+      }
+
+      debugPrint("PICKED IMAGE: ${pickedFile.name}");
+      debugPrint("IMAGE PATH: ${pickedFile.path}");
+
       await _cropImage(pickedFile, setstate);
+    } catch (e, s) {
+      debugPrint("IMAGE PICKER ERROR: $e");
+      debugPrint("$s");
+
+      if (mounted) {
+        AppConfig().showSnackbar(
+          context,
+          "Unable to select image. Please try again.",
+          isError: true,
+        );
+      }
     }
   }
 

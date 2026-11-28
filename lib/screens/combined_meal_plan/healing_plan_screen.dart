@@ -1,4 +1,4 @@
- /*
+/*
 Healing plan
 
 this screen is called in combinedmealplan screen under healing tab
@@ -38,6 +38,7 @@ import 'package:chewie/chewie.dart';
 import '../../model/combined_meal_model/detox_nourish_model/child_detox_model.dart';
 import '../../model/combined_meal_model/detox_nourish_model/detox_healing_common_model/child_meal_plan_details_model1.dart';
 import '../../model/combined_meal_model/detox_nourish_model/detox_healing_common_model/detox_healing_model.dart';
+import '../../model/combined_meal_model/meal_item_flavor_recipe_model.dart';
 import '../../model/combined_meal_model/meal_plan_tracker_modl/send_meal_plan_tracker_model.dart';
 import '../../model/combined_meal_model/new_detox_model.dart';
 import '../../model/combined_meal_model/new_healing_model.dart';
@@ -75,20 +76,24 @@ class HealingPlanScreen extends StatefulWidget {
   final ValueSetter<bool>? onChanged;
   final NewDetoxModel? detoxModel;
   final NewHealingModel? healingModel;
-  const HealingPlanScreen(
-      {Key? key,
-      this.transStage,
-      this.receipeVideoLink,
-      this.trackerVideoLink,
-      this.viewDay1Details = false,
-      this.showBlur = false,
-      this.isNourishStarted = false,
-      this.onChanged,
-      required this.tabIndex,
-      this.detoxModel,
-      this.healingModel,
-      required this.mealNote})
-      : super(key: key);
+
+  final List<FlavorRecipe> flavorRecipes;
+
+  const HealingPlanScreen({
+    Key? key,
+    this.transStage,
+    this.receipeVideoLink,
+    this.trackerVideoLink,
+    this.viewDay1Details = false,
+    this.showBlur = false,
+    this.isNourishStarted = false,
+    this.onChanged,
+    required this.tabIndex,
+    this.detoxModel,
+    this.healingModel,
+    required this.mealNote,
+    this.flavorRecipes = const [],
+  }) : super(key: key);
 
   @override
   State<HealingPlanScreen> createState() => _HealingPlanScreenState();
@@ -1642,10 +1647,49 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
     );
   }
 
+  List<ChildMealPlanDetailsModel1> getMatchedDetoxMeals(
+      List<ChildMealPlanDetailsModel1> meals) {
+    final matchedIds =
+        widget.flavorRecipes.map((e) => e.flavourId).whereType<int>().toSet();
+
+    debugPrint('API FLAVOUR IDS: $matchedIds');
+
+    final matchedMeals = meals.where((meal) {
+      final isMatched = meal.mealId != null && matchedIds.contains(meal.mealId);
+
+      debugPrint(
+        'MEAL: ${meal.name} | itemId: ${meal.itemId} | mealId: ${meal.mealId} | Matched: $isMatched',
+      );
+
+      return isMatched;
+    }).toList();
+
+    debugPrint(
+      'FINAL MATCHED MEALS: ${matchedMeals.map((e) => e.name).toList()}',
+    );
+
+    return matchedMeals;
+  }
+
   groupList() {
     List<Column> _data = [];
 
+    String? getDetoxMealDisplayName(ChildMealPlanDetailsModel1 meal) {
+      final matchedRecipe = widget.flavorRecipes.firstWhere(
+        (recipe) => recipe.flavourId?.toString() == meal.mealId?.toString(),
+        orElse: () => FlavorRecipe(),
+      );
+
+      final itemName = matchedRecipe.itemName?.trim();
+
+      return (itemName != null && itemName.isNotEmpty) ? itemName : null;
+    }
+
     mealPlanData1.forEach((dayTime, value) {
+      final matchedMeals = getMatchedDetoxMeals(value);
+
+      final mealsToDisplay = matchedMeals.isNotEmpty ? matchedMeals : value;
+
       print("dayTime ===> $dayTime");
       value.forEach((element) {
         print("values ==> ${element.toJson()}");
@@ -1666,10 +1710,12 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
               ),
             ),
           ),
-          ...value.map((e) {
+          ...mealsToDisplay.map((e) {
             final a = e.recipeVideoUrl;
             final file = a?.split(".").last;
             String format = file.toString();
+
+            final detoxApiItemName = getDetoxMealDisplayName(e);
 
             print("video : $format");
             print("indexs : ${value.indexOf(e)}");
@@ -1749,12 +1795,17 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
                             ),
                             SizedBox(height: 0.5.h),
                             Text(
-                              (e.flavours != null && e.flavours!.isNotEmpty)
-                                  ? (e.flavours!.first.finalMealName ?? '')
-                                  : ((e.mealTypeName == "null" ||
-                                          e.mealTypeName!.isEmpty)
-                                      ? (e.name ?? '')
-                                      : (e.mealTypeName ?? '')),
+                              (detoxApiItemName != null &&
+                                      detoxApiItemName.isNotEmpty)
+                                  ? detoxApiItemName
+                                  : (e.flavours != null &&
+                                          e.flavours!.isNotEmpty)
+                                      ? (e.flavours!.first.finalMealName ?? '')
+                                      : ((e.mealTypeName == "null" ||
+                                              e.mealTypeName == null ||
+                                              e.mealTypeName!.isEmpty)
+                                          ? (e.name ?? '')
+                                          : (e.mealTypeName ?? '')),
                               style: TextStyle(
                                 fontSize: MealPlanConstants().mealNameFontSize,
                                 fontFamily: MealPlanConstants().mealNameFont,
@@ -1762,47 +1813,6 @@ class _HealingPlanScreenState extends State<HealingPlanScreen> {
                               ),
                             ),
                             SizedBox(height: 1.5.h),
-                            // e.type == "item"
-                            //     ? (e.benefits != null || e.benefits != "")
-                            //     ? RichText(
-                            //   textAlign: TextAlign.start,
-                            //   text: TextSpan(
-                            //     children: [
-                            //       TextSpan(
-                            //         text: ben.substring(
-                            //             0,
-                            //             int.parse(
-                            //                 "${(ben.length * 0.208).toInt()}")) +
-                            //             "...",
-                            //         style: TextStyle(
-                            //             height: 1.6,
-                            //             fontFamily: kFontBook,
-                            //             color: eUser().mainHeadingColor,
-                            //             fontSize: bottomSheetSubHeadingSFontSize),
-                            //       ),
-                            //       WidgetSpan(
-                            //         child: InkWell(
-                            //           mouseCursor: SystemMouseCursors.click,
-                            //           onTap: () {
-                            //             showMoreBenefitsTextSheet(e.benefits ?? '');
-                            //           },
-                            //           child: Text(
-                            //             "read more",
-                            //             style: TextStyle(
-                            //                 height: 1.6,
-                            //                 fontFamily: kFontBook,
-                            //                 color: gsecondaryColor,
-                            //                 fontSize: bottomSheetSubHeadingSFontSize),
-                            //           ),
-                            //         ),
-                            //       )
-                            //     ],
-                            //   ),
-                            //   textScaler: TextScaler.linear(0.85),
-                            // )
-                            //     : const SizedBox()
-                            //     : const SizedBox(),
-                            SizedBox(height: 4),
                           ],
                         ),
                       ),

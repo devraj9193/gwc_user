@@ -31,6 +31,7 @@ import 'package:flutter_sizer/flutter_sizer.dart';
 import 'package:gwc_customer_web/utils/app_config.dart';
 import '../../model/combined_meal_model/detox_nourish_model/child_detox_model.dart';
 import '../../model/combined_meal_model/detox_nourish_model/child_nourish_model.dart';
+import '../../model/combined_meal_model/meal_item_flavor_recipe_model.dart';
 import '../../model/combined_meal_model/new_detox_model.dart';
 import '../../model/combined_meal_model/new_healing_model.dart';
 import '../../model/combined_meal_model/new_prep_model.dart';
@@ -86,6 +87,8 @@ class _CombinedPrepMealTransScreenState
 
   TabController? _tabController;
   bool showProgress = false;
+
+  List<FlavorRecipe> flavorRecipes = [];
 
   //******* prep stage items ****************
   int? prepTotalDays;
@@ -151,6 +154,20 @@ class _CombinedPrepMealTransScreenState
     });
     final result =
         await ProgramService(repository: repository).getCombinedMealService();
+
+    // 2. New Flavor Recipe API
+    final flavorResult = await ProgramService(repository: repository)
+        .getMealItemFlavorRecipeService();
+
+    if (flavorResult is MealItemFlavorRecipeModel) {
+      flavorRecipes = flavorResult.data ?? [];
+
+      print("Flavor recipes count: ${flavorRecipes.length}");
+    } else {
+      flavorRecipes = [];
+      print("Flavor recipe API failed: $flavorResult");
+    }
+
     print("result: $result");
 
     if (result.runtimeType == CombinedMealModel) {
@@ -339,7 +356,7 @@ class _CombinedPrepMealTransScreenState
             ),
           ),
           centerTitle: false,
-           automaticallyImplyLeading: false,
+          automaticallyImplyLeading: false,
           elevation: 0,
           toolbarHeight: 10.h,
           bottom: PreferredSize(
@@ -595,6 +612,7 @@ class _CombinedPrepMealTransScreenState
             totalDays: prepTotalDays!,
             mealNote: prepMealNote,
             viewDay1Details: widget.fromStartScreen || showBlur(3),
+            flavorRecipes: flavorRecipes,
           )
         : noData();
   }
@@ -631,6 +649,7 @@ class _CombinedPrepMealTransScreenState
             },
             detoxModel: detox,
             mealNote: detoxMealNote,
+            flavorRecipes: flavorRecipes,
           )
         : noData();
   }
@@ -681,6 +700,7 @@ class _CombinedPrepMealTransScreenState
                 healingModel: healing,
                 mealNote: nourishMealNote,
                 getProgramModel: widget.getProgramModel,
+                flavorRecipes: flavorRecipes,
               ),
             ),
           )

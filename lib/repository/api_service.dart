@@ -48,6 +48,7 @@ import '../meal_json.dart';
 import '../model/chief_qa_model/get_chief_qa_list_model.dart';
 import '../model/chief_qa_model/send_qa_model.dart';
 import '../model/combined_meal_model/get_user_yoga_list_model.dart';
+import '../model/combined_meal_model/meal_item_flavor_recipe_model.dart';
 import '../model/combined_meal_model/meal_plan_tracker_modl/send_meal_plan_tracker_model.dart';
 import '../model/consultation_model/appointment_booking/appointment_book_model.dart';
 import '../model/consultation_model/appointment_slot_model.dart';
@@ -723,42 +724,42 @@ class ApiClient {
     }
     var result;
 
-    // try {
-    //   if (appointmentId == null) {
-    //     print("Normal Appointment");
-    //   } else {
-    //     print("Reschedule Appointment");
-    //   }
-    //   print("param: $param");
-    //   final response = await httpClient.post(
-    //     Uri.parse(path),
-    //     headers: {
-    //       // "Authorization": "Bearer ${AppConfig().bearerToken}",
-    //       "Authorization": getHeaderToken(),
-    //     },
-    //     body: param,
-    //   );
-    //   print("bookAppointmentApi url :" + path);
-    //   print(
-    //       "bookAppointmentApi response code:" + response.statusCode.toString());
-    //   print("bookAppointmentApi response body:" + response.body);
-    //   var totalTime = DateTime.now().millisecondsSinceEpoch - startTime;
-    //   print("response Time:" + (totalTime / 1000).round().toString());
-    //
-    //   final res = jsonDecode(response.body);
-    //   print('${res['status'].runtimeType} ${res['status']}');
-    //   if (res['status'].toString() == '200') {
-    //     print(res);
-    //     result = AppointmentBookingModel.fromJson(res);
-    //   } else if (response.statusCode == 500) {
-    //     result = ErrorModel(status: "0", message: AppConfig.oopsMessage);
-    //   } else {
-    //     result = ErrorModel.fromJson(res);
-    //   }
-    // } catch (e) {
-    //   print("catch error: ${e}");
-    //   result = ErrorModel(status: "0", message: e.toString());
-    // }
+    try {
+      if (appointmentId == null) {
+        print("Normal Appointment");
+      } else {
+        print("Reschedule Appointment");
+      }
+      print("param: $param");
+      final response = await httpClient.post(
+        Uri.parse(path),
+        headers: {
+          // "Authorization": "Bearer ${AppConfig().bearerToken}",
+          "Authorization": getHeaderToken(),
+        },
+        body: param,
+      );
+      print("bookAppointmentApi url :" + path);
+      print(
+          "bookAppointmentApi response code:" + response.statusCode.toString());
+      print("bookAppointmentApi response body:" + response.body);
+      var totalTime = DateTime.now().millisecondsSinceEpoch - startTime;
+      print("response Time:" + (totalTime / 1000).round().toString());
+
+      final res = jsonDecode(response.body);
+      print('${res['status'].runtimeType} ${res['status']}');
+      if (res['status'].toString() == '200') {
+        print(res);
+        result = AppointmentBookingModel.fromJson(res);
+      } else if (response.statusCode == 500) {
+        result = ErrorModel(status: "0", message: AppConfig.oopsMessage);
+      } else {
+        result = ErrorModel.fromJson(res);
+      }
+    } catch (e) {
+      print("catch error: ${e}");
+      result = ErrorModel(status: "0", message: e.toString());
+    }
     return result;
   }
 
@@ -3989,6 +3990,51 @@ class ApiClient {
         // result = CombinedMealModel.fromJson(mealJson);
 
         result = CombinedMealModel.fromJson(jsonDecode(response.body));
+      } else {
+        result = ErrorModel.fromJson(res);
+      }
+    } else if (response.statusCode == 500) {
+      result = ErrorModel(status: "0", message: AppConfig.oopsMessage);
+    } else {
+      print('status not equal called');
+      final res = jsonDecode(response.body);
+      result = ErrorModel.fromJson(res);
+    }
+    // } catch (e) {
+    //   print("catch error::> $e");
+    //   result = ErrorModel(status: "0", message: e.toString());
+    // }
+    return result;
+  }
+
+  Future getMealItemFlavorRecipeApi() async {
+    final path = getMealItemFlavorRecipeUrl;
+    var result;
+
+    print("getMealItemFlavorRecipeApi response url:" + path);
+
+    // try {
+    final response = await httpClient.get(
+      Uri.parse(path),
+      headers: {
+        // "Authorization": "Bearer eyJ0eXAiOiJKV1QiLCJhbGciOiJSUzI1NiJ9.eyJhdWQiOiIxIiwianRpIjoiZTFlMTkzNGQyMDU0YWIyNjMyMjM1NmJkYmY5OTA1OGYyZmRmODA2NmQ3NTY3YzZkYmRkMzdhZGEyYzZkYTQzZjFkMWI0NDA5Zjg4MzA3ZWUiLCJpYXQiOjE3MTYxNzk4MzguMDY0ODM3OTMyNTg2NjY5OTIxODc1LCJuYmYiOjE3MTYxNzk4MzguMDY0ODQxMDMyMDI4MTk4MjQyMTg3NSwiZXhwIjoxNzQ3NzE1ODM4LjA2MDkwNTkzMzM4MDEyNjk1MzEyNSwic3ViIjoiNzg5Iiwic2NvcGVzIjpbXX0.N-E1rS2N9N8WZ0zGJTCY_wau9EFNDEv4cS5S2XETTW2ZOrlxMAHtbRBfkPbSRUS_COfoNmYdk5P2muNwMVCw1jhI0AMNwoHxOjGQ4Qfb3g-OW_LGdqdWPkhfV4DdRbLM7ATFXUjL25310X7D95B1mJ8p2j6byN8K8pKqaC4efB7T6byWbCFcNkIoVBG9JCk76rY_oX1pMhaE4hJNMbB56rwR0a-cyvzS9oedxlFWBaq6nDp5CbVvfAssFQ-5IkXqpfh4g8iWkNaCZxRh14ehs_ONNhrP-bG4qD6iKLgtKyuEH44zQXinYyvvLCaipI1WP8wiAGzupU1H23fmh30IwRhdUjbvGtb5N4VSS49tDu6IqKWj5UszEON3_GcGbbCc5mvCnY-Qg3vFAwYu-7ErFMPAe4d4jMjItxN7GJkKyKjc-3XzdQZ1ndaXIEzMDW604Lc8mfhbfqpUd_P_XKPHiX0ZwmdGiovnp1bod8u6x9Ziw1_gFCHw6NgMtiYkU4haBcdWOaacjNSmfhJsFGmlD2Bwsd3yEKq8PUO7pqf4p0rZuH8nGUBF1a7kayhdjb67IzgKhZNjUhJNpUfFvk2T8RJtv6XGx8mHR9uFcFgRDBtbU9W9me0il0_zgmMvfzeJw6_cy_N3qg1KuU5vWMPkRA-ewv4GY7-vTTp5hamCjhg",
+        "Authorization": getHeaderToken(),
+      },
+    ).timeout(const Duration(seconds: 45));
+
+    print("getMealItemFlavorRecipeApi response url:" + path);
+    print("getMealItemFlavorRecipeApi response code:" + response.statusCode.toString());
+    print("getMealItemFlavorRecipeApi response body:" + response.body);
+
+    if (response.statusCode == 200) {
+      final res = jsonDecode(response.body);
+      print('${res['status'].runtimeType} ${res['status']}');
+      print(res['Detox']);
+
+      if (res['status'].toString() == '200') {
+        // result = CombinedMealModel.fromJson(mealJson);
+
+        result = MealItemFlavorRecipeModel.fromJson(jsonDecode(response.body));
       } else {
         result = ErrorModel.fromJson(res);
       }

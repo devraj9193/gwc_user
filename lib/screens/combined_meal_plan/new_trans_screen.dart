@@ -39,6 +39,7 @@ import 'package:lottie/lottie.dart';
 import 'package:flutter_sizer/flutter_sizer.dart';
 import '../../model/combined_meal_model/detox_nourish_model/child_detox_model.dart';
 import '../../model/combined_meal_model/detox_nourish_model/detox_healing_common_model/detox_healing_model.dart';
+import '../../model/combined_meal_model/meal_item_flavor_recipe_model.dart';
 import '../../model/combined_meal_model/meal_plan_tracker_modl/send_meal_plan_tracker_model.dart';
 import '../../model/combined_meal_model/meal_slot_model.dart';
 import '../../model/combined_meal_model/new_healing_model.dart';
@@ -86,6 +87,8 @@ class NourishPlanScreen extends StatefulWidget {
   final NewHealingModel? healingModel;
   final GetProgramModel? getProgramModel;
 
+  final List<FlavorRecipe> flavorRecipes;
+
   const NourishPlanScreen({
     Key? key,
     required this.prepPlanDetails,
@@ -96,7 +99,7 @@ class NourishPlanScreen extends StatefulWidget {
     this.viewDay1Details = false,
     this.healingModel,
     required this.mealNote,
-    this.getProgramModel,
+    this.getProgramModel,this.flavorRecipes = const [],
   }) : super(key: key);
 
   @override
@@ -898,7 +901,11 @@ class _NourishPlanScreenState extends State<NourishPlanScreen>
           subItems.add(key);
           print("$key -- $element");
           if (key == selectedItemName) {
-            meals.addAll(element);
+            final matchedMeals = getMatchedMeals(element);
+
+            meals.addAll(
+              matchedMeals.isNotEmpty ? matchedMeals : element,
+            );
           }
         });
       }
@@ -1184,6 +1191,59 @@ class _NourishPlanScreenState extends State<NourishPlanScreen>
   //   );
   // }
 
+  List<MealSlot> getMatchedMeals(List<MealSlot> meals) {
+    final matchedIds =
+    widget.flavorRecipes.map((e) => e.flavourId).whereType<int>().toSet();
+
+    debugPrint('API FLAVOUR IDS: $matchedIds');
+
+    final matchedMeals = meals.where((meal) {
+      final isMatched = meal.itemId != null && matchedIds.contains(meal.itemId);
+
+      debugPrint(
+        'MEAL: ${meal.name} | itemId: ${meal.itemId} | mealId: ${meal.itemId} | Matched: $isMatched',
+      );
+
+      return isMatched;
+    }).toList();
+
+    debugPrint(
+      'FINAL MATCHED MEALS: ${matchedMeals.map((e) => e.name).toList()}',
+    );
+
+    return matchedMeals;
+  }
+
+  String? getNourishMealDisplayName(MealSlot? meal) {
+    if (meal?.itemId == null) return null;
+
+    final matchedRecipe = widget.flavorRecipes.firstWhere(
+          (recipe) => recipe.flavourId?.toString() == meal!.itemId.toString(),
+      orElse: () => FlavorRecipe(),
+    );
+
+    final itemName = matchedRecipe.itemName?.trim();
+
+    return (itemName != null && itemName.isNotEmpty) ? itemName : null;
+  }
+
+  String? getNourishMealThumbnail(MealSlot? meal) {
+    if (meal?.itemId == null) return null;
+
+    final matchedRecipe = widget.flavorRecipes.firstWhere(
+          (recipe) => recipe.flavourId?.toString() == meal!.itemId.toString(),
+      orElse: () => FlavorRecipe(),
+    );
+
+    final thumbnail = matchedRecipe.thumbnail?.trim();
+
+    return (thumbnail != null &&
+        thumbnail.isNotEmpty &&
+        thumbnail.toLowerCase() != 'null')
+        ? thumbnail
+        : null;
+  }
+
   Widget buildRecipeDetails(MealSlot meal) {
     final String? recipeUrl = meal.recipeVideoUrl;
     final String? yogaUrl = meal.yogaVideoUrl;
@@ -1196,6 +1256,12 @@ class _NourishPlanScreenState extends State<NourishPlanScreen>
             : '';
 
     String getMealTitle() {
+      final apiItemName = getNourishMealDisplayName(meal);
+
+      if (apiItemName != null) {
+        return apiItemName;
+      }
+
       if (meal.flavours != null && meal.flavours!.isNotEmpty) {
         return meal.flavours!.first.finalMealName ?? '';
       } else if (meal.mealTypeName == "null" ||
@@ -1356,7 +1422,11 @@ class _NourishPlanScreenState extends State<NourishPlanScreen>
         ),
 
         // Image Widget
-        MealImageWidget(meal: meal, radius: 7),
+        MealImageWidget(
+          meal: meal,
+          radius: 7,
+          flavorThumbnail: getNourishMealThumbnail(meal),
+        ),
 
         // Product label
         if (!(meal.mealTypeName == "null" ||

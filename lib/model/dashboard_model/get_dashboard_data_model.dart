@@ -14,6 +14,7 @@ class GetDashboardDataModel {
   String? prepVideo;
   String? programVideo;
   String? gmgVideo;
+  String? grrJourneyPdf;
   String? isMrRead;
   String? isOrientationBooked;
   // these 2 for consultation
@@ -54,7 +55,7 @@ class GetDashboardDataModel {
     this.consultationVideo,
     this.prepVideo,
     this.programVideo,
-    this.gmgVideo,
+    this.gmgVideo,this.grrJourneyPdf,
     this.notification,
     this.isMrRead,
     this.isOrientationBooked,
@@ -73,6 +74,7 @@ class GetDashboardDataModel {
     prepVideo = json['prep_video'].toString();
     programVideo = json['program_video'].toString();
     gmgVideo = json['gmg_video'].toString();
+    grrJourneyPdf = json['grr_journey_pdf'].toString();
     isMrRead = json['is_mr_report_read'].toString();
     isOrientationBooked = json['is_orientation_booked'].toString();
     notification = json['notification'].toString();
@@ -163,6 +165,7 @@ class GetDashboardDataModel {
     data['prep_video'] = prepVideo;
     data['program_video'] = programVideo;
     data['gmg_video'] = gmgVideo;
+    data['grr_journey_pdf'] = grrJourneyPdf;
     data['is_mr_report_read '] = isMrRead;
     data['is_orientation_booked'] = isOrientationBooked;
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'new_screens/auth_screens/auth_screen.dart';
+import 'new_screens/eval_screens/eval_screen.dart';
 import 'screens/dashboard_screen.dart';
 import 'screens/evalution_form/evaluation_form_screen.dart';
 import 'screens/user_registration/existing_user.dart';
@@ -37,9 +38,13 @@ class _SplashScreenState extends State<SplashScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       body: !isLogin
-          ? const ExistingUser()
+          ?
+          // const AuthScreen()
+          const ExistingUser()
           : (evalStatus == "no_evaluation" || evalStatus == "pending")
-              ? const EvaluationFormScreen(isFromSplashScreen: true)
+              ?
+              // EvalScreen(isFromSplashScreen: true)
+              const EvaluationFormScreen(isFromSplashScreen: true)
               : const DashboardScreen(index: 0),
     );
   }

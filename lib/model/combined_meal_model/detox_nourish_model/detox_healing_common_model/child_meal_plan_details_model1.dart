@@ -5,6 +5,7 @@ class ChildMealPlanDetailsModel1 {
   String? type;
   String? mealTime;
   int? itemId;
+  int? mealId;
   String? name;
   String? mealTypeName;
   String? mealWeight;
@@ -27,7 +28,7 @@ class ChildMealPlanDetailsModel1 {
       {this.type,
         this.mealTime,
         this.itemId,
-        this.name,
+        this.name,this.mealId,
         this.mealTypeName,
         this.mealWeight,
         this.weightType,
@@ -46,10 +47,23 @@ class ChildMealPlanDetailsModel1 {
       });
 
   ChildMealPlanDetailsModel1.fromJson(Map<String, dynamic> json) {
+
+    int? _parseInt(dynamic value) {
+      if (value == null) return null;
+      if (value is int) return value;
+      if (value is num) return value.toInt();
+
+      final text = value.toString().trim();
+      if (text.isEmpty) return null;
+
+      return int.tryParse(text);
+    }
+
     // print("ChildMealPlanDetailsModel1.fromJson");
     type = json['type'] ?? '';
     mealTime = json['meal_time'].toString();
-    itemId = json['item_id'] ?? '';
+    itemId = _parseInt(json['item_id']);
+    mealId = _parseInt(json['meal_id']);
     name = json['name'].toString();
     mealTypeName = json['meal_type_name'].toString();
     mealWeight = json['meal_weight'].toString();
@@ -95,6 +109,7 @@ class ChildMealPlanDetailsModel1 {
     data['type'] = type;
     data['meal_time'] = mealTime;
     data['item_id'] = itemId;
+    data['meal_id'] = mealId;
     data['name'] = name;
     data['meal_type_name'] = mealTypeName;
     data['meal_weight'] = mealWeight;

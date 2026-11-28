@@ -32,6 +32,10 @@ class ProgramRepository{
     return await apiClient.getCombinedMealApi();
   }
 
+  Future getMealItemFlavorRecipeRepo() async{
+    return await apiClient.getMealItemFlavorRecipeApi();
+  }
+
   Future getUserYogaListRepo(String userId) async{
     return await apiClient.getUserYogaListApi(userId);
   }

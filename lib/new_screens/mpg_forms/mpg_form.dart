@@ -66,7 +66,7 @@ class _MpgFormState extends State<MpgForm> with TickerProviderStateMixin {
     super.initState();
 
     /// DEFAULT FIRST FORM
-    selectedDetails = 1;
+    selectedDetails = 3;
 
     Future.microtask(() async {
       final provider = context.read<MpgFormProvider>();
@@ -76,35 +76,35 @@ class _MpgFormState extends State<MpgForm> with TickerProviderStateMixin {
 
       final formsStatus = provider.formsStatus?.value;
 
-      /// ALL COMPLETED
-      if ((formsStatus?.isMedicalFeedbackSubmitted ?? false) &&
-          (formsStatus?.isProgramFeedbackSubmitted ?? false) &&
-          (formsStatus?.isGutDiagnosisSubmitted ?? false)) {
-        if ((formsStatus?.isMedicalFeedbackSubmitted ?? false) &&
-            (formsStatus?.isProgramFeedbackSubmitted ?? false) &&
-            (formsStatus?.isGutDiagnosisSubmitted ?? false)) {
-          print("✅ ALL FORMS COMPLETED");
+      // /// ALL COMPLETED
+      // if ((formsStatus?.isMedicalFeedbackSubmitted ?? false) &&
+      //     (formsStatus?.isProgramFeedbackSubmitted ?? false) &&
+      //     (formsStatus?.isGutDiagnosisSubmitted ?? false)) {
+      //   if ((formsStatus?.isMedicalFeedbackSubmitted ?? false) &&
+      //       (formsStatus?.isProgramFeedbackSubmitted ?? false) &&
+      //       (formsStatus?.isGutDiagnosisSubmitted ?? false)) {
+      //     print("✅ ALL FORMS COMPLETED");
+      //
+      //     selectedDetails = 1;
+      //   }
+      //
+      //   selectedDetails = 1;
+      // }
+      //
+      // /// MEDICAL COMPLETED
+      // else if (formsStatus?.isMedicalFeedbackSubmitted ?? false) {
+      //   selectedDetails = 2;
+      // }
 
-          selectedDetails = 1;
-        }
-
-        selectedDetails = 1;
-      }
-
-      /// MEDICAL COMPLETED
-      else if (formsStatus?.isMedicalFeedbackSubmitted ?? false) {
-        selectedDetails = 2;
-      }
-
-      /// PROGRAM COMPLETED
-      else if (formsStatus?.isProgramFeedbackSubmitted ?? false) {
-        selectedDetails = 3;
-      }
+      // /// PROGRAM COMPLETED
+      // else if (formsStatus?.isProgramFeedbackSubmitted ?? false) {
+      //   selectedDetails = 3;
+      // }
 
       /// DEFAULT
-      else {
-        selectedDetails = 1;
-      }
+      // else {
+      //   selectedDetails = 1;
+      // }
 
       setState(() {});
     });
